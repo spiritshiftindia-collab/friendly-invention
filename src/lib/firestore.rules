@@ -1,0 +1,51 @@
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+  
+    function isAgent() {
+      return request.auth != null;
+    }
+
+    match /bookings/{bookingId} {
+      allow read, write: if request.auth.uid == resource.data.userId;
+    }
+    
+    match /buyers/{buyerId} {
+      allow read, write: if isAgent();
+    }
+    
+    match /projects/{projectId} {
+       allow read, write: if request.auth.uid == resource.data.userId;
+    }
+    
+    match /agents/{agentId} {
+      allow read: if isAgent();
+      allow write: if request.auth.uid == resource.data.userId;
+    }
+    
+    match /projectUpdates/{updateId} {
+       allow read, write: if request.auth.uid == resource.data.userId;
+    }
+
+    match /commissionInvoices/{invoiceId} {
+        allow read, write: if request.auth.uid == resource.data.userId;
+    }
+
+    match /agentShares/{shareId} {
+        allow create: if isAgent();
+        allow update: if isAgent() && request.auth.uid == resource.data.ownerId;
+        // A user can read a share if it's for the whole network, OR if it's private and their UID is in the access list.
+        // Link-based shares are not readable directly from the collection.
+        allow read: if isAgent() && 
+                    (resource.data.visibility == 'network' || 
+                    (resource.data.visibility == 'private' && request.auth.uid in resource.data.accessList));
+    }
+
+    match /notifications/{notificationId} {
+        allow create: if isAgent();
+        allow read, update: if request.auth.uid == resource.data.userId;
+    }
+  }
+}

@@ -1,0 +1,130 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 240 10% 96.1%; /* very light gray - #F0F0F0 */
+    --foreground: 275 100% 10%; /* Dark Indigo */
+    
+    --card: 240 10% 100%;
+    --card-foreground: 275 100% 10%;
+    
+    --popover: 240 10% 100%;
+    --popover-foreground: 275 100% 10%;
+    
+    --primary: 275 100% 25.5%; /* Indigo - #4B0082 */
+    --primary-foreground: 0 0% 98%;
+    
+    --secondary: 240 5% 90%;
+    --secondary-foreground: 275 100% 10%;
+    
+    --muted: 240 5% 85%;
+    --muted-foreground: 275 10% 40%;
+    
+    --accent: 180 100% 25.1%; /* Teal - #008080 */
+    --accent-foreground: 0 0% 98%;
+    
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    
+    --border: 240 6% 85%;
+    --input: 240 6% 85%;
+    --ring: 180 100% 25.1%; /* Teal */
+    
+    --radius: 0.5rem;
+
+    /* Chart Colors */
+    --chart-1: hsl(275, 80%, 50%); /* Indigo variant */
+    --chart-2: hsl(180, 70%, 40%); /* Teal variant */
+    --chart-3: hsl(210, 50%, 50%); /* A complementary blue */
+    --chart-4: hsl(300, 60%, 60%); /* A complementary purple */
+    --chart-5: hsl(240, 40%, 60%); /* A muted blue */
+
+    /* Sidebar Variables */
+    --sidebar-background: 240 5% 98%; /* Almost white */
+    --sidebar-foreground: 275 100% 10%;
+    --sidebar-primary: 275 100% 25.5%;
+    --sidebar-primary-foreground: 0 0% 98%;
+    --sidebar-accent: 180 100% 25.1%;
+    --sidebar-accent-foreground: 0 0% 98%;
+    --sidebar-border: 240 6% 90%;
+    --sidebar-ring: 180 100% 25.1%;
+  }
+
+  .dark {
+    --background: 275 10% 10%;
+    --foreground: 0 0% 98%;
+    
+    --card: 275 10% 12%;
+    --card-foreground: 0 0% 98%;
+    
+    --popover: 275 10% 10%;
+    --popover-foreground: 0 0% 98%;
+    
+    --primary: 275 90% 70%;
+    --primary-foreground: 275 100% 10%;
+    
+    --secondary: 275 10% 15%;
+    --secondary-foreground: 0 0% 98%;
+    
+    --muted: 275 10% 20%;
+    --muted-foreground: 0 0% 63.9%;
+    
+    --accent: 180 80% 60%;
+    --accent-foreground: 275 100% 10%;
+    
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+    
+    --border: 275 10% 25%;
+    --input: 275 10% 25%;
+    --ring: 180 80% 70%;
+
+    /* Chart Colors */
+    --chart-1: hsl(275, 80%, 70%);
+    --chart-2: hsl(180, 70%, 60%);
+    --chart-3: hsl(210, 60%, 65%);
+    --chart-4: hsl(300, 70%, 75%);
+    --chart-5: hsl(240, 50%, 70%);
+
+    /* Sidebar Variables */
+    --sidebar-background: 275 10% 12%;
+    --sidebar-foreground: 0 0% 98%;
+    --sidebar-primary: 275 90% 70%;
+    --sidebar-primary-foreground: 275 100% 10%;
+    --sidebar-accent: 180 80% 60%;
+    --sidebar-accent-foreground: 275 100% 10%;
+    --sidebar-border: 275 10% 20%;
+    --sidebar-ring: 180 80% 70%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Inter', sans-serif;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Inter', sans-serif;
+  }
+  
+  /* Fix for iOS auto-zoom on input focus */
+  @media (max-width: 768px) {
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="number"],
+    input[type="search"],
+    textarea,
+    select {
+      font-size: 16px !important;
+    }
+  }
+}

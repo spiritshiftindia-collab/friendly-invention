@@ -1,0 +1,32 @@
+# Settings to manage and configure a Firebase App Hosting backend.
+# https://firebase.google.com/docs/app-hosting/configure
+
+runConfig:
+  # Increase this value if you'd like to automatically spin up
+  # more instances in response to increased traffic.
+  maxInstances: 1
+
+# Environment variables are used to configure the Firebase SDK for your app.
+# IMPORTANT: Replace the placeholder values below with your actual Firebase project's configuration.
+# You can find these values in your Firebase project settings under the "General" tab.
+env:
+  - variable: NEXT_PUBLIC_FIREBASE_API_KEY
+    value: "AIzaSyDI775Y_GsKh9NbdBVa_1jnYQns_0gKVh4"
+  - variable: NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN
+    value: "proptrack-mvp-tujo9.firebaseapp.com"
+  - variable: NEXT_PUBLIC_FIREBASE_PROJECT_ID
+    value: "proptrack-mvp-tujo9"
+  - variable: NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET
+    value: "proptrack-mvp-tujo9.firebasestorage.app"
+  - variable: NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID
+    value: "276351535017"
+  - variable: NEXT_PUBLIC_FIREBASE_APP_ID
+    value: "1:276351535017:web:874c8b2389755c6baaa6b8"
+  - variable: GEMINI_API_KEY
+    value: "AIzaSyBSKXRB_-ZxY3tNapTqstAmZB9iLLeepuU"
+    
+backend:
+  # The command that starts the app
+  run: npm run dev
+  # The command to build the app
+  build: npm install && npm run build
