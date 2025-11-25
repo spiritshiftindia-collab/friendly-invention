@@ -224,7 +224,7 @@ export default function SubAgentBookingsPage() {
   const { user } = useAuth();
   const { 
       bookings, isLoading, deleteSubAgentPayout, deleteGeneralPayout,
-      getBookingById, agents, projects, getAgentCommissionStatus
+      getBookingById, agents, projects, getAgentCommissionStatus, useAgentPerformanceData
   } = useBookings();
   const { toast } = useToast();
   const [isMounted, setIsMounted] = useState(false);
@@ -240,41 +240,11 @@ export default function SubAgentBookingsPage() {
 
   const agentId = params.agentId as string;
   
+  const allPerformanceData = useAgentPerformanceData();
+  
   const agentPerf = useMemo(() => {
-    const agentProfile = agents.find(a => a.id === agentId);
-    if (!agentProfile || !user) return null;
-
-    let totalDueToSubAgent = 0;
-    
-    const relevantBookings = bookings.filter(b => 
-        b.commission?.agents.some(a => a.subAgents?.some(sa => sa.id === agentId))
-    );
-
-    relevantBookings.forEach(booking => {
-        const commissionDetails = calculateBookingCommission(booking, projects, agents);
-        if (!commissionDetails) return;
-        
-        const superAgentSplit = commissionDetails.agents.find(a => a.subAgents?.some(sa => sa.id === agentId));
-        if (!superAgentSplit) return;
-
-        const subAgentSplit = superAgentSplit.subAgents?.find(sa => sa.id === agentId);
-        if(!subAgentSplit) return;
-        
-        totalDueToSubAgent += subAgentSplit.payableAmount;
-    });
-    
-    const totalReleasedToSubAgent = (agentProfile.ledger || []).reduce((sum, t) => sum + t.amount, 0);
-    const totalPendingForSubAgent = totalDueToSubAgent - totalReleasedToSubAgent;
-
-    return {
-        id: agentProfile.id,
-        name: agentProfile.name,
-        totalBookings: relevantBookings.length,
-        totalCommissionDue: totalDueToSubAgent,
-        earnedCommission: totalReleasedToSubAgent,
-        pendingCommission: totalPendingForSubAgent,
-    };
-  }, [agentId, agents, bookings, projects, user]);
+    return allPerformanceData.find(d => d.id === agentId);
+  }, [allPerformanceData, agentId]);
   
   
   const subAgentBookings = useMemo(() => {
@@ -380,6 +350,7 @@ export default function SubAgentBookingsPage() {
 
   const agentProfile = agents.find(a => a.id === agentId);
   const totalInvoiced = (agentProfile?.invoices || []).reduce((sum, inv) => sum + inv.amount, 0);
+  const totalCommissionDue = (agentPerf.earnedCommission || 0) + (agentPerf.pendingCommission || 0);
 
   return (
     <>
@@ -428,7 +399,7 @@ export default function SubAgentBookingsPage() {
               <IndianRupee className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{formatCurrency(agentPerf.totalCommissionDue)}</div>
+              <div className="text-2xl font-bold">{formatCurrency(totalCommissionDue)}</div>
             </CardContent>
           </Card>
            <Card>
