@@ -22,8 +22,6 @@ env:
     value: "276351535017"
   - variable: NEXT_PUBLIC_FIREBASE_APP_ID
     value: "1:276351535017:web:874c8b2389755c6baaa6b8"
-  - variable: GEMINI_API_KEY
-    value: "AIzaSyBSKXRB_-ZxY3tNapTqstAmZB9iLLeepuU"
     
 backend:
   # The command that starts the app
