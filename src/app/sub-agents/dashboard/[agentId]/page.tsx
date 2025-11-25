@@ -5,7 +5,7 @@
 import { useParams, useRouter, notFound } from "next/navigation";
 import { useBookings } from "@/context/BookingContext";
 import { useAuth } from "@/context/AuthContext";
-import { useMemo, useState, useEffect } from "react";
+import { useMemo, useState, useEffect, useRef } from "react";
 import type { Booking, SubAgentPayout, ConsolidatedTransaction, Agent, AgentSplit, SubAgent, SubAgentInvoice } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, BookOpen, IndianRupee, TrendingUp, Share2, Loader2, PlusCircle, Briefcase, FileUp, FileText, Trash2, MoreHorizontal } from "lucide-react";
@@ -28,6 +28,7 @@ import { z } from "zod";
 import { SearchableDatePicker } from "@/components/ui/searchable-date-picker";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { format } from "date-fns";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 const formatCurrency = (value: number) => `₹${value.toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
 
