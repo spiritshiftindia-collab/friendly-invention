@@ -6,20 +6,181 @@ import { useParams, useRouter, notFound } from "next/navigation";
 import { useBookings } from "@/context/BookingContext";
 import { useAuth } from "@/context/AuthContext";
 import { useMemo, useState, useEffect } from "react";
-import type { Booking, SubAgentPayout, ConsolidatedTransaction, Agent, AgentSplit, SubAgent } from "@/lib/types";
+import type { Booking, SubAgentPayout, ConsolidatedTransaction, Agent, AgentSplit, SubAgent, SubAgentInvoice } from "@/lib/types";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, BookOpen, IndianRupee, TrendingUp, Share2, Loader2, PlusCircle, Briefcase } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { ArrowLeft, BookOpen, IndianRupee, TrendingUp, Share2, Loader2, PlusCircle, Briefcase, FileUp, FileText, Trash2, MoreHorizontal } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { SubAgentBookingCard } from "@/components/agent/SubAgentBookingCard";
 import { RecordGeneralPayoutSheet } from "@/components/agent/RecordGeneralPayoutSheet";
 import { SubAgentLedger } from "@/components/agent/SubAgentLedger";
 import { SubAgentPayoutSheet } from "@/components/booking/SubAgentPayoutSheet";
+import { uploadFile } from "@/lib/storage";
 import Link from 'next/link';
 import { calculateBookingCommission, getAgentCommissionStatusForBooking } from "@/lib/commission-logic";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { SearchableDatePicker } from "@/components/ui/searchable-date-picker";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { format } from "date-fns";
 
 const formatCurrency = (value: number) => `₹${value.toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
+
+const invoiceFormSchema = z.object({
+  invoiceNumber: z.string().optional(),
+  amount: z.coerce.number().positive("Amount must be positive."),
+  date: z.date({ required_error: "Invoice date is required." }),
+  notes: z.string().optional(),
+});
+
+function InvoiceManager({ agent }: { agent: Agent }) {
+    const { addAgentInvoice, deleteAgentInvoice } = useBookings();
+    const { toast } = useToast();
+    const [isUploading, setIsUploading] = useState(false);
+    const [invoiceToDelete, setInvoiceToDelete] = useState<SubAgentInvoice | null>(null);
+    const [isDeleting, setIsDeleting] = useState(false);
+    const fileInputRef = useRef<HTMLInputElement>(null);
+
+    const form = useForm<z.infer<typeof invoiceFormSchema>>({
+        resolver: zodResolver(invoiceFormSchema),
+        defaultValues: { date: new Date() },
+    });
+
+    const handleFileUpload = async (file: File | null) => {
+        if (!file) return;
+        
+        const { invoiceNumber, amount, date, notes } = form.getValues();
+        if (!amount || !date) {
+            toast({ title: "Missing Details", description: "Please fill in the amount and date before uploading.", variant: "destructive" });
+            return;
+        }
+
+        setIsUploading(true);
+        try {
+            const filePath = `subAgentInvoices/${agent.id}/${Date.now()}_${file.name}`;
+            const url = await uploadFile(file, filePath);
+            
+            await addAgentInvoice(agent.id, {
+                amount,
+                date,
+                invoiceNumber,
+                notes,
+                file: { url, name: file.name },
+            });
+            toast({ title: "Invoice Uploaded!", description: "The invoice has been saved." });
+            form.reset({ date: new Date() });
+            if (fileInputRef.current) fileInputRef.current.value = "";
+        } catch (e: any) {
+            toast({ title: "Upload Failed", description: e.message, variant: "destructive" });
+        } finally {
+            setIsUploading(false);
+        }
+    }
+    
+    const handleDelete = async () => {
+        if (!invoiceToDelete) return;
+        setIsDeleting(true);
+        try {
+            await deleteAgentInvoice(agent.id, invoiceToDelete.id);
+            toast({ title: "Invoice Deleted" });
+        } catch (e: any) {
+            toast({ title: "Delete Failed", description: e.message, variant: "destructive" });
+        } finally {
+            setIsDeleting(false);
+            setInvoiceToDelete(null);
+        }
+    }
+    
+    const totalInvoiced = useMemo(() => {
+        return (agent.invoices || []).reduce((sum, inv) => sum + inv.amount, 0);
+    }, [agent.invoices]);
+
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle>Invoice Management</CardTitle>
+                <CardDescription>Track invoices received from this sub-agent.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+                <Form {...form}>
+                    <form className="p-4 border rounded-lg bg-muted/30 space-y-4">
+                        <h4 className="font-semibold text-sm">Upload New Invoice</h4>
+                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <FormField control={form.control} name="amount" render={({ field }) => (<FormItem><FormLabel>Invoice Amount</FormLabel><FormControl><Input type="number" placeholder="e.g. 150000" {...field} value={field.value ?? ""} /></FormControl><FormMessage/></FormItem>)} />
+                            <FormField control={form.control} name="date" render={({ field }) => (<FormItem><FormLabel>Invoice Date</FormLabel><FormControl><SearchableDatePicker date={field.value} setDate={field.onChange} /></FormControl><FormMessage/></FormItem>)} />
+                            <FormField control={form.control} name="invoiceNumber" render={({ field }) => (<FormItem><FormLabel>Invoice Number (Optional)</FormLabel><FormControl><Input placeholder="e.g. INV-007" {...field} value={field.value ?? ""} /></FormControl><FormMessage/></FormItem>)} />
+                        </div>
+                        <input type="file" ref={fileInputRef} className="hidden" accept="application/pdf,image/jpeg,image/png" onChange={(e) => handleFileUpload(e.target.files?.[0] || null)} />
+                        <Button type="button" className="w-full" onClick={() => fileInputRef.current?.click()} disabled={isUploading}>
+                            {isUploading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <FileUp className="mr-2 h-4 w-4" />}
+                            Upload Invoice File
+                        </Button>
+                    </form>
+                </Form>
+
+                <div>
+                    <h4 className="font-semibold text-sm mb-2">Uploaded Invoices</h4>
+                    {agent.invoices && agent.invoices.length > 0 ? (
+                        <div className="rounded-md border">
+                            <Table>
+                                <TableHeader>
+                                    <TableRow>
+                                        <TableHead>Date</TableHead>
+                                        <TableHead>Number</TableHead>
+                                        <TableHead className="text-right">Amount</TableHead>
+                                        <TableHead className="text-right">Actions</TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {agent.invoices.map(inv => (
+                                        <TableRow key={inv.id}>
+                                            <TableCell>{format(new Date(inv.date), 'dd MMM, yyyy')}</TableCell>
+                                            <TableCell>{inv.invoiceNumber || '-'}</TableCell>
+                                            <TableCell className="text-right font-medium">{formatCurrency(inv.amount)}</TableCell>
+                                            <TableCell className="text-right">
+                                                 <DropdownMenu>
+                                                    <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="h-7 w-7"><MoreHorizontal className="h-4 w-4"/></Button></DropdownMenuTrigger>
+                                                    <DropdownMenuContent>
+                                                        <DropdownMenuItem asChild><a href={inv.file.url} target="_blank" rel="noopener noreferrer"><FileText className="mr-2 h-4 w-4"/>View File</a></DropdownMenuItem>
+                                                        <DropdownMenuItem className="text-destructive" onClick={() => setInvoiceToDelete(inv)}><Trash2 className="mr-2 h-4 w-4"/>Delete</DropdownMenuItem>
+                                                    </DropdownMenuContent>
+                                                </DropdownMenu>
+                                            </TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                                <CardFooter>
+                                    <TableRow>
+                                        <TableCell colSpan={2} className="font-bold">Total Invoiced</TableCell>
+                                        <TableCell colSpan={2} className="text-right font-bold">{formatCurrency(totalInvoiced)}</TableCell>
+                                    </TableRow>
+                                </CardFooter>
+                            </Table>
+                        </div>
+                    ) : (
+                        <p className="text-sm text-center text-muted-foreground p-6 border rounded-md">No invoices uploaded yet.</p>
+                    )}
+                </div>
+            </CardContent>
+             <AlertDialog open={!!invoiceToDelete} onOpenChange={(open) => !open && setInvoiceToDelete(null)}>
+                <AlertDialogContent>
+                    <AlertDialogHeader><AlertDialogTitle>Delete this invoice?</AlertDialogTitle><AlertDialogDescription>This action will permanently delete the invoice record and its associated file. It cannot be undone.</AlertDialogDescription></AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction onClick={handleDelete} disabled={isDeleting}>
+                            {isDeleting ? <><Loader2 className="mr-2 h-4 w-4 animate-spin"/> Deleting...</> : "Yes, Delete"}
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
+        </Card>
+    )
+}
 
 export default function SubAgentBookingsPage() {
   const params = useParams();
@@ -182,6 +343,7 @@ export default function SubAgentBookingsPage() {
   }
 
   const agentProfile = agents.find(a => a.id === agentId);
+  const totalInvoiced = (agentProfile?.invoices || []).reduce((sum, inv) => sum + inv.amount, 0);
 
   return (
     <>
@@ -252,6 +414,8 @@ export default function SubAgentBookingsPage() {
             </CardContent>
           </Card>
        </div>
+
+        {agentProfile && <InvoiceManager agent={agentProfile} />}
         
         {subAgentBookings.map(booking => {
             const superAgent = booking.commission?.agents.find(a => a.subAgents?.some(sa => sa.id === agentId));

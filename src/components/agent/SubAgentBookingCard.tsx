@@ -55,18 +55,6 @@ const PayoutHistory = ({ payouts, onOpenPayoutSheet, onDeletePayout }: PayoutHis
                                 <Badge variant={p.payoutType === 'bonus' ? 'default' : 'secondary'} className={p.payoutType === 'bonus' ? 'bg-amber-100 text-amber-800' : ''}>
                                     {p.payoutType === 'bonus' ? 'Bonus' : 'Commission'}
                                 </Badge>
-                                {!p.subAgentInvoice?.url && (
-                                    <TooltipProvider>
-                                        <Tooltip>
-                                            <TooltipTrigger>
-                                                <FileWarning className="h-4 w-4 text-amber-500" />
-                                            </TooltipTrigger>
-                                            <TooltipContent>
-                                                <p>Invoice not uploaded</p>
-                                            </TooltipContent>
-                                        </Tooltip>
-                                    </TooltipProvider>
-                                )}
                                 </div>
                             </TableCell>
                             <TableCell className="text-xs text-muted-foreground">{p.notes || p.referenceNumber}</TableCell>
@@ -77,12 +65,7 @@ const PayoutHistory = ({ payouts, onOpenPayoutSheet, onDeletePayout }: PayoutHis
                                             <Button variant="ghost" size="icon" className="h-6 w-6"><MoreVertical className="h-4 w-4"/></Button>
                                         </DropdownMenuTrigger>
                                         <DropdownMenuContent>
-                                            {p.subAgentInvoice?.url && (
-                                                <DropdownMenuItem asChild>
-                                                    <a href={p.subAgentInvoice.url} target="_blank" rel="noopener noreferrer"><FileText className="mr-2 h-4 w-4" /> View Invoice</a>
-                                                </DropdownMenuItem>
-                                            )}
-                                            <DropdownMenuItem onClick={() => onOpenPayoutSheet(p)}><Edit className="mr-2 h-4 w-4"/>Edit / Add Invoice</DropdownMenuItem>
+                                            <DropdownMenuItem onClick={() => onOpenPayoutSheet(p)}><Edit className="mr-2 h-4 w-4"/>Edit Payout</DropdownMenuItem>
                                             <DropdownMenuItem className="text-destructive" onClick={() => onDeletePayout(p.id, p.sourceTransactionId)}><Trash2 className="mr-2 h-4 w-4"/>Delete</DropdownMenuItem>
                                         </DropdownMenuContent>
                                     </DropdownMenu>

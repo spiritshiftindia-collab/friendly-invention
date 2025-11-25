@@ -10,8 +10,6 @@ import { useBookings } from "@/context/BookingContext";
 import { useToast } from "@/hooks/use-toast";
 import { Booking, SubAgent, AgentSplit, SubAgentPayout, PayoutType } from "@/lib/types";
 import { parseArea, safeParseDate } from "@/lib/utils";
-import { extractPaymentInfo } from "@/ai/flows/extractPaymentInfo";
-import { uploadFile } from "@/lib/storage";
 
 import {
   Sheet,
@@ -27,8 +25,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { SearchableDatePicker } from "@/components/ui/searchable-date-picker";
-import { Loader2, WandSparkles, FileText, IndianRupee, Star, FileUp } from "lucide-react";
-import { Separator } from "../ui/separator";
+import { Loader2, IndianRupee, Star, FileUp } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 import { calculateBookingCommission } from "@/lib/commission-logic";
 
@@ -56,11 +53,6 @@ export function SubAgentPayoutSheet({ booking, agent, payout, isOpen, onOpenChan
   const { toast } = useToast();
   
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isOcrProcessing, setIsOcrProcessing] = useState(false);
-  const [subAgentInvoiceFile, setSubAgentInvoiceFile] = useState<File | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const isBusy = isSubmitting || isOcrProcessing;
   const isEditing = !!payout;
   
   const form = useForm<z.infer<typeof formSchema>>({
@@ -116,77 +108,14 @@ export function SubAgentPayoutSheet({ booking, agent, payout, isOpen, onOpenChan
                 payoutType: 'commission'
             });
         }
-        setSubAgentInvoiceFile(null);
     }
   }, [isOpen, isEditing, payout, subAgentProp, form, commissionDetails]);
   
-  const handleFileSelect = async (file: File | null | undefined) => {
-    if (!file) {
-      setSubAgentInvoiceFile(null);
-      if (fileInputRef.current) fileInputRef.current.value = "";
-      return;
-    }
-
-    const validTypes = ["application/pdf", "image/jpeg", "image/png", "image/jpg"];
-    if (!validTypes.includes(file.type)) {
-      toast({
-        title: "Invalid File Type",
-        description: "Please upload a PDF, JPG, or PNG file.",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    setSubAgentInvoiceFile(file);
-    setIsOcrProcessing(true);
-    toast({ title: "Scanning Invoice...", description: "Please wait while we extract the details." });
-
-    const reader = new FileReader();
-    reader.onload = async (e) => {
-      const documentDataUri = e.target?.result as string;
-      if (!documentDataUri) {
-        toast({ title: "Error Reading File", variant: "destructive" });
-        setIsOcrProcessing(false);
-        return;
-      }
-
-      try {
-        const result = await extractPaymentInfo({ documentDataUri });
-        if (result.amount) form.setValue('amount', result.amount, { shouldValidate: true });
-        if (result.paymentDate) {
-          const parsedDate = safeParseDate(result.paymentDate);
-          if (parsedDate) form.setValue('date', parsedDate, { shouldValidate: true });
-        }
-        if (result.notes) form.setValue('referenceNumber', result.notes, { shouldValidate: true });
-
-        toast({ title: "Details Extracted!", description: "AI has filled in the payment details. Please verify." });
-      } catch (error) {
-        console.error("OCR failed:", error);
-        toast({ title: "Scan Failed", description: "Could not scan the document. Please fill manually.", variant: "destructive" });
-      } finally {
-        setIsOcrProcessing(false);
-      }
-    };
-    reader.readAsDataURL(file);
-  };
-
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     if (!agent || !selectedSubAgent) return;
 
     setIsSubmitting(true);
-    let subAgentInvoice = isEditing ? payout?.subAgentInvoice : null;
     
-    if (subAgentInvoiceFile) {
-        try {
-            const filePath = `subAgentInvoices/${booking.id}/${selectedSubAgent.name}/${Date.now()}_${subAgentInvoiceFile.name}`;
-            const url = await uploadFile(filePath, subAgentInvoiceFile);
-            subAgentInvoice = { url, name: subAgentInvoiceFile.name };
-        } catch (error) {
-             const errorMessage = error instanceof Error ? error.message : "An unknown error occurred.";
-             toast({ title: "Error uploading invoice.", description: `${errorMessage} Continuing without invoice.`, variant: "destructive" });
-        }
-    }
-
     try {
         const payoutData = {
             amount: values.amount,
@@ -194,7 +123,6 @@ export function SubAgentPayoutSheet({ booking, agent, payout, isOpen, onOpenChan
             referenceNumber: values.referenceNumber,
             notes: values.notes,
             payoutType: values.payoutType,
-            subAgentInvoice: subAgentInvoice,
         }
         if (isEditing && payout) {
              await updateSubAgentPayout(booking.id, agent.id, { ...payout, ...payoutData });
@@ -283,29 +211,6 @@ export function SubAgentPayoutSheet({ booking, agent, payout, isOpen, onOpenChan
                         )}
                     />
                     
-                    <Separator/>
-
-                    <FormItem>
-                        <FormLabel>Sub-Agent Invoice (Optional)</FormLabel>
-                        <FormControl>
-                        <Button type="button" variant="outline" className="w-full" onClick={() => fileInputRef.current?.click()} disabled={isBusy}>
-                            {isOcrProcessing 
-                                ? <><Loader2 className="animate-spin mr-2" /> Scanning...</>
-                                : <><FileUp className="mr-2" /> {subAgentInvoiceFile || (isEditing && payout?.subAgentInvoice) ? 'Replace Invoice' : 'Upload Invoice'}</>
-                            }
-                        </Button>
-                        </FormControl>
-                        <input 
-                            type="file" 
-                            ref={fileInputRef} 
-                            onChange={(e) => handleFileSelect(e.target.files?.[0])} 
-                            className="hidden" 
-                            accept="application/pdf,image/jpeg,image/png,image/jpg"
-                            disabled={isBusy}
-                        />
-                        {(subAgentInvoiceFile || (isEditing && payout?.subAgentInvoice)) && <p className="text-sm text-muted-foreground mt-2 truncate flex items-center gap-2"><FileText className="h-4 w-4" /> Selected: {subAgentInvoiceFile?.name || payout?.subAgentInvoice?.name}</p>}
-                    </FormItem>
-                    
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <FormField
                             control={form.control}
@@ -365,7 +270,7 @@ export function SubAgentPayoutSheet({ booking, agent, payout, isOpen, onOpenChan
                         <SheetClose asChild>
                             <Button type="button" variant="ghost">Cancel</Button>
                         </SheetClose>
-                        <Button type="submit" disabled={isBusy}>
+                        <Button type="submit" disabled={isSubmitting}>
                             {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                             {isEditing ? 'Save Changes' : 'Record Payout'}
                         </Button>

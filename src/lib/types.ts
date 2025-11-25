@@ -156,8 +156,6 @@ export interface SubAgentPayout {
     payoutType?: PayoutType;
     referenceNumber?: string;
     notes?: string;
-    proofDocument?: { url: string; name: string } | null; // DEPRECATED: use subAgentInvoice
-    subAgentInvoice?: { url: string; name: string } | null;
     bookingId?: string; 
     sourceTransactionId?: string; 
     projectName?: string;
@@ -387,6 +385,18 @@ export interface CommissionInvoice {
 
 export type CompensationType = 'revenue_share' | 'salary' | 'hybrid';
 
+export interface SubAgentInvoice {
+    id: string;
+    date: Date;
+    amount: number;
+    invoiceNumber?: string;
+    notes?: string;
+    file: {
+        name: string;
+        url: string;
+    };
+}
+
 export interface Agent {
     id: string; // Same as user.uid
     name: string;
@@ -401,6 +411,7 @@ export interface Agent {
     secondaryRevenueShare?: number; // For "Their Lead"
     salaryHurdleMultiplier?: number;
     ledger?: AgentLedgerTransaction[];
+    invoices?: SubAgentInvoice[];
 }
 
 export interface AgentPerformanceData {
@@ -427,10 +438,6 @@ export interface AgentLedgerTransaction {
     payoutType: 'commission' | 'salary';
     notes?: string;
     referenceNumber?: string;
-    subAgentInvoice?: {
-        name: string;
-        url: string;
-    } | null;
 }
 
 export type ConsolidatedTransaction = SubAgentPayout & {
