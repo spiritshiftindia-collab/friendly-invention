@@ -95,7 +95,7 @@ function InvoiceManager({ agent }: { agent: Agent }) {
         setIsProcessing(true);
         try {
             const filePath = `subAgentInvoices/${agent.id}/${Date.now()}_${invoiceFile.name}`;
-            const url = await uploadFile(invoiceFile, filePath);
+            const url = await uploadFile(filePath, invoiceFile);
             
             await addAgentInvoice(agent.id, {
                 ...values,
@@ -516,3 +516,4 @@ export default function SubAgentBookingsPage() {
     </>
   );
 }
+
