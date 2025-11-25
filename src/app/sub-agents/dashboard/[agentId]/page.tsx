@@ -60,7 +60,7 @@ function InvoiceManager({ agent }: { agent: Agent }) {
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     const form = useForm<z.infer<typeof invoiceFormSchema>>({
-        resolver: zodResolver(formSchema),
+        resolver: zodResolver(invoiceFormSchema),
         defaultValues: { date: new Date() },
     });
 
@@ -516,4 +516,3 @@ export default function SubAgentBookingsPage() {
     </>
   );
 }
-
