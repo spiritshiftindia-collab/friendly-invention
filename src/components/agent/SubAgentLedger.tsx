@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import * as React from "react";
@@ -10,11 +9,13 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { FileText, MoreHorizontal, ArrowRight, Edit, Trash2 } from "lucide-react";
+import { FileText, MoreHorizontal, ArrowRight, Edit, Trash2, FileWarning } from "lucide-react";
 import Link from "next/link";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../ui/dropdown-menu";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { useBookings } from "@/context/BookingContext";
+import { Tooltip, TooltipProvider, TooltipContent, TooltipTrigger } from "../ui/tooltip";
+
 
 export type ConsolidatedTransaction = SubAgentPayout & {
   isAllocation: boolean;
@@ -53,11 +54,25 @@ const DesktopView = ({ groupedTransactions, renderDetails, onOpenPayoutSheet, on
       <TableRow key={t.id} className={isAllocation ? 'bg-muted/30' : ''}>
         <TableCell className={isAllocation ? 'pl-8' : ''}>{format(new Date(t.date), 'dd MMM, yyyy')}</TableCell>
         <TableCell>
-            {isAllocation ? null : (
+            <div className="flex items-center gap-2">
+            {!isAllocation && (
               <Badge variant={t.transactionType === 'General Payout' ? 'default' : 'secondary'}>
                 {t.transactionType || 'Booking-Specific'}
               </Badge>
             )}
+            {!t.subAgentInvoice?.url && (
+                <TooltipProvider>
+                    <Tooltip>
+                        <TooltipTrigger>
+                            <FileWarning className="h-4 w-4 text-amber-500" />
+                        </TooltipTrigger>
+                        <TooltipContent>
+                            <p>Invoice not uploaded</p>
+                        </TooltipContent>
+                    </Tooltip>
+                </TooltipProvider>
+            )}
+            </div>
         </TableCell>
         <TableCell>{renderDetails(t)}</TableCell>
         <TableCell className="font-semibold text-right">{formatCurrency(t.amount)}</TableCell>
@@ -74,7 +89,7 @@ const DesktopView = ({ groupedTransactions, renderDetails, onOpenPayoutSheet, on
                 )}
                  {!t.isAllocation && t.bookingId && (
                      <DropdownMenuItem onClick={() => handleEdit(t)}>
-                        <Edit className="mr-2 h-4 w-4"/> Edit
+                        <Edit className="mr-2 h-4 w-4"/> Edit / Add Invoice
                      </DropdownMenuItem>
                  )}
                  <DropdownMenuItem className="text-destructive" onClick={() => onDeletePayout(t.id, t.bookingId, t.sourceTransactionId)}>
@@ -107,7 +122,23 @@ const DesktopView = ({ groupedTransactions, renderDetails, onOpenPayoutSheet, on
                             <React.Fragment key={`group-${item.sourceTransactionId}-${index}`}>
                                 <TableRow className="bg-muted font-semibold">
                                      <TableCell>{format(new Date(parent.date), 'dd MMM, yyyy')}</TableCell>
-                                     <TableCell><Badge variant='secondary'>{parent.transactionType}</Badge></TableCell>
+                                     <TableCell>
+                                        <div className="flex items-center gap-2">
+                                            <Badge variant='secondary'>{parent.transactionType}</Badge>
+                                             {!parent.subAgentInvoice?.url && (
+                                                <TooltipProvider>
+                                                    <Tooltip>
+                                                        <TooltipTrigger>
+                                                            <FileWarning className="h-4 w-4 text-amber-500" />
+                                                        </TooltipTrigger>
+                                                        <TooltipContent>
+                                                            <p>Invoice not uploaded</p>
+                                                        </TooltipContent>
+                                                    </Tooltip>
+                                                </TooltipProvider>
+                                            )}
+                                        </div>
+                                     </TableCell>
                                      <TableCell>{parent.notes || parent.referenceNumber}</TableCell>
                                      <TableCell className="text-right">{formatCurrency(totalAmount)}</TableCell>
                                      <TableCell className="text-right">
@@ -171,7 +202,7 @@ const MobileView = ({ groupedTransactions, renderDetails, onOpenPayoutSheet, onD
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="h-8 w-8"><MoreHorizontal className="h-4 w-4"/></Button></DropdownMenuTrigger>
                         <DropdownMenuContent>
-                             {!t.isAllocation && t.bookingId && <DropdownMenuItem onClick={() => handleEdit(t)}><Edit className="mr-2 h-4 w-4"/>Edit</DropdownMenuItem>}
+                             {!t.isAllocation && t.bookingId && <DropdownMenuItem onClick={() => handleEdit(t)}><Edit className="mr-2 h-4 w-4"/>Edit / Add Invoice</DropdownMenuItem>}
                             <DropdownMenuItem className="text-destructive" onClick={() => onDeletePayout(t.id, t.bookingId, t.sourceTransactionId)}><Trash2 className="mr-2 h-4 w-4"/>Delete</DropdownMenuItem>
                         </DropdownMenuContent>
                     </DropdownMenu>

@@ -1,11 +1,10 @@
 
-
 "use client";
 
 import { useMemo } from "react";
 import Link from "next/link";
 import { format } from "date-fns";
-import { ExternalLink, IndianRupee, BookOpen, MoreVertical, Edit, Trash2, PlusCircle, FileText, Star } from "lucide-react";
+import { ExternalLink, IndianRupee, BookOpen, MoreVertical, Edit, Trash2, PlusCircle, FileText, Star, FileWarning } from "lucide-react";
 import type { Booking, AgentSplit, SubAgent, SubAgentPayout, Agent } from "@/lib/types";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -16,6 +15,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useAuth } from "@/context/AuthContext";
 import { useBookings } from "@/context/BookingContext";
 import { calculateBookingCommission } from "@/lib/commission-logic";
+import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from "../ui/tooltip";
+
 
 interface PayoutHistoryProps {
   payouts: SubAgentPayout[];
@@ -49,7 +50,25 @@ const PayoutHistory = ({ payouts, onOpenPayoutSheet, onDeletePayout }: PayoutHis
                         <TableRow key={p.id} className="text-sm">
                             <TableCell>{format(new Date(p.date), 'dd MMM yyyy')}</TableCell>
                             <TableCell className="font-semibold text-green-600">₹{p.amount.toLocaleString()}</TableCell>
-                            <TableCell><Badge variant={p.payoutType === 'bonus' ? 'default' : 'secondary'} className={p.payoutType === 'bonus' ? 'bg-amber-100 text-amber-800' : ''}>{p.payoutType === 'bonus' ? 'Bonus' : 'Commission'}</Badge></TableCell>
+                            <TableCell>
+                                <div className="flex items-center gap-2">
+                                <Badge variant={p.payoutType === 'bonus' ? 'default' : 'secondary'} className={p.payoutType === 'bonus' ? 'bg-amber-100 text-amber-800' : ''}>
+                                    {p.payoutType === 'bonus' ? 'Bonus' : 'Commission'}
+                                </Badge>
+                                {!p.subAgentInvoice?.url && (
+                                    <TooltipProvider>
+                                        <Tooltip>
+                                            <TooltipTrigger>
+                                                <FileWarning className="h-4 w-4 text-amber-500" />
+                                            </TooltipTrigger>
+                                            <TooltipContent>
+                                                <p>Invoice not uploaded</p>
+                                            </TooltipContent>
+                                        </Tooltip>
+                                    </TooltipProvider>
+                                )}
+                                </div>
+                            </TableCell>
                             <TableCell className="text-xs text-muted-foreground">{p.notes || p.referenceNumber}</TableCell>
                             <td className="p-2 text-right">
                                 <div className="flex items-center justify-end">
@@ -63,7 +82,7 @@ const PayoutHistory = ({ payouts, onOpenPayoutSheet, onDeletePayout }: PayoutHis
                                                     <a href={p.subAgentInvoice.url} target="_blank" rel="noopener noreferrer"><FileText className="mr-2 h-4 w-4" /> View Invoice</a>
                                                 </DropdownMenuItem>
                                             )}
-                                            <DropdownMenuItem onClick={() => onOpenPayoutSheet(p)}><Edit className="mr-2 h-4 w-4"/>Edit</DropdownMenuItem>
+                                            <DropdownMenuItem onClick={() => onOpenPayoutSheet(p)}><Edit className="mr-2 h-4 w-4"/>Edit / Add Invoice</DropdownMenuItem>
                                             <DropdownMenuItem className="text-destructive" onClick={() => onDeletePayout(p.id, p.sourceTransactionId)}><Trash2 className="mr-2 h-4 w-4"/>Delete</DropdownMenuItem>
                                         </DropdownMenuContent>
                                     </DropdownMenu>

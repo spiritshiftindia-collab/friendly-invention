@@ -27,7 +27,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { SearchableDatePicker } from "@/components/ui/searchable-date-picker";
-import { Loader2, WandSparkles, FileText, IndianRupee, Star } from "lucide-react";
+import { Loader2, WandSparkles, FileText, IndianRupee, Star, FileUp } from "lucide-react";
 import { Separator } from "../ui/separator";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 import { calculateBookingCommission } from "@/lib/commission-logic";
@@ -179,7 +179,7 @@ export function SubAgentPayoutSheet({ booking, agent, payout, isOpen, onOpenChan
     if (subAgentInvoiceFile) {
         try {
             const filePath = `subAgentInvoices/${booking.id}/${selectedSubAgent.name}/${Date.now()}_${subAgentInvoiceFile.name}`;
-            const url = await uploadFile(filePath, filePath);
+            const url = await uploadFile(filePath, subAgentInvoiceFile);
             subAgentInvoice = { url, name: subAgentInvoiceFile.name };
         } catch (error) {
              const errorMessage = error instanceof Error ? error.message : "An unknown error occurred.";
@@ -291,7 +291,7 @@ export function SubAgentPayoutSheet({ booking, agent, payout, isOpen, onOpenChan
                         <Button type="button" variant="outline" className="w-full" onClick={() => fileInputRef.current?.click()} disabled={isBusy}>
                             {isOcrProcessing 
                                 ? <><Loader2 className="animate-spin mr-2" /> Scanning...</>
-                                : <><WandSparkles className="mr-2" /> {subAgentInvoiceFile || (isEditing && payout?.subAgentInvoice) ? 'Replace & Re-scan Invoice' : 'Upload & Scan Invoice'}</>
+                                : <><FileUp className="mr-2" /> {subAgentInvoiceFile || (isEditing && payout?.subAgentInvoice) ? 'Replace Invoice' : 'Upload Invoice'}</>
                             }
                         </Button>
                         </FormControl>

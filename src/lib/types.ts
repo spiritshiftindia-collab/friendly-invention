@@ -156,6 +156,7 @@ export interface SubAgentPayout {
     payoutType?: PayoutType;
     referenceNumber?: string;
     notes?: string;
+    proofDocument?: { url: string; name: string } | null; // DEPRECATED: use subAgentInvoice
     subAgentInvoice?: { url: string; name: string } | null;
     bookingId?: string; 
     sourceTransactionId?: string; 
