@@ -8,7 +8,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useMemo, useState, useEffect, useRef } from "react";
 import type { Booking, SubAgentPayout, ConsolidatedTransaction, Agent, AgentSplit, SubAgent, SubAgentInvoice } from "@/lib/types";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, BookOpen, IndianRupee, TrendingUp, Share2, Loader2, PlusCircle, Briefcase, FileUp, FileText, Trash2, MoreHorizontal } from "lucide-react";
+import { ArrowLeft, BookOpen, IndianRupee, TrendingUp, Share2, Loader2, PlusCircle, Briefcase, FileUp, FileText, Trash2, MoreHorizontal, WandSparkles } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
@@ -29,8 +29,19 @@ import { SearchableDatePicker } from "@/components/ui/searchable-date-picker";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { format } from "date-fns";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { extractPaymentInfo } from "@/ai/flows/extractPaymentInfo";
+import { safeParseDate } from "@/lib/utils";
 
 const formatCurrency = (value: number) => `₹${value.toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
+
+const fileToDataUri = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result as string);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+    });
+};
 
 const invoiceFormSchema = z.object({
   invoiceNumber: z.string().optional(),
@@ -42,44 +53,62 @@ const invoiceFormSchema = z.object({
 function InvoiceManager({ agent }: { agent: Agent }) {
     const { addAgentInvoice, deleteAgentInvoice } = useBookings();
     const { toast } = useToast();
-    const [isUploading, setIsUploading] = useState(false);
+    const [isProcessing, setIsProcessing] = useState(false);
     const [invoiceToDelete, setInvoiceToDelete] = useState<SubAgentInvoice | null>(null);
     const [isDeleting, setIsDeleting] = useState(false);
+    const [invoiceFile, setInvoiceFile] = useState<File | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     const form = useForm<z.infer<typeof invoiceFormSchema>>({
-        resolver: zodResolver(invoiceFormSchema),
+        resolver: zodResolver(formSchema),
         defaultValues: { date: new Date() },
     });
 
-    const handleFileUpload = async (file: File | null) => {
+    const handleFileSelect = async (file: File | null) => {
         if (!file) return;
+        setInvoiceFile(file);
+        setIsProcessing(true);
+        toast({ title: "Scanning Invoice...", description: "AI is extracting the details." });
         
-        const { invoiceNumber, amount, date, notes } = form.getValues();
-        if (!amount || !date) {
-            toast({ title: "Missing Details", description: "Please fill in the amount and date before uploading.", variant: "destructive" });
+        try {
+            const documentDataUri = await fileToDataUri(file);
+            const result = await extractPaymentInfo({ documentDataUri });
+
+            if(result.amount) form.setValue('amount', result.amount, { shouldValidate: true });
+            if(result.paymentDate) form.setValue('date', safeParseDate(result.paymentDate) || new Date(), { shouldValidate: true });
+            if(result.notes) form.setValue('invoiceNumber', result.notes, { shouldValidate: true });
+
+            toast({ title: "Details Extracted!", description: "Please review the auto-filled details and save." });
+        } catch(e: any) {
+            toast({ title: "Scan Failed", description: e.message, variant: "destructive" });
+        } finally {
+            setIsProcessing(false);
+        }
+    }
+    
+    const onSave = async (values: z.infer<typeof invoiceFormSchema>) => {
+        if (!invoiceFile) {
+            toast({ title: "Missing File", description: "Please select an invoice file to upload.", variant: "destructive" });
             return;
         }
 
-        setIsUploading(true);
+        setIsProcessing(true);
         try {
-            const filePath = `subAgentInvoices/${agent.id}/${Date.now()}_${file.name}`;
-            const url = await uploadFile(file, filePath);
+            const filePath = `subAgentInvoices/${agent.id}/${Date.now()}_${invoiceFile.name}`;
+            const url = await uploadFile(invoiceFile, filePath);
             
             await addAgentInvoice(agent.id, {
-                amount,
-                date,
-                invoiceNumber,
-                notes,
-                file: { url, name: file.name },
+                ...values,
+                file: { url, name: invoiceFile.name },
             });
             toast({ title: "Invoice Uploaded!", description: "The invoice has been saved." });
-            form.reset({ date: new Date() });
+            form.reset({ date: new Date(), amount: undefined, invoiceNumber: '', notes: '' });
+            setInvoiceFile(null);
             if (fileInputRef.current) fileInputRef.current.value = "";
         } catch (e: any) {
             toast({ title: "Upload Failed", description: e.message, variant: "destructive" });
         } finally {
-            setIsUploading(false);
+            setIsProcessing(false);
         }
     }
     
@@ -109,17 +138,23 @@ function InvoiceManager({ agent }: { agent: Agent }) {
             </CardHeader>
             <CardContent className="space-y-6">
                 <Form {...form}>
-                    <form className="p-4 border rounded-lg bg-muted/30 space-y-4">
+                    <form onSubmit={form.handleSubmit(onSave)} className="p-4 border rounded-lg bg-muted/30 space-y-4">
                         <h4 className="font-semibold text-sm">Upload New Invoice</h4>
+                         <input type="file" ref={fileInputRef} className="hidden" accept="application/pdf,image/jpeg,image/png" onChange={(e) => handleFileSelect(e.target.files?.[0] || null)} />
+                         <Button type="button" variant="outline" className="w-full" onClick={() => fileInputRef.current?.click()} disabled={isProcessing}>
+                            {isProcessing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <WandSparkles className="mr-2 h-4 w-4" />}
+                            {invoiceFile ? `Re-scan '${invoiceFile.name}'` : 'Scan Invoice & Auto-fill'}
+                        </Button>
+                        
                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <FormField control={form.control} name="amount" render={({ field }) => (<FormItem><FormLabel>Invoice Amount</FormLabel><FormControl><Input type="number" placeholder="e.g. 150000" {...field} value={field.value ?? ""} /></FormControl><FormMessage/></FormItem>)} />
                             <FormField control={form.control} name="date" render={({ field }) => (<FormItem><FormLabel>Invoice Date</FormLabel><FormControl><SearchableDatePicker date={field.value} setDate={field.onChange} /></FormControl><FormMessage/></FormItem>)} />
                             <FormField control={form.control} name="invoiceNumber" render={({ field }) => (<FormItem><FormLabel>Invoice Number (Optional)</FormLabel><FormControl><Input placeholder="e.g. INV-007" {...field} value={field.value ?? ""} /></FormControl><FormMessage/></FormItem>)} />
+                             <FormField control={form.control} name="notes" render={({ field }) => (<FormItem><FormLabel>Notes (Optional)</FormLabel><FormControl><Input placeholder="e.g. Q2 Commissions" {...field} value={field.value ?? ""} /></FormControl><FormMessage/></FormItem>)} />
                         </div>
-                        <input type="file" ref={fileInputRef} className="hidden" accept="application/pdf,image/jpeg,image/png" onChange={(e) => handleFileUpload(e.target.files?.[0] || null)} />
-                        <Button type="button" className="w-full" onClick={() => fileInputRef.current?.click()} disabled={isUploading}>
-                            {isUploading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <FileUp className="mr-2 h-4 w-4" />}
-                            Upload Invoice File
+                        <Button type="submit" className="w-full" disabled={isProcessing || !invoiceFile}>
+                           {isProcessing ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : <FileUp className="mr-2 h-4 w-4"/>}
+                            Save Invoice
                         </Button>
                     </form>
                 </Form>
@@ -481,3 +516,4 @@ export default function SubAgentBookingsPage() {
     </>
   );
 }
+
