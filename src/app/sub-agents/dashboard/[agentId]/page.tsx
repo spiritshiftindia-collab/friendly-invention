@@ -224,7 +224,7 @@ export default function SubAgentBookingsPage() {
   const { user } = useAuth();
   const { 
       bookings, isLoading, deleteSubAgentPayout, deleteGeneralPayout,
-      getBookingById, agents, projects, getAgentCommissionStatus, useAgentPerformanceData
+      getBookingById, agents, projects, useAgentPerformanceData
   } = useBookings();
   const { toast } = useToast();
   const [isMounted, setIsMounted] = useState(false);
@@ -349,7 +349,6 @@ export default function SubAgentBookingsPage() {
   }
 
   const agentProfile = agents.find(a => a.id === agentId);
-  const totalInvoiced = (agentProfile?.invoices || []).reduce((sum, inv) => sum + inv.amount, 0);
   const totalCommissionDue = (agentPerf.earnedCommission || 0) + (agentPerf.pendingCommission || 0);
 
   return (
