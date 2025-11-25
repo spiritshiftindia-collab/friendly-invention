@@ -61,7 +61,7 @@ export function RecordGeneralPayoutSheet({ subAgent, isOpen, onOpenChange }: Rec
   
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isOcrProcessing, setIsOcrProcessing] = useState(false);
-  const [payoutProofFile, setPayoutProofFile] = useState<File | null>(null);
+  const [subAgentInvoiceFile, setSubAgentInvoiceFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const isBusy = isSubmitting || isOcrProcessing;
@@ -85,14 +85,14 @@ export function RecordGeneralPayoutSheet({ subAgent, isOpen, onOpenChange }: Rec
 
   const handleFileSelect = async (file: File | null | undefined) => {
     if (!file) {
-      setPayoutProofFile(null);
+      setSubAgentInvoiceFile(null);
       if (fileInputRef.current) fileInputRef.current.value = "";
       return;
     }
 
-    setPayoutProofFile(file);
+    setSubAgentInvoiceFile(file);
     setIsOcrProcessing(true);
-    toast({ title: "Scanning Payout Proof...", description: "Please wait while we extract the details." });
+    toast({ title: "Scanning Invoice...", description: "Please wait while we extract the details." });
 
     try {
       const documentDataUri = await fileToDataUri(file);
@@ -115,20 +115,20 @@ export function RecordGeneralPayoutSheet({ subAgent, isOpen, onOpenChange }: Rec
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     setIsSubmitting(true);
     
-    let proofDocument = null;
-    if (payoutProofFile) {
+    let subAgentInvoice = null;
+    if (subAgentInvoiceFile) {
         try {
-            const filePath = `general-payouts/${subAgent.name}/${Date.now()}_${payoutProofFile.name}`;
-            const url = await uploadFile(payoutProofFile, filePath);
-            proofDocument = { url, name: payoutProofFile.name };
+            const filePath = `subAgentInvoices/${subAgent.name}/${Date.now()}_${subAgentInvoiceFile.name}`;
+            const url = await uploadFile(subAgentInvoiceFile, filePath);
+            subAgentInvoice = { url, name: subAgentInvoiceFile.name };
         } catch (error) {
              const errorMessage = error instanceof Error ? error.message : "An unknown error occurred.";
-             toast({ title: "Error uploading proof.", description: `${errorMessage} Continuing without proof.`, variant: "destructive" });
+             toast({ title: "Error uploading invoice.", description: `${errorMessage} Continuing without invoice.`, variant: "destructive" });
         }
     }
 
     try {
-        await recordGeneralPayout({ ...values, proofDocument }, subAgent.id);
+        await recordGeneralPayout({ ...values, subAgentInvoice }, subAgent.id);
         toast({
             title: "General Payout Recorded!",
             description: `A lump-sum payment of ₹${values.amount.toLocaleString()} to ${subAgent.name} has been recorded.`,
@@ -155,12 +155,12 @@ export function RecordGeneralPayoutSheet({ subAgent, isOpen, onOpenChange }: Rec
                 <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
                     <FormItem>
-                        <FormLabel>Proof of Payout (Optional)</FormLabel>
+                        <FormLabel>Sub-Agent Invoice (Optional)</FormLabel>
                         <FormControl>
                         <Button type="button" variant="outline" className="w-full" onClick={() => fileInputRef.current?.click()} disabled={isBusy}>
                             {isOcrProcessing 
                                 ? <><Loader2 className="animate-spin mr-2" /> Scanning...</>
-                                : <><WandSparkles className="mr-2" /> {payoutProofFile ? 'Replace & Re-scan Proof' : 'Upload & Scan Proof'}</>
+                                : <><WandSparkles className="mr-2" /> {subAgentInvoiceFile ? 'Replace & Re-scan Invoice' : 'Upload & Scan Invoice'}</>
                             }
                         </Button>
                         </FormControl>
@@ -172,7 +172,7 @@ export function RecordGeneralPayoutSheet({ subAgent, isOpen, onOpenChange }: Rec
                             accept="application/pdf,image/jpeg,image/png,image/jpg"
                             disabled={isBusy}
                         />
-                        {payoutProofFile && <p className="text-sm text-muted-foreground mt-2 truncate flex items-center gap-2"><FileText className="h-4 w-4" /> Selected: {payoutProofFile.name}</p>}
+                        {subAgentInvoiceFile && <p className="text-sm text-muted-foreground mt-2 truncate flex items-center gap-2"><FileText className="h-4 w-4" /> Selected: {subAgentInvoiceFile.name}</p>}
                     </FormItem>
 
                     <Separator />

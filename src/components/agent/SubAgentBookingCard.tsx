@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useMemo } from "react";
@@ -57,9 +58,9 @@ const PayoutHistory = ({ payouts, onOpenPayoutSheet, onDeletePayout }: PayoutHis
                                             <Button variant="ghost" size="icon" className="h-6 w-6"><MoreVertical className="h-4 w-4"/></Button>
                                         </DropdownMenuTrigger>
                                         <DropdownMenuContent>
-                                            {p.proofDocument?.url && (
+                                            {p.subAgentInvoice?.url && (
                                                 <DropdownMenuItem asChild>
-                                                    <a href={p.proofDocument.url} target="_blank" rel="noopener noreferrer"><FileText className="mr-2 h-4 w-4" /> View Proof</a>
+                                                    <a href={p.subAgentInvoice.url} target="_blank" rel="noopener noreferrer"><FileText className="mr-2 h-4 w-4" /> View Invoice</a>
                                                 </DropdownMenuItem>
                                             )}
                                             <DropdownMenuItem onClick={() => onOpenPayoutSheet(p)}><Edit className="mr-2 h-4 w-4"/>Edit</DropdownMenuItem>

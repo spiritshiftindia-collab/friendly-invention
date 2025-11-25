@@ -156,7 +156,7 @@ export interface SubAgentPayout {
     payoutType?: PayoutType;
     referenceNumber?: string;
     notes?: string;
-    proofDocument?: { url: string; name: string } | null;
+    subAgentInvoice?: { url: string; name: string } | null;
     bookingId?: string; 
     sourceTransactionId?: string; 
     projectName?: string;
@@ -426,7 +426,7 @@ export interface AgentLedgerTransaction {
     payoutType: 'commission' | 'salary';
     notes?: string;
     referenceNumber?: string;
-    proofDocument?: {
+    subAgentInvoice?: {
         name: string;
         url: string;
     } | null;

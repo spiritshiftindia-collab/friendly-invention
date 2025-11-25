@@ -67,9 +67,9 @@ const DesktopView = ({ groupedTransactions, renderDetails, onOpenPayoutSheet, on
                <Button variant="ghost" size="icon" className="h-8 w-8"><MoreHorizontal className="h-4 w-4"/></Button>
              </DropdownMenuTrigger>
              <DropdownMenuContent>
-                {t.proofDocument?.url && (
+                {t.subAgentInvoice?.url && (
                     <DropdownMenuItem asChild>
-                    <a href={t.proofDocument.url} target="_blank" rel="noopener noreferrer"><FileText className="mr-2 h-4 w-4"/> View Proof</a>
+                    <a href={t.subAgentInvoice.url} target="_blank" rel="noopener noreferrer"><FileText className="mr-2 h-4 w-4"/> View Invoice</a>
                     </DropdownMenuItem>
                 )}
                  {!t.isAllocation && t.bookingId && (
@@ -114,9 +114,9 @@ const DesktopView = ({ groupedTransactions, renderDetails, onOpenPayoutSheet, on
                                          <DropdownMenu>
                                             <DropdownMenuTrigger asChild><Button variant="ghost" size="icon" className="h-8 w-8"><MoreHorizontal className="h-4 w-4"/></Button></DropdownMenuTrigger>
                                             <DropdownMenuContent>
-                                                {parent.proofDocument?.url && (
+                                                {parent.subAgentInvoice?.url && (
                                                     <DropdownMenuItem asChild>
-                                                    <a href={parent.proofDocument.url} target="_blank" rel="noopener noreferrer"><FileText className="mr-2 h-4 w-4"/> View Proof</a>
+                                                    <a href={parent.subAgentInvoice.url} target="_blank" rel="noopener noreferrer"><FileText className="mr-2 h-4 w-4"/> View Invoice</a>
                                                     </DropdownMenuItem>
                                                 )}
                                                 <DropdownMenuItem className="text-destructive" onClick={() => onDeletePayout(item.sourceTransactionId, undefined, item.sourceTransactionId)}>

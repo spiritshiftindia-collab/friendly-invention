@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useMemo, useState, useRef, useEffect } from "react";
@@ -56,7 +57,7 @@ export function SubAgentPayoutSheet({ booking, agent, payout, isOpen, onOpenChan
   
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isOcrProcessing, setIsOcrProcessing] = useState(false);
-  const [payoutProofFile, setPayoutProofFile] = useState<File | null>(null);
+  const [subAgentInvoiceFile, setSubAgentInvoiceFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const isBusy = isSubmitting || isOcrProcessing;
@@ -115,13 +116,13 @@ export function SubAgentPayoutSheet({ booking, agent, payout, isOpen, onOpenChan
                 payoutType: 'commission'
             });
         }
-        setPayoutProofFile(null);
+        setSubAgentInvoiceFile(null);
     }
   }, [isOpen, isEditing, payout, subAgentProp, form, commissionDetails]);
   
   const handleFileSelect = async (file: File | null | undefined) => {
     if (!file) {
-      setPayoutProofFile(null);
+      setSubAgentInvoiceFile(null);
       if (fileInputRef.current) fileInputRef.current.value = "";
       return;
     }
@@ -136,9 +137,9 @@ export function SubAgentPayoutSheet({ booking, agent, payout, isOpen, onOpenChan
       return;
     }
 
-    setPayoutProofFile(file);
+    setSubAgentInvoiceFile(file);
     setIsOcrProcessing(true);
-    toast({ title: "Scanning Payout Proof...", description: "Please wait while we extract the details." });
+    toast({ title: "Scanning Invoice...", description: "Please wait while we extract the details." });
 
     const reader = new FileReader();
     reader.onload = async (e) => {
@@ -173,16 +174,16 @@ export function SubAgentPayoutSheet({ booking, agent, payout, isOpen, onOpenChan
     if (!agent || !selectedSubAgent) return;
 
     setIsSubmitting(true);
-    let proofDocument = isEditing ? payout?.proofDocument : null;
+    let subAgentInvoice = isEditing ? payout?.subAgentInvoice : null;
     
-    if (payoutProofFile) {
+    if (subAgentInvoiceFile) {
         try {
-            const filePath = `payouts/${booking.id}/${selectedSubAgent.name}/${Date.now()}_${payoutProofFile.name}`;
+            const filePath = `subAgentInvoices/${booking.id}/${selectedSubAgent.name}/${Date.now()}_${subAgentInvoiceFile.name}`;
             const url = await uploadFile(filePath, filePath);
-            proofDocument = { url, name: payoutProofFile.name };
+            subAgentInvoice = { url, name: subAgentInvoiceFile.name };
         } catch (error) {
              const errorMessage = error instanceof Error ? error.message : "An unknown error occurred.";
-             toast({ title: "Error uploading proof.", description: `${errorMessage} Continuing without proof.`, variant: "destructive" });
+             toast({ title: "Error uploading invoice.", description: `${errorMessage} Continuing without invoice.`, variant: "destructive" });
         }
     }
 
@@ -193,7 +194,7 @@ export function SubAgentPayoutSheet({ booking, agent, payout, isOpen, onOpenChan
             referenceNumber: values.referenceNumber,
             notes: values.notes,
             payoutType: values.payoutType,
-            proofDocument,
+            subAgentInvoice: subAgentInvoice,
         }
         if (isEditing && payout) {
              await updateSubAgentPayout(booking.id, agent.id, { ...payout, ...payoutData });
@@ -285,12 +286,12 @@ export function SubAgentPayoutSheet({ booking, agent, payout, isOpen, onOpenChan
                     <Separator/>
 
                     <FormItem>
-                        <FormLabel>Proof of Payout (Optional)</FormLabel>
+                        <FormLabel>Sub-Agent Invoice (Optional)</FormLabel>
                         <FormControl>
                         <Button type="button" variant="outline" className="w-full" onClick={() => fileInputRef.current?.click()} disabled={isBusy}>
                             {isOcrProcessing 
                                 ? <><Loader2 className="animate-spin mr-2" /> Scanning...</>
-                                : <><WandSparkles className="mr-2" /> {payoutProofFile || (isEditing && payout?.proofDocument) ? 'Replace & Re-scan Proof' : 'Upload & Scan Proof'}</>
+                                : <><WandSparkles className="mr-2" /> {subAgentInvoiceFile || (isEditing && payout?.subAgentInvoice) ? 'Replace & Re-scan Invoice' : 'Upload & Scan Invoice'}</>
                             }
                         </Button>
                         </FormControl>
@@ -302,7 +303,7 @@ export function SubAgentPayoutSheet({ booking, agent, payout, isOpen, onOpenChan
                             accept="application/pdf,image/jpeg,image/png,image/jpg"
                             disabled={isBusy}
                         />
-                        {(payoutProofFile || (isEditing && payout?.proofDocument)) && <p className="text-sm text-muted-foreground mt-2 truncate flex items-center gap-2"><FileText className="h-4 w-4" /> Selected: {payoutProofFile?.name || payout?.proofDocument?.name}</p>}
+                        {(subAgentInvoiceFile || (isEditing && payout?.subAgentInvoice)) && <p className="text-sm text-muted-foreground mt-2 truncate flex items-center gap-2"><FileText className="h-4 w-4" /> Selected: {subAgentInvoiceFile?.name || payout?.subAgentInvoice?.name}</p>}
                     </FormItem>
                     
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
