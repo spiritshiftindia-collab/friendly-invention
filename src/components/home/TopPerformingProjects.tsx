@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useMemo, useState } from "react";
@@ -23,7 +22,7 @@ const DesktopView = ({ sortedData, requestSort }: { sortedData: AgentPerformance
                     <TableHead><Button variant="ghost" className="px-0" onClick={() => requestSort('name')}>Project Name <ArrowUpDown className="ml-2 h-4 w-4" /></Button></TableHead>
                     <TableHead><Button variant="ghost" className="px-0" onClick={() => requestSort('totalBookings')}>Units Sold <ArrowUpDown className="ml-2 h-4 w-4" /></Button></TableHead>
                     <TableHead><Button variant="ghost" className="px-0" onClick={() => requestSort('totalSalesValue')}>Sales Value <ArrowUpDown className="ml-2 h-4 w-4" /></Button></TableHead>
-                    <TableHead><Button variant="ghost" className="px-0" onClick={() => requestSort('totalPotential')}>Total Net Commission <ArrowUpDown className="ml-2 h-4 w-4" /></Button></TableHead>
+                    <TableHead><Button variant="ghost" className="px-0" onClick={() => requestSort('netCommission')}>Total Net Commission <ArrowUpDown className="ml-2 h-4 w-4" /></Button></TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
             </TableHeader>
@@ -86,16 +85,13 @@ export function TopPerformingProjects() {
     const projectPerformanceData = allPerformanceData.filter(d => d.isProject);
 
     const isMobile = useIsMobile();
-    const [sortConfig, setSortConfig] = useState<{ key: keyof AgentPerformanceData | 'totalPotential' | 'totalSalesValue'; direction: 'asc' | 'desc' } | null>({ key: "totalSalesValue", direction: "desc" });
+    const [sortConfig, setSortConfig] = useState<{ key: keyof AgentPerformanceData | 'netCommission' | 'totalSalesValue'; direction: 'asc' | 'desc' } | null>({ key: "totalSalesValue", direction: "desc" });
 
     const sortedData = [...projectPerformanceData].sort((a, b) => {
         if (!sortConfig) return 0;
         const { key, direction } = sortConfig;
         
         const getSortableValue = (item: AgentPerformanceData) => {
-            if (key === 'totalPotential') {
-                return item.netCommission;
-            }
             return item[key as keyof AgentPerformanceData] || 0;
         }
         const aVal = getSortableValue(a);
@@ -106,7 +102,7 @@ export function TopPerformingProjects() {
         return 0;
     }).slice(0, 5); // Take top 5
 
-    const requestSort = (key: keyof AgentPerformanceData | 'totalPotential' | 'totalSalesValue') => {
+    const requestSort = (key: keyof AgentPerformanceData | 'netCommission' | 'totalSalesValue') => {
         let direction: 'asc' | 'desc' = 'asc';
         if (sortConfig && sortConfig.key === key && sortConfig.direction === 'asc') {
           direction = 'desc';

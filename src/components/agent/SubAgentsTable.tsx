@@ -39,7 +39,7 @@ const DesktopView = ({ sortedData, requestSort }: { sortedData: AgentPerformance
     const headerConfig = [
         { key: "name", label: "Sub-Agent Name" },
         { key: "totalBookings", label: "Bookings" },
-        { key: 'totalCommission', label: "Total Commission"},
+        { key: 'totalCommission', label: "Total Commission Due"},
         { key: "earnedCommission", label: "Released" },
         { key: "pendingCommission", label: "Pending" },
         { key: "lastBookingDate", label: "Last Booking" },

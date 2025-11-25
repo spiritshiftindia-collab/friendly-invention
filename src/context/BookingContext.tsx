@@ -119,7 +119,7 @@ interface BookingContextType {
   updateCommission: (bookingId: string, commissionData: Commission) => Promise<void>;
   updateCommissionStatus: (bookingId: string, agentId: string, newStatus: "paid" | "eligible", isSubAgent: boolean, subAgentName?: string) => Promise<void>;
   recordSubAgentPayout: (bookingId: string, superAgentId: string, subAgentId: string, payoutData: Omit<SubAgentPayout, 'id' | 'subAgentId' | 'subAgentName'>) => Promise<void>;
-  recordGeneralPayout: (payoutData: {amount: number, date: Date, referenceNumber?: string, notes?: string, payoutType: 'commission' | 'salary', proofDocument?: {url: string, name: string} | null}, subAgentId: string) => Promise<void>;
+  recordGeneralPayout: (payoutData: {amount: number, date: Date, referenceNumber?: string, notes?: string, payoutType: 'commission' | 'salary', subAgentInvoice?: {url: string, name: string} | null}, subAgentId: string) => Promise<void>;
   updateSubAgentPayout: (bookingId: string, superAgentId: string, updatedPayout: SubAgentPayout) => Promise<void>;
   deleteSubAgentPayout: (bookingId: string, superAgentId: string, payoutId: string) => Promise<void>;
   deleteGeneralPayout: (sourceTransactionId: string) => Promise<void>;
@@ -351,7 +351,7 @@ export const BookingProvider = ({ children }: { children: ReactNode }) => {
                 if (projectPerf) {
                     projectPerf.totalBookings += 1;
                     projectPerf.totalSalesValue += booking.derivedTotalDue || 0;
-                    projectPerf.netCommission += commissionDetails.grossCommission || 0;
+                    projectPerf.netCommission += commissionDetails.netCommission || 0;
                     if (!projectPerf.lastBookingDate || (booking.bookingDate && isAfter(new Date(booking.bookingDate), new Date(projectPerf.lastBookingDate!)))) {
                         projectPerf.lastBookingDate = booking.bookingDate;
                     }
@@ -947,7 +947,7 @@ export const BookingProvider = ({ children }: { children: ReactNode }) => {
         });
     }, [getBookingById]);
     
-    const recordGeneralPayout = useCallback(async (payoutData: {amount: number, date: Date, referenceNumber?: string, notes?: string, payoutType: 'commission' | 'salary', proofDocument?: {url: string, name: string} | null}, subAgentId: string) => {
+    const recordGeneralPayout = useCallback(async (payoutData: {amount: number, date: Date, referenceNumber?: string, notes?: string, payoutType: 'commission' | 'salary', subAgentInvoice?: {url: string, name: string} | null}, subAgentId: string) => {
         if (!db || !user) throw new Error("Database not connected or user not authenticated.");
         
         const batch = writeBatch(db);
@@ -960,7 +960,7 @@ export const BookingProvider = ({ children }: { children: ReactNode }) => {
             payoutType: payoutData.payoutType,
             notes: payoutData.notes,
             referenceNumber: payoutData.referenceNumber,
-            proofDocument: payoutData.proofDocument,
+            subAgentInvoice: payoutData.subAgentInvoice,
         };
 
         batch.update(subAgentRef, {
@@ -1033,7 +1033,7 @@ export const BookingProvider = ({ children }: { children: ReactNode }) => {
         const payoutIndex = subAgent.payouts.findIndex((p: SubAgentPayout) => p.id === updatedPayout.id);
         if (payoutIndex === -1) throw new Error("Payout to update not found.");
         
-        subAgent.payouts[payoutIndex] = { ...updatedPayout, proofDocument: updatedPayout.proofDocument || null };
+        subAgent.payouts[payoutIndex] = { ...updatedPayout, subAgentInvoice: updatedPayout.subAgentInvoice || null };
 
         await updateDoc(doc(db, 'bookings', bookingId), { commission: sanitizeForFirestore(commissionClone) });
 

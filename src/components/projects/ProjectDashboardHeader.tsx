@@ -21,7 +21,7 @@ const formatCurrency = (value: number) => {
 };
 
 export function ProjectDashboardHeader({ project, bookings }: ProjectDashboardHeaderProps) {
-    const { agents } = useBookings();
+    const { agents, projects } = useBookings();
 
     const summary = useMemo(() => {
         let totalSalesValue = 0;
@@ -42,7 +42,7 @@ export function ProjectDashboardHeader({ project, bookings }: ProjectDashboardHe
 
             const commissionDetails = calculateBookingCommission(booking, [project], agents);
             if(commissionDetails) {
-                netCommission += commissionDetails.grossCommission || 0;
+                netCommission += commissionDetails.netCommission || 0;
             }
         });
         
