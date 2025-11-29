@@ -54,7 +54,7 @@ import { uploadFile } from "@/lib/storage";
 import { MilestoneManager } from "./MilestoneManager";
 import { ResaleFinancials } from "./ResaleFinancials";
 import { PrimaryFinancials } from "./PrimaryFinancials";
-import { ProcessBookingFormOutputSchema, ProcessBookingFormOutput } from "@/lib/ai-types";
+import { ProcessBookingFormOutputSchema, ProcessBookingFormOutput, ExtractResaleInfoOutput } from "@/lib/ai-types";
 import { addDays } from "date-fns";
 
 import { findProjectAddress, processBookingText, processBookingPdf, extractResaleInfo } from "@/services/pdf-parser";
@@ -376,7 +376,7 @@ export function BookingForm() {
             fileReader.onerror = reject;
             fileReader.readAsDataURL(file);
         });
-        const result = await extractResaleInfo(pdfDataUri);
+        const result: ExtractResaleInfoOutput = await extractResaleInfo({ pdfDataUri });
         
         const flatResult: ProcessBookingFormOutput = {
             buyer_fullName: result.newBuyerName,
@@ -683,7 +683,7 @@ export function BookingForm() {
               
               <Accordion type="multiple" defaultValue={['item-buyer', 'item-project']} className="w-full space-y-4">
                   <AccordionItem value="item-buyer" className="border rounded-lg bg-background overflow-hidden">
-                      <AccordionTrigger className="px-4 py-3 hover:no-underline [&[data-state=open]]:border-b"><h3 className="font-semibold text-base">Buyer & Seller Details</h3></AccordionTrigger>
+                      <AccordionTrigger className="px-4 py-3 hover:no-underline [&[data-state=open]]:border-b"><h3 className="font-semibold text-base">Buyer &amp; Seller Details</h3></AccordionTrigger>
                       <AccordionContent className="p-4 space-y-6">
                           {bookingType === 'resale' && (
                               <div className="space-y-4"><h4 className="font-medium text-muted-foreground mb-3">Seller Details</h4><div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -712,7 +712,7 @@ export function BookingForm() {
                                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                       <FormField control={form.control} name="buyer.dob" render={({ field }) => ( <FormItem> <FormLabel>Date of Birth</FormLabel> <FormControl><Input placeholder="YYYY-MM-DD" {...field} value={field.value ?? ""} /></FormControl> <FormMessage /> </FormItem> )}/>
                                       <FormField control={form.control} name="buyer.pan" render={({ field }) => ( <FormItem> <FormLabel>PAN</FormLabel> <FormControl><Input {...field} value={field.value ?? ""} /></FormControl> <FormMessage /> </FormItem> )}/>
-                                      <FormField control={form.control} name="buyer.aadhaar" render={({ field }) => ( <FormItem> <FormLabel>Aadhaar</FormLabel> <FormControl><Input {...field} value={field.value ?? ""} /></FormControl> <FormMessage /> </FormItem> )}/>
+                                      <FormField control={form.control} name="buyer.aadhaar" render={({ field }) => ( <FormItem> <FormLabel>Aadhaar</FormLabel> <FormControl><Input {...field} value={field.value ?? ""} /></FormControl> <FormMessage /> </FormItem> )} />
                                   </div>
                                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                       <FormField control={form.control} name="buyer.mobile" render={({ field }) => ( <FormItem> <FormLabel>Mobile</FormLabel> <FormControl><Input {...field} value={field.value ?? ""} /></FormControl> <FormMessage /> </FormItem> )}/>
@@ -758,7 +758,7 @@ export function BookingForm() {
                   </AccordionItem>
                   
                   <AccordionItem value="item-project" className="border rounded-lg bg-background overflow-hidden">
-                      <AccordionTrigger className="px-4 py-3 hover:no-underline [&[data-state=open]]:border-b"><h3 className="font-semibold text-base">Project & Unit Details</h3></AccordionTrigger>
+                      <AccordionTrigger className="px-4 py-3 hover:no-underline [&[data-state=open]]:border-b"><h3 className="font-semibold text-base">Project &amp; Unit Details</h3></AccordionTrigger>
                       <AccordionContent className="p-4 space-y-4">
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <SearchComboBox
@@ -853,3 +853,5 @@ export function BookingForm() {
     </>
   );
 }
+
+    
