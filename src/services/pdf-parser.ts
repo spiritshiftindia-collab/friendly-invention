@@ -168,7 +168,7 @@ export async function scanPaymentPlan(pdfDataUri: string): Promise<GenerateMiles
  * @param input The PDF file of a resale agreement as a data URI.
  * @returns The extracted resale information.
  */
-export async function extractResaleInfo(input: ExtractResaleInfoInput): Promise<ExtractResaleInfoOutput> {
+export async function extractResaleInfo(input: { pdfDataUri: string }): Promise<ExtractResaleInfoOutput> {
     try {
         console.log("Calling extractResaleInfo flow...");
         const result = await extractResaleInfoFlow(input);
@@ -180,4 +180,7 @@ export async function extractResaleInfo(input: ExtractResaleInfoInput): Promise<
         throw new Error(`Failed to extract resale info: ${errorMessage}`);
     }
 }
+    
+
+
     

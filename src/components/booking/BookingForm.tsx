@@ -53,7 +53,6 @@ import { useAuth } from "@/context/AuthContext";
 import { uploadFile } from "@/lib/storage";
 import { MilestoneManager } from "./MilestoneManager";
 import { ResaleFinancials } from "./ResaleFinancials";
-import { PrimaryFinancials } from "./PrimaryFinancials";
 import { ProcessBookingFormOutputSchema, ProcessBookingFormOutput, ExtractResaleInfoOutput } from "@/lib/ai-types";
 import { addDays } from "date-fns";
 
@@ -853,3 +852,5 @@ export function BookingForm() {
     </>
   );
 }
+
+    
