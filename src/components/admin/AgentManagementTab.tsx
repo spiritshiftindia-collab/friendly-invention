@@ -61,7 +61,7 @@ const DesktopView = ({ data, onEdit, onDelete }: { data: AgentPerformanceData[],
               <TableRow>
                 <TableCell colSpan={4} className="h-24 text-center text-muted-foreground">
                    <UserX className="mx-auto h-8 w-8 mb-2"/>
-                   No sub-agents found. Add them via the 'Add Agent' button.
+                   No agents found. Add them via the 'Add Agent' button.
                 </TableCell>
               </TableRow>
             )}
@@ -99,7 +99,7 @@ const MobileView = ({ data, onEdit, onDelete }: { data: AgentPerformanceData[], 
             )) : (
                  <div className="text-center p-10 text-muted-foreground">
                    <UserX className="mx-auto h-8 w-8 mb-2"/>
-                   No sub-agents found.
+                   No agents found.
                 </div>
             )}
         </div>
@@ -107,7 +107,7 @@ const MobileView = ({ data, onEdit, onDelete }: { data: AgentPerformanceData[], 
 }
 
 export function AgentManagementTab() {
-  const { deleteAgent, useAgentPerformanceData } = useBookings();
+  const { agents, deleteAgent, useAgentPerformanceData } = useBookings();
   const allPerformanceData = useAgentPerformanceData();
   const subAgentData = allPerformanceData.filter(d => !d.isSuperAgent && !d.isProject);
   
@@ -157,8 +157,8 @@ export function AgentManagementTab() {
         </CardHeader>
         <CardContent>
             {isMobile ? 
-                <MobileView data={subAgentData} onEdit={handleOpenSheet} onDelete={setAgentToDelete} /> :
-                <DesktopView data={subAgentData} onEdit={handleOpenSheet} onDelete={setAgentToDelete} />
+                <MobileView data={agents} onEdit={handleOpenSheet} onDelete={setAgentToDelete} /> :
+                <DesktopView data={agents} onEdit={handleOpenSheet} onDelete={setAgentToDelete} />
             }
         </CardContent>
       </Card>

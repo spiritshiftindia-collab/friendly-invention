@@ -15,16 +15,15 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { ArrowUpDown, ExternalLink, Loader2 } from "lucide-react";
-import { AgentPerformanceData } from "@/lib/types";
+import { Agent, AgentPerformanceData } from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { Separator } from "@/components/ui/separator";
 import { formatDate } from "@/lib/utils";
-import { useBookings } from "@/context/BookingContext";
-import { useAuth } from "@/context/AuthContext";
 
 interface SubAgentTableProps {
   data: AgentPerformanceData[];
+  agents: Agent[];
 }
 
 const formatCurrency = (value: number) => {
@@ -130,7 +129,7 @@ const MobileView = ({ sortedData }: { sortedData: AgentPerformanceData[] }) => {
 }
 
 
-export function SubAgentsTable({ data }: SubAgentTableProps) {
+export function SubAgentsTable({ data, agents }: SubAgentTableProps) {
   const isMobile = useIsMobile();
   const [sortConfig, setSortConfig] = useState<{ key: keyof AgentPerformanceData | 'totalCommission'; direction: 'asc' | 'desc' } | null>({ key: "earnedCommission", direction: "desc" });
   

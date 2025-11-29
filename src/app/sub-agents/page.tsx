@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import * as React from "react"
@@ -15,7 +14,7 @@ import { isWithinInterval } from "date-fns";
 
 export default function SubAgentsOverviewPage() {
   const { user, loading: authLoading } = useAuth();
-  const { isLoading: bookingsLoading, useAgentPerformanceData } = useBookings();
+  const { isLoading: bookingsLoading, useAgentPerformanceData, agents } = useBookings();
   const allPerformanceData = useAgentPerformanceData();
   
   const [filters, setFilters] = useState<SubAgentFilterState>({
@@ -24,8 +23,14 @@ export default function SubAgentsOverviewPage() {
     dateRange: { from: undefined, to: undefined },
   });
 
-  const subAgentPerformanceData = useMemo(() => {
-    let data = allPerformanceData.filter(d => !d.isSuperAgent && !d.isProject);
+  const subAgentData = useMemo(() => {
+    // We get the full agent profiles and filter them down to just sub-agents
+    return allPerformanceData.filter(d => !d.isSuperAgent && !d.isProject);
+  }, [allPerformanceData]);
+
+
+  const filteredData = useMemo(() => {
+    let data = subAgentData;
 
     if (filters.project !== 'all') {
         data = data.filter(d => d.projects.has(filters.project));
@@ -44,7 +49,7 @@ export default function SubAgentsOverviewPage() {
     }
 
     return data;
-  }, [allPerformanceData, filters]);
+  }, [subAgentData, filters]);
 
 
   if (authLoading || bookingsLoading) {
@@ -57,10 +62,9 @@ export default function SubAgentsOverviewPage() {
 
   return (
     <div className="space-y-6">
-        <SubAgentsSummary data={subAgentPerformanceData} />
+        <SubAgentsSummary data={filteredData} />
         
-        <SubAgentsTable data={subAgentPerformanceData} />
+        <SubAgentsTable data={filteredData} agents={agents} />
     </div>
   );
 }
-
