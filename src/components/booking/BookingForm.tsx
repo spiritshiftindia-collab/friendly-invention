@@ -54,7 +54,7 @@ import { uploadFile } from "@/lib/storage";
 import { MilestoneManager } from "./MilestoneManager";
 import { ResaleFinancials } from "./ResaleFinancials";
 import { PrimaryFinancials } from "./PrimaryFinancials";
-import { AIResponseSchema, ProcessBookingFormOutput } from "@/lib/ai-types";
+import { ProcessBookingFormOutputSchema, ProcessBookingFormOutput } from "@/lib/ai-types";
 import { addDays } from "date-fns";
 
 import { findProjectAddress, processBookingText, processBookingPdf, extractResaleInfo } from "@/services/pdf-parser";
@@ -97,6 +97,9 @@ const milestoneSchema = z.object({
   amountReceived: z.coerce.number().optional().nullable(),
   reminderEnabled: z.boolean().optional(),
   reminderDays: z.coerce.number().optional().nullable(),
+  paidBy: z.enum(['new_owner', 'previous_owner']).optional(),
+  completionDate: z.date().nullable().optional(),
+  linkedPaymentId: z.string().nullable().optional(),
 });
 
 const textOrNumberTransform = z.union([z.string(), z.number()]).transform((val) => {
@@ -227,7 +230,7 @@ export function BookingForm() {
   const hasJointBuyer = !!form.watch("buyer.jointBuyer.fullName");
 
   const processAndSetFormData = useCallback((data: ProcessBookingFormOutput) => {
-    const parsedData = AIResponseSchema.partial().safeParse(data);
+    const parsedData = ProcessBookingFormOutputSchema.partial().safeParse(data);
 
     if (!parsedData.success) {
       console.error("AI returned data that doesn't match schema:", parsedData.error);
@@ -322,6 +325,9 @@ export function BookingForm() {
                 amountReceived: 0,
                 reminderEnabled: false,
                 reminderDays: null,
+                paidBy: undefined,
+                completionDate: null,
+                linkedPaymentId: null,
             };
         });
 
@@ -372,7 +378,6 @@ export function BookingForm() {
         });
         const result = await extractResaleInfo(pdfDataUri);
         
-        // Manual mapping from resale output to flat ProcessBookingFormOutput
         const flatResult: ProcessBookingFormOutput = {
             buyer_fullName: result.newBuyerName,
             jointBuyer_fullName: result.newJointBuyerName,
@@ -381,14 +386,15 @@ export function BookingForm() {
             bookingDate: result.saleDate,
             resale_sellerName: result.sellerName,
             resale_jointSellerName: result.jointSellerName,
-            resale_amountPaidToSeller: result.resalePrice
+            resale_amountPaidToSeller: result.resalePrice,
         };
         
         processAndSetFormData(flatResult);
         toast({ title: "Scan Complete!", description: "AI has filled in the resale details." });
     } catch (error) {
         console.error("AI Resale Processing Error:", error);
-        toast({ title: "Scan Failed", variant: "destructive" });
+        const errorMessage = error instanceof Error ? error.message : "An unknown error occurred.";
+        toast({ title: "Scan Failed", description: errorMessage, variant: "destructive" });
     } finally {
         setIsProcessing(false);
     }
