@@ -24,6 +24,7 @@ import { cn } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { useBookings } from "@/context/BookingContext";
 import { useAuth } from "@/context/AuthContext";
+import { useSortableData } from "@/hooks/use-sortable-data";
 
 interface ProjectBookingsTableProps {
   bookings: Booking[];
@@ -114,7 +115,6 @@ export function ProjectBookingsTable({ bookings }: ProjectBookingsTableProps) {
   const isMobile = useIsMobile();
   const [statusFilter, setStatusFilter] = useState('all');
   const [searchTerm, setSearchTerm] = useState('');
-  const [sortConfig, setSortConfig] = useState<{ key: string; direction: 'asc' | 'desc' } | null>({ key: "bookingDate", direction: "desc" });
 
   const enrichedBookings = useMemo(() => {
     return bookings.map(b => {
@@ -156,37 +156,7 @@ export function ProjectBookingsTable({ bookings }: ProjectBookingsTableProps) {
     });
   }, [enrichedBookings, statusFilter, searchTerm]);
 
-  const sortedBookings = useMemo(() => {
-    return [...filteredBookings].sort((a, b) => {
-        if (!sortConfig) return 0;
-        const { key, direction } = sortConfig;
-        
-        const getNestedValue = (obj: any, path: string) => path.split('.').reduce((o, i) => o?.[i], obj);
-
-        let aVal = getNestedValue(a, key);
-        let bVal = getNestedValue(b, key);
-
-        if (key === 'bookingDate' && a.bookingDate && b.bookingDate) {
-             aVal = new Date(a.bookingDate).getTime();
-             bVal = new Date(b.bookingDate).getTime();
-        }
-
-        if (aVal === null || aVal === undefined) return 1;
-        if (bVal === null || bVal === undefined) return -1;
-        
-        if (aVal < bVal) return direction === 'asc' ? -1 : 1;
-        if (aVal > bVal) return direction === 'asc' ? 1 : -1;
-        return 0;
-    });
-  }, [filteredBookings, sortConfig]);
-
-  const requestSort = (key: any) => {
-    let direction: 'asc' | 'desc' = 'asc';
-    if (sortConfig && sortConfig.key === key && sortConfig.direction === 'asc') {
-      direction = 'desc';
-    }
-    setSortConfig({ key, direction });
-  };
+  const { sortedData, requestSort } = useSortableData(filteredBookings, { key: "bookingDate", direction: "desc" });
   
   if (isMobile === undefined) {
     return <div className="flex justify-center items-center p-10"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
@@ -215,8 +185,8 @@ export function ProjectBookingsTable({ bookings }: ProjectBookingsTableProps) {
                 </Select>
             </div>
             {isMobile ? 
-                <MobileView sortedBookings={sortedBookings} /> :
-                <DesktopView sortedBookings={sortedBookings} requestSort={requestSort} />
+                <MobileView sortedBookings={sortedData} /> :
+                <DesktopView sortedBookings={sortedData} requestSort={requestSort} />
             }
         </CardContent>
     </Card>

@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useBookings } from "@/context/BookingContext";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -11,10 +11,11 @@ import Link from "next/link";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { Separator } from "../ui/separator";
 import type { AgentPerformanceData } from "@/lib/types";
+import { useSortableData } from "@/hooks/use-sortable-data";
 
 const formatCurrency = (value: number) => `₹${value.toLocaleString('en-IN', { maximumFractionDigits: 0 })}`;
 
-const DesktopView = ({ sortedData, requestSort }: { sortedData: AgentPerformanceData[], requestSort: (key: keyof AgentPerformanceData | 'totalPotential' | 'totalSalesValue') => void }) => (
+const DesktopView = ({ sortedData, requestSort }: { sortedData: AgentPerformanceData[], requestSort: (key: keyof AgentPerformanceData | 'netCommission' | 'totalSalesValue') => void }) => (
     <div className="rounded-md border">
         <Table>
             <TableHeader>
@@ -82,33 +83,16 @@ const MobileView = ({ sortedData }: { sortedData: AgentPerformanceData[] }) => (
 export function TopPerformingProjects() {
     const { useAgentPerformanceData } = useBookings();
     const allPerformanceData = useAgentPerformanceData();
-    const projectPerformanceData = allPerformanceData.filter(d => d.isProject);
-
+    const projectPerformanceData = useMemo(() => allPerformanceData.filter(d => d.isProject), [allPerformanceData]);
+    
     const isMobile = useIsMobile();
-    const [sortConfig, setSortConfig] = useState<{ key: keyof AgentPerformanceData | 'netCommission' | 'totalSalesValue'; direction: 'asc' | 'desc' } | null>({ key: "totalSalesValue", direction: "desc" });
+    
+    const { sortedData, requestSort } = useSortableData(projectPerformanceData, {
+        key: 'totalSalesValue',
+        direction: 'desc'
+    });
 
-    const sortedData = [...projectPerformanceData].sort((a, b) => {
-        if (!sortConfig) return 0;
-        const { key, direction } = sortConfig;
-        
-        const getSortableValue = (item: AgentPerformanceData) => {
-            return item[key as keyof AgentPerformanceData] || 0;
-        }
-        const aVal = getSortableValue(a);
-        const bVal = getSortableValue(b);
-
-        if (aVal < bVal) return direction === 'asc' ? -1 : 1;
-        if (aVal > bVal) return direction === 'asc' ? 1 : -1;
-        return 0;
-    }).slice(0, 5); // Take top 5
-
-    const requestSort = (key: keyof AgentPerformanceData | 'netCommission' | 'totalSalesValue') => {
-        let direction: 'asc' | 'desc' = 'asc';
-        if (sortConfig && sortConfig.key === key && sortConfig.direction === 'asc') {
-          direction = 'desc';
-        }
-        setSortConfig({ key, direction });
-    };
+    const topFiveProjects = useMemo(() => sortedData.slice(0, 5), [sortedData]);
     
     if (isMobile === undefined) {
       return null;
@@ -126,8 +110,8 @@ export function TopPerformingProjects() {
             </CardHeader>
             <CardContent className="p-0 sm:p-6 flex-grow">
                 {isMobile 
-                    ? <MobileView sortedData={sortedData} />
-                    : <DesktopView sortedData={sortedData} requestSort={requestSort} />
+                    ? <MobileView sortedData={topFiveProjects} />
+                    : <DesktopView sortedData={topFiveProjects} requestSort={requestSort} />
                 }
             </CardContent>
             <CardFooter className="pt-4 border-t mt-auto">
