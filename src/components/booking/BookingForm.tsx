@@ -54,11 +54,10 @@ import { uploadFile } from "@/lib/storage";
 import { MilestoneManager } from "./MilestoneManager";
 import { ResaleFinancials } from "./ResaleFinancials";
 import { PrimaryFinancials } from "./PrimaryFinancials";
-import { ProcessBookingFormOutputSchema as AIResponseSchema, ProcessBookingFormOutput } from "@/lib/ai-types";
+import { AIResponseSchema, ProcessBookingFormOutput } from "@/lib/ai-types";
 import { addDays } from "date-fns";
 
-import { findProjectAddress, processBookingText, processBookingPdf } from "@/services/pdf-parser";
-import { extractResaleInfo } from "@/ai/flows/extractResaleInfo";
+import { findProjectAddress, processBookingText, processBookingPdf, extractResaleInfo } from "@/services/pdf-parser";
 import { SearchComboBox } from "./SearchComboBox";
 
 const buyerSchema = z.object({
@@ -371,7 +370,7 @@ export function BookingForm() {
             fileReader.onerror = reject;
             fileReader.readAsDataURL(file);
         });
-        const result = await extractResaleInfo({ pdfDataUri });
+        const result = await extractResaleInfo(pdfDataUri);
         
         // Manual mapping from resale output to flat ProcessBookingFormOutput
         const flatResult: ProcessBookingFormOutput = {

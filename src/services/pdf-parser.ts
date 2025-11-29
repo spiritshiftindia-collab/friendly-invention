@@ -11,9 +11,10 @@ import { extractPaymentInfoFromText } from '@/ai/flows/extractPaymentInfoFromTex
 import { findProjectAddress as findProjectAddressFlow } from '@/ai/flows/findProjectAddress';
 import { extractBookingInfoFromText } from '@/ai/flows/extractBookingInfoFromText';
 import { generateMilestones as generateMilestonesFlow } from '@/ai/flows/generateMilestones';
+import { extractResaleInfo as extractResaleInfoFlow } from '@/ai/flows/extractResaleInfo';
 import { format, isAfter } from 'date-fns';
 import { safeParseDate, toTitleCase, sanitizeForFirestore } from '@/lib/utils';
-import type { ProcessBookingFormOutput, ExtractPaymentInfoOutput, ExtractLedgerPaymentsOutput, ExtractPaymentInfoFromTextOutput, FindProjectAddressOutput, GenerateMilestonesOutput } from '@/lib/ai-types';
+import type { ProcessBookingFormOutput, ExtractPaymentInfoOutput, ExtractLedgerPaymentsOutput, ExtractPaymentInfoFromTextOutput, FindProjectAddressOutput, GenerateMilestonesOutput, ExtractResaleInfoOutput } from '@/lib/ai-types';
 import { processMultipleDocuments } from '@/ai/flows/processMultipleDocuments';
 
 
@@ -162,4 +163,21 @@ export async function scanPaymentPlan(pdfDataUri: string): Promise<GenerateMiles
   }
 }
 
+/**
+ * Extracts key information from a resale property agreement.
+ * @param pdfDataUri The PDF file of a resale agreement.
+ * @returns The extracted resale information.
+ */
+export async function extractResaleInfo(pdfDataUri: string): Promise<ExtractResaleInfoOutput> {
+    try {
+        console.log("Calling extractResaleInfo flow...");
+        const result = await extractResaleInfoFlow({ pdfDataUri });
+        console.log("extractResaleInfo successful.");
+        return result;
+    } catch (error) {
+        console.error("Error in resale info extraction service:", error);
+        const errorMessage = error instanceof Error ? error.message : "An unknown error occurred during AI processing.";
+        throw new Error(`Failed to extract resale info: ${errorMessage}`);
+    }
+}
     
