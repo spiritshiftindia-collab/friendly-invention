@@ -65,7 +65,7 @@ export interface Payment {
   payeeName?: string | null; // Who received the payment (e.g., specific seller in resale)
   notes?: string | null;
   receipt?: { url: string; name: string } | null;
-  linkedPaymentId?: string | null;
+  linkedMilestoneId?: string | null;
   linkedMilestoneName?: string | null;
   tdsDeducted?: boolean;
   tdsAmount?: number | null;

@@ -115,4 +115,3 @@ export function ResaleSummary({ booking }: { booking: Booking }) {
     </>
   );
 }
-
