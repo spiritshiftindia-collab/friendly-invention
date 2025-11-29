@@ -82,7 +82,7 @@ export function ResaleSummary({ booking }: { booking: Booking }) {
                 <DetailItem label="Total Resale Price" value={formatCurrency(resaleDetails.totalConsideration)} className="text-lg font-bold" />
             </div>
 
-            {resaleDetails.previousOwnerPurchasePrice && profitData.profit !== null && (
+            {resaleDetails.previousOwnerPurchasePrice && profitData.profit !== null ? (
                  <div className="space-y-2 rounded-lg border bg-background p-3">
                     <DetailItem label="Prev. Owner Cost" value={formatCurrency(resaleDetails.previousOwnerPurchasePrice)} />
                     <DetailItem 
@@ -101,6 +101,11 @@ export function ResaleSummary({ booking }: { booking: Booking }) {
                             </span>
                         }
                     />
+                </div>
+            ) : (
+                <div className="flex items-center text-center text-sm text-muted-foreground rounded-lg border bg-background p-3">
+                    <Info className="h-4 w-4 mr-2 flex-shrink-0" />
+                    <p>Enter the previous owner's purchase price in the 'Edit' menu to calculate profit margins.</p>
                 </div>
             )}
         </div>

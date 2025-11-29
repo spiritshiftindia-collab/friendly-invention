@@ -160,6 +160,7 @@ export interface SubAgentPayout {
     sourceTransactionId?: string; 
     projectName?: string;
     unitNumber?: string;
+    subAgentInvoice?: { url: string; name: string } | null;
 }
 
 export type LeadSource = 'our_lead' | 'their_lead';
@@ -349,8 +350,8 @@ export interface InvoicePayment {
     id: string;
     amount: number;
     date: Date;
-    referenceNumber?: string;
-    notes?: string;
+    referenceNumber?: string | null;
+    notes?: string | null;
     grossAmount?: number;
     tdsAmount?: number;
     proofDocument?: { url: string; name: string } | null;
@@ -438,6 +439,7 @@ export interface AgentLedgerTransaction {
     payoutType: 'commission' | 'salary';
     notes?: string;
     referenceNumber?: string;
+    subAgentInvoice?: {url: string, name: string} | null;
 }
 
 export type ConsolidatedTransaction = SubAgentPayout & {

@@ -278,6 +278,10 @@ export function BookingForm() {
       { path: 'booking.financials.otherCharges', value: flatData.financials_otherCharges },
       { path: 'booking.financials.totalCostWithoutTax', value: flatData.financials_totalCostWithoutTax },
       { path: 'booking.financials.totalCostWithTax', value: flatData.financials_totalCostWithTax },
+      // Resale specific mappings
+      { path: 'resale.sellerName', value: flatData.resale_sellerName },
+      { path: 'resale.jointSellerName', value: flatData.resale_jointSellerName },
+      { path: 'resale.amountPaidToSeller', value: flatData.resale_amountPaidToSeller },
     ];
     
     dataMapping.forEach(item => {
