@@ -34,7 +34,8 @@ const prompt = ai.definePrompt({
 
 2.  **Extract Seller Details:**
     -   Locate the paragraph describing the **'SELLER'** or **'VENDOR'**.
-    -   Within this block, if names are joined by '&' or 'and', the name **before** the separator is the primary seller ('sellerName'). The name **after** is the joint seller ('jointSellerName').
+    -   Extract the primary seller's full name into the \`sellerName\` field.
+    -   If names are joined by '&' or 'and', the name **before** the separator is the primary seller ('sellerName'). The name **after** is the joint seller ('jointSellerName').
     -   For example, in "MRS. SWATI MALIK & MR. AMIT MALIK", 'MRS. SWATI MALIK' is \`sellerName\` and 'MR. AMIT MALIK' is \`jointSellerName\`.
 
 3.  **Extract Buyer Details:**
