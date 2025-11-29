@@ -14,7 +14,7 @@ import { generateMilestones as generateMilestonesFlow } from '@/ai/flows/generat
 import { extractResaleInfo as extractResaleInfoFlow } from '@/ai/flows/extractResaleInfo';
 import { format, isAfter } from 'date-fns';
 import { safeParseDate, toTitleCase, sanitizeForFirestore } from '@/lib/utils';
-import type { ProcessBookingFormOutput, ExtractPaymentInfoOutput, ExtractLedgerPaymentsOutput, ExtractPaymentInfoFromTextOutput, FindProjectAddressOutput, GenerateMilestonesOutput, ExtractResaleInfoOutput } from '@/lib/ai-types';
+import type { ProcessBookingFormOutput, ExtractPaymentInfoOutput, ExtractLedgerPaymentsOutput, ExtractPaymentInfoFromTextOutput, FindProjectAddressOutput, GenerateMilestonesOutput, ExtractResaleInfoOutput, ExtractResaleInfoInput } from '@/lib/ai-types';
 import { processMultipleDocuments } from '@/ai/flows/processMultipleDocuments';
 
 
@@ -165,13 +165,13 @@ export async function scanPaymentPlan(pdfDataUri: string): Promise<GenerateMiles
 
 /**
  * Extracts key information from a resale property agreement.
- * @param pdfDataUri The PDF file of a resale agreement.
+ * @param input The PDF file of a resale agreement as a data URI.
  * @returns The extracted resale information.
  */
-export async function extractResaleInfo(pdfDataUri: string): Promise<ExtractResaleInfoOutput> {
+export async function extractResaleInfo(input: ExtractResaleInfoInput): Promise<ExtractResaleInfoOutput> {
     try {
         console.log("Calling extractResaleInfo flow...");
-        const result = await extractResaleInfoFlow({ pdfDataUri });
+        const result = await extractResaleInfoFlow(input);
         console.log("extractResaleInfo successful.");
         return result;
     } catch (error) {
