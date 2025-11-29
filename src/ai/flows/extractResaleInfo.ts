@@ -53,7 +53,7 @@ const prompt = ai.definePrompt({
 
 Return a single JSON object strictly adhering to the output schema.
 
-Document for analysis: {{media url=pdfDataUri}}`,
+Document for analysis: {{media url=documentDataUri}}`,
 });
 
 const defaultOutput: ExtractResaleInfoOutput = {};
@@ -70,6 +70,7 @@ const extractResaleInfoFlow = ai.defineFlow(
         throw new Error("The AI model returned a null or invalid response. It may have been unable to process the resale document.");
     }
     
+    // The AI might return names in all caps, so we'll title-case them for better readability.
     if (output?.newBuyerName) output.newBuyerName = toTitleCase(output.newBuyerName);
     if (output?.newJointBuyerName) output.newJointBuyerName = toTitleCase(output.newJointBuyerName);
     if (output?.sellerName) output.sellerName = toTitleCase(output.sellerName);

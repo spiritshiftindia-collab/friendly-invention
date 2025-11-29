@@ -853,5 +853,3 @@ export function BookingForm() {
     </>
   );
 }
-
-    
