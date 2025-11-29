@@ -215,7 +215,7 @@ export const ExtractResaleInfoInputSchema = z.object({
     .describe(
       "A PDF file of a resale agreement or sale deed, as a data URI."
     ),
-  contentType: z.string().optional().describe("The MIME type of the document (e.g., 'application/pdf')."),
+  contentType: z.string().describe("The MIME type of the document (e.g., 'application/pdf')."),
 });
 export type ExtractResaleInfoInput = z.infer<typeof ExtractResaleInfoInputSchema>;
 
