@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
-import { AppLayout } from "./layout/AppLayout";
 import { AuthProvider } from "@/context/AuthContext";
 import { BookingProvider } from "@/context/BookingContext";
+import { ClientLayout } from "./layout/ClientLayout";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -28,7 +28,7 @@ export default function RootLayout({
       <body className="font-body antialiased">
         <AuthProvider>
           <BookingProvider>
-            <AppLayout>{children}</AppLayout>
+            <ClientLayout>{children}</ClientLayout>
           </BookingProvider>
         </AuthProvider>
         <Toaster />
