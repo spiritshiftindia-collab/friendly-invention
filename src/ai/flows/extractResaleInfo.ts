@@ -53,7 +53,7 @@ const prompt = ai.definePrompt({
 
 Return a single JSON object strictly adhering to the output schema.
 
-Document for analysis: {{media url=documentDataUri contentType=contentType}}`,
+Document for analysis: {{{documentDataUri}}}`,
 });
 
 const defaultOutput: ExtractResaleInfoOutput = {};
@@ -80,3 +80,5 @@ const extractResaleInfoFlow = ai.defineFlow(
     return output;
   }
 );
+
+    

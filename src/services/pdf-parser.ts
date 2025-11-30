@@ -77,7 +77,7 @@ export async function processPaymentLedger(data: {documentDataUri: string}): Pro
         return result;
     } catch (error) {
         console.error("Error in ledger processing service:", error);
-        const errorMessage = error instanceof Error ? error.message : "An unexpected error occurred during AI processing.";
+        const errorMessage = error instanceof Error ? error.message : "An unknown error occurred during AI processing.";
         throw new Error(`Failed to process ledger: ${errorMessage}`);
     }
 }
@@ -168,10 +168,9 @@ export async function scanPaymentPlan(pdfDataUri: string): Promise<GenerateMiles
  * @param input The PDF file of a resale agreement as a data URI and its content type.
  * @returns The extracted resale information.
  */
-export async function extractResaleInfo(input: { pdfDataUri: string; contentType: string }): Promise<ExtractResaleInfoOutput> {
+export async function extractResaleInfo(input: ExtractResaleInfoInput): Promise<ExtractResaleInfoOutput> {
     try {
         console.log("Calling extractResaleInfo flow...");
-        // The input to the flow now includes the contentType
         const result = await extractResaleInfoFlow(input);
         console.log("extractResaleInfo successful.");
         return result;
@@ -181,7 +180,5 @@ export async function extractResaleInfo(input: { pdfDataUri: string; contentType
         throw new Error(`Failed to extract resale info: ${errorMessage}`);
     }
 }
-    
-
 
     
