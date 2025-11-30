@@ -378,7 +378,7 @@ export function BookingForm() {
       });
       const result: ExtractResaleInfoOutput = await extractResaleInfo({ pdfDataUri, contentType: file.type });
       
-       if (result.newBuyerName) form.setValue('buyer.fullName', result.newBuyerName);
+      if (result.newBuyerName) form.setValue('buyer.fullName', result.newBuyerName);
       if (result.newJointBuyerName) form.setValue('buyer.jointBuyer.fullName', result.newJointBuyerName);
       if (result.projectName) form.setValue('booking.projectInfo.name', result.projectName);
       if (result.unitNumber) form.setValue('booking.unitInfo.number', result.unitNumber);
@@ -855,3 +855,4 @@ export function BookingForm() {
     
 
     
+
