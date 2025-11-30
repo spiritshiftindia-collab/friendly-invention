@@ -171,6 +171,7 @@ export async function scanPaymentPlan(pdfDataUri: string): Promise<GenerateMiles
 export async function extractResaleInfo(input: ExtractResaleInfoInput): Promise<ExtractResaleInfoOutput> {
     try {
         console.log("Calling extractResaleInfo flow...");
+        // The flow expects the full input object now.
         const result = await extractResaleInfoFlow(input);
         console.log("extractResaleInfo successful.");
         return result;

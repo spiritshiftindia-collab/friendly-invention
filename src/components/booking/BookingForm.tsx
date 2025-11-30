@@ -281,7 +281,6 @@ export function BookingForm() {
       { path: 'booking.financials.otherCharges', value: flatData.financials_otherCharges },
       { path: 'booking.financials.totalCostWithoutTax', value: flatData.financials_totalCostWithoutTax },
       { path: 'booking.financials.totalCostWithTax', value: flatData.financials_totalCostWithTax },
-      // Resale specific mappings
       { path: 'resale.sellerName', value: flatData.resale_sellerName },
       { path: 'resale.jointSellerName', value: flatData.resale_jointSellerName },
       { path: 'resale.amountPaidToSeller', value: flatData.resale_amountPaidToSeller },
@@ -379,18 +378,15 @@ export function BookingForm() {
       });
       const result: ExtractResaleInfoOutput = await extractResaleInfo({ pdfDataUri, contentType: file.type });
       
-      const flatResult: ProcessBookingFormOutput = {
-          buyer_fullName: result.newBuyerName,
-          jointBuyer_fullName: result.newJointBuyerName,
-          projectName: result.projectName,
-          unitNumber: result.unitNumber,
-          bookingDate: result.saleDate,
-          resale_sellerName: result.sellerName,
-          resale_jointSellerName: result.jointSellerName,
-          resale_amountPaidToSeller: result.resalePrice,
-      };
+       if (result.newBuyerName) form.setValue('buyer.fullName', result.newBuyerName);
+      if (result.newJointBuyerName) form.setValue('buyer.jointBuyer.fullName', result.newJointBuyerName);
+      if (result.projectName) form.setValue('booking.projectInfo.name', result.projectName);
+      if (result.unitNumber) form.setValue('booking.unitInfo.number', result.unitNumber);
+      if (result.saleDate) form.setValue('booking.bookingDate', safeParseDate(result.saleDate));
+      if (result.sellerName) form.setValue('resale.sellerName', result.sellerName);
+      if (result.jointSellerName) form.setValue('resale.jointSellerName', result.jointSellerName);
+      if (result.resalePrice) form.setValue('resale.amountPaidToSeller', result.resalePrice);
       
-      processAndSetFormData(flatResult);
       toast({ title: "Scan Complete!", description: "AI has filled in the resale details." });
     } catch (error) {
         console.error("AI Resale Processing Error:", error);
@@ -399,7 +395,7 @@ export function BookingForm() {
     } finally {
         setIsProcessing(false);
     }
-  }, [toast, processAndSetFormData]);
+  }, [toast, form]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
