@@ -43,6 +43,23 @@ export const textOrNumberSchema = z.union([
 ]).optional();
 
 
+// === extractIdInfo.ts ===
+export const ExtractIdInfoInputSchema = z.object({
+  documentDataUri: z.string().describe("The ID document to analyze, as a data URI."),
+});
+export type ExtractIdInfoInput = z.infer<typeof ExtractIdInfoInputSchema>;
+
+export const ExtractIdInfoOutputSchema = z.object({
+  fullName: z.string().optional().describe("The full name of the cardholder."),
+  guardianName: z.string().optional().describe("The father's or husband's name, if present."),
+  dob: z.string().optional().describe("The date of birth in YYYY-MM-DD format."),
+  pan: z.string().optional().describe("The PAN number."),
+  aadhaar: z.string().optional().describe("The Aadhaar number."),
+  address: z.string().optional().describe("The full address from the card."),
+});
+export type ExtractIdInfoOutput = z.infer<typeof ExtractIdInfoOutputSchema>;
+
+
 // The single, unified output schema for the main booking form processor.
 // This schema is FLATTENED to avoid nesting depth errors with the Gemini API.
 export const ProcessBookingFormOutputSchema = z.object({

@@ -12,9 +12,10 @@ import { findProjectAddress as findProjectAddressFlow } from '@/ai/flows/findPro
 import { extractBookingInfoFromText } from '@/ai/flows/extractBookingInfoFromText';
 import { generateMilestones as generateMilestonesFlow } from '@/ai/flows/generateMilestones';
 import { extractAgreementInfo as extractAgreementInfoFlow } from '@/ai/flows/extractAgreementInfo';
+import { extractIdInfo as extractIdInfoFlow } from '@/ai/flows/extractIdInfo';
 import { format, isAfter } from 'date-fns';
 import { safeParseDate, toTitleCase, sanitizeForFirestore } from '@/lib/utils';
-import type { ProcessBookingFormOutput, ExtractPaymentInfoOutput, ExtractLedgerPaymentsOutput, ExtractPaymentInfoFromTextOutput, FindProjectAddressOutput, GenerateMilestonesOutput, ExtractAgreementInfoOutput, ExtractAgreementInfoInput } from '@/lib/ai-types';
+import type { ProcessBookingFormOutput, ExtractPaymentInfoOutput, ExtractLedgerPaymentsOutput, ExtractPaymentInfoFromTextOutput, FindProjectAddressOutput, GenerateMilestonesOutput, ExtractAgreementInfoOutput, ExtractAgreementInfoInput, ExtractIdInfoOutput, ExtractIdInfoInput } from '@/lib/ai-types';
 import { processMultipleDocuments } from '@/ai/flows/processMultipleDocuments';
 
 
@@ -178,5 +179,23 @@ export async function extractAgreementInfo(input: ExtractAgreementInfoInput): Pr
         console.error("Error in agreement info extraction service:", error);
         const errorMessage = error instanceof Error ? error.message : "An unknown error occurred during AI processing.";
         throw new Error(`Failed to extract agreement info: ${errorMessage}`);
+    }
+}
+
+/**
+ * Extracts key information from an ID card (PAN/Aadhaar).
+ * @param input The image/PDF file of an ID card as a data URI.
+ * @returns The extracted identity information.
+ */
+export async function extractIdInfo(input: ExtractIdInfoInput): Promise<ExtractIdInfoOutput> {
+    try {
+        console.log("Calling extractIdInfo flow...");
+        const result = await extractIdInfoFlow(input);
+        console.log("extractIdInfo successful.");
+        return result;
+    } catch (error) {
+        console.error("Error in ID info extraction service:", error);
+        const errorMessage = error instanceof Error ? error.message : "An unknown error occurred during AI processing.";
+        throw new Error(`Failed to extract ID info: ${errorMessage}`);
     }
 }
