@@ -220,7 +220,6 @@ export const ExtractAgreementInfoInputSchema = z.object({
     .describe(
       "A PDF file of a sale agreement, as a data URI."
     ),
-  contentType: z.string().describe("The MIME type of the document (e.g., 'application/pdf')."),
 });
 export type ExtractAgreementInfoInput = z.infer<typeof ExtractAgreementInfoInputSchema>;
 

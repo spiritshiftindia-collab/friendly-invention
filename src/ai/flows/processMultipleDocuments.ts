@@ -91,9 +91,9 @@ const processMultipleDocumentsFlow = ai.defineFlow(
                 case 'CostSheet':
                     return await processBookingForm({ pdfDataUri: docUri });
                 
-                case 'ResaleAgreement':
-                case 'AgreementToSell': // Both handled by the general agreement extractor now
-                    const agreementResult = await extractAgreementInfo({ pdfDataUri: docUri, contentType: 'application/pdf' });
+                case 'AgreementToSell':
+                case 'ResaleAgreement': // Both handled by the general agreement extractor now
+                    const agreementResult = await extractAgreementInfo({ pdfDataUri: docUri });
                     // Map agreement output to the main ProcessBookingFormOutput schema
                     return {
                         buyer_fullName: agreementResult.buyerName,
@@ -108,6 +108,7 @@ const processMultipleDocumentsFlow = ai.defineFlow(
                     
                 case 'CustomerLedger':
                     const ledgerResult = await extractLedgerPayments({ documentDataUri: docUri });
+                    // Explicitly map the totalCostWithTax from the ledger result
                     return {
                         financials_totalCostWithTax: ledgerResult.totalCostWithTax
                     };
