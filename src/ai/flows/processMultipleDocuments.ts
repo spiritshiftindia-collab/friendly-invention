@@ -15,6 +15,7 @@ import {
 } from '@/lib/ai-types';
 import { processBookingForm } from './processBookingForm';
 import { extractLedgerPayments } from './extractLedgerPayments';
+import { extractResaleInfo } from './extractResaleInfo';
 import { deepmerge } from 'deepmerge-ts';
 
 
@@ -87,6 +88,18 @@ const processMultipleDocumentsFlow = ai.defineFlow(
                 case 'BookingForm':
                 case 'CostSheet': // Treat CostSheet similar to BookingForm for extraction
                     return await processBookingForm({ pdfDataUri: docUri });
+                case 'ResaleAgreement':
+                    const resaleResult = await extractResaleInfo({ pdfDataUri: docUri, contentType: 'application/pdf' });
+                    // Map resale output to the main ProcessBookingFormOutput schema
+                    return {
+                        buyer_fullName: resaleResult.newBuyerName,
+                        projectName: resaleResult.projectName,
+                        unitNumber: resaleResult.unitNumber,
+                        bookingDate: resaleResult.saleDate,
+                        resale_sellerName: resaleResult.sellerName,
+                        resale_jointSellerName: resaleResult.jointSellerName,
+                        resale_amountPaidToSeller: resaleResult.resalePrice,
+                    };
                 case 'CustomerLedger':
                     // extractLedgerPayments returns a different shape, so we adapt it.
                     const ledgerResult = await extractLedgerPayments({ documentDataUri: docUri });
@@ -95,7 +108,6 @@ const processMultipleDocumentsFlow = ai.defineFlow(
                     return {
                         financials_totalCostWithTax: ledgerResult.totalCostWithTax
                     };
-                // We can add cases for ResaleAgreement, PaymentReceipt etc. here in the future
                 default:
                     return null;
             }
