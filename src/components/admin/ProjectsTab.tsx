@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useMemo, useState } from 'react';
@@ -8,7 +7,7 @@ import type { Project, AgentPerformanceData } from "@/lib/types";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { UploadCloud, Settings, ExternalLink, Trash2, MoreHorizontal, Loader2, Merge } from 'lucide-react';
+import { UploadCloud, Settings, ExternalLink, Trash2, MoreHorizontal, Loader2, Merge, Edit } from 'lucide-react';
 import { ProjectUpdateUploader } from '../dashboard/ProjectUpdateUploader';
 import { ProjectSettingsSheet } from './ProjectSettingsSheet';
 import Link from 'next/link';
@@ -24,7 +23,7 @@ const normalizeName = (name: string): string => {
     return name.toLowerCase().replace(/[^a-z0-9]/g, '');
 }
 
-const ProjectCard = ({ project, onSettingsClick, onUploadClick, onDeleteClick }: { project: AgentPerformanceData, onSettingsClick: (project: Project) => void, onUploadClick: (projectName: string) => void, onDeleteClick: (project: AgentPerformanceData) => void }) => {
+const ProjectCard = ({ project, onSettingsClick, onUploadClick, onDeleteClick, onEditClick }: { project: AgentPerformanceData, onSettingsClick: (project: Project) => void, onUploadClick: (projectName: string) => void, onDeleteClick: (project: AgentPerformanceData) => void, onEditClick: (projects: Project[]) => void }) => {
     const totalPotential = project.netCommission;
 
     return (
@@ -37,6 +36,9 @@ const ProjectCard = ({ project, onSettingsClick, onUploadClick, onDeleteClick }:
                             <Button variant="ghost" size="icon" className="h-6 w-6"><MoreHorizontal /></Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent>
+                             <DropdownMenuItem onClick={() => onEditClick([project] as Project[])}>
+                                <Edit className="mr-2 h-4 w-4" /> Rename Project
+                            </DropdownMenuItem>
                             <DropdownMenuItem onClick={() => onSettingsClick(project as any)}>
                                 <Settings className="mr-2 h-4 w-4" /> Rules & Settings
                             </DropdownMenuItem>
@@ -73,7 +75,7 @@ const ProjectCard = ({ project, onSettingsClick, onUploadClick, onDeleteClick }:
     );
 };
 
-const ProjectsTable = ({ projects, onSettingsClick, onUploadClick, onDeleteClick }: { projects: AgentPerformanceData[], onSettingsClick: (project: Project) => void, onUploadClick: (projectName: string) => void, onDeleteClick: (project: AgentPerformanceData) => void }) => (
+const ProjectsTable = ({ projectsData, onSettingsClick, onUploadClick, onDeleteClick, onEditClick }: { projectsData: AgentPerformanceData[], onSettingsClick: (project: Project) => void, onUploadClick: (projectName: string) => void, onDeleteClick: (project: AgentPerformanceData) => void, onEditClick: (projects: Project[]) => void }) => (
     <div className="rounded-md border">
         <Table>
             <TableHeader>
@@ -86,7 +88,7 @@ const ProjectsTable = ({ projects, onSettingsClick, onUploadClick, onDeleteClick
                 </TableRow>
             </TableHeader>
             <TableBody>
-                {projects.map((project) => {
+                {projectsData.map((project) => {
                     const totalPotential = project.netCommission;
                     return (
                         <TableRow key={project.id}>
@@ -106,6 +108,9 @@ const ProjectsTable = ({ projects, onSettingsClick, onUploadClick, onDeleteClick
                                         <Button variant="ghost" size="icon" className="h-8 w-8"><MoreHorizontal /></Button>
                                     </DropdownMenuTrigger>
                                     <DropdownMenuContent>
+                                        <DropdownMenuItem onClick={() => onEditClick([project] as Project[])}>
+                                            <Edit className="mr-2 h-4 w-4" /> Rename Project
+                                        </DropdownMenuItem>
                                         <DropdownMenuItem onClick={() => onSettingsClick(project as any)}>
                                             <Settings className="mr-2 h-4 w-4" /> Rules & Settings
                                         </DropdownMenuItem>
@@ -164,6 +169,10 @@ export function ProjectsTab() {
     setSettingsSheetState({ isOpen: true, project: fullProjectData || null });
   };
   
+  const handleEditClick = (projectsToEdit: Project[]) => {
+      setMergeSheetState({ isOpen: true, projects: projectsToEdit });
+  };
+
   const handleDeleteClick = (project: AgentPerformanceData) => {
     setProjectToDelete(project);
   }
@@ -211,15 +220,17 @@ export function ProjectsTab() {
                         onSettingsClick={handleSettingsClick}
                         onUploadClick={handleUploadClick}
                         onDeleteClick={handleDeleteClick}
+                        onEditClick={handleEditClick}
                     />
                 ))}
             </div>
         ) : (
             <ProjectsTable 
-                projects={projectPerformanceData} 
+                projectsData={projectPerformanceData} 
                 onSettingsClick={handleSettingsClick}
                 onUploadClick={handleUploadClick}
                 onDeleteClick={handleDeleteClick}
+                onEditClick={handleEditClick}
             />
         )}
       </CardContent>
