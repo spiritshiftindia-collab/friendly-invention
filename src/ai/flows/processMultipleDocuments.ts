@@ -101,7 +101,6 @@ const processMultipleDocumentsFlow = ai.defineFlow(
                         resale_amountPaidToSeller: resaleResult.resalePrice,
                     };
                 case 'CustomerLedger':
-                    // extractLedgerPayments returns a different shape, so we adapt it.
                     const ledgerResult = await extractLedgerPayments({ documentDataUri: docUri });
                     // We map the ledger payments to the milestones format if needed,
                     // but for now, we'll just pull the totalCost if available.
