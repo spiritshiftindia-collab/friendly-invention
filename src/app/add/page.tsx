@@ -1,4 +1,27 @@
-import { BookingForm } from "@/components/booking/BookingForm";
+
+'use client';
+
+import React, { Suspense } from 'react';
+import { Skeleton } from '@/components/ui/skeleton';
+
+// Lazy load the BookingForm component
+const BookingForm = React.lazy(() => 
+  import('@/components/booking/BookingForm').then(module => ({ default: module.BookingForm }))
+);
+
+function BookingFormLoading() {
+  return (
+    <div className="max-w-4xl mx-auto space-y-6">
+      <Skeleton className="h-24 w-full" />
+      <Skeleton className="h-64 w-full" />
+      <Skeleton className="h-48 w-full" />
+      <div className="flex justify-end gap-2">
+        <Skeleton className="h-10 w-24" />
+        <Skeleton className="h-10 w-32" />
+      </div>
+    </div>
+  )
+}
 
 export default function AddBookingPage() {
   return (
@@ -12,7 +35,9 @@ export default function AddBookingPage() {
           manually.
         </p>
       </div>
-      <BookingForm />
+      <Suspense fallback={<BookingFormLoading />}>
+        <BookingForm />
+      </Suspense>
     </>
   );
 }

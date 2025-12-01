@@ -57,7 +57,8 @@ import { ResaleFinancials } from "./ResaleFinancials";
 import { ProcessBookingFormOutputSchema, ProcessBookingFormOutput, ExtractAgreementInfoOutput } from "@/lib/ai-types";
 import { addDays } from "date-fns";
 
-import { findProjectAddress, extractAgreementInfo } from "@/services/pdf-parser";
+import { findProjectAddress } from "@/services/pdf-parser";
+import { extractAgreementInfo } from "@/ai/flows/extractAgreementInfo";
 import { processMultipleDocuments } from "@/ai/flows/processMultipleDocuments";
 import { SearchComboBox } from "./SearchComboBox";
 
@@ -411,6 +412,13 @@ export function BookingForm() {
                 localStorage.removeItem('prefilledBookingData');
                 router.replace('/add');
             }
+        }
+    }
+    
+    // Cleanup on unmount
+    return () => {
+        if (params.get('prefill')) {
+            localStorage.removeItem('prefilledBookingData');
         }
     }
   }, [router, processAndSetFormData, toast]);
