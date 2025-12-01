@@ -10,6 +10,7 @@ import { useToast } from '@/hooks/use-toast';
 import { ProcessBookingFormOutput } from '@/lib/ai-types';
 import { processMultipleDocuments } from '@/ai/flows/processMultipleDocuments';
 import { useRouter } from 'next/navigation';
+import { deepmerge } from 'deepmerge-ts';
 
 const fileToDataUri = (file: File): Promise<string> => {
     return new Promise((resolve, reject) => {
@@ -86,12 +87,9 @@ export default function IntelligenceExtractorPage() {
         const documentDataUris = await Promise.all(files.map(fileToDataUri));
         const result = await processMultipleDocuments({ documentDataUris, existingData: extractedData || undefined });
 
-        // Merge results intelligently
         setExtractedData(prevData => {
-            const newBookingInfo = { ...(prevData?.bookingInfo || {}), ...(result.bookingInfo || {}) };
-            const newMilestones = { milestones: [ ...(prevData?.milestones?.milestones || []), ...(result.milestones?.milestones || []) ] };
-            
-            return { bookingInfo: newBookingInfo, milestones: newMilestones };
+            if (!prevData) return result;
+            return deepmerge(prevData, result) as ProcessBookingFormOutput;
         });
 
         toast({ title: "Extraction Complete!", description: "Review the extracted data. You can upload more documents to fill in missing details."});
