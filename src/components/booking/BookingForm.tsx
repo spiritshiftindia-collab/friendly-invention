@@ -689,7 +689,13 @@ export function BookingForm() {
                       <RadioGroup
                         onValueChange={(value) => {
                           field.onChange(value);
-                          form.reset({ ...form.getValues(), bookingType: value as 'primary' | 'resale', resale: undefined, booking: { ...form.getValues('booking'), milestones: [] }, });
+                          form.reset({ 
+                            ...form.getValues(), 
+                            bookingType: value as 'primary' | 'resale', 
+                            resale: { sellerName: "", jointSellerName: "" },
+                            buyer: { ...form.getValues('buyer'), jointBuyer: { fullName: "" }},
+                            booking: { ...form.getValues('booking'), milestones: [] }, 
+                          });
                         }}
                         defaultValue={field.value}
                         className="flex space-x-4"
