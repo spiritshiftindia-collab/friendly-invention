@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview Extracts identity information from an ID card image or PDF.
@@ -33,7 +34,7 @@ const prompt = ai.definePrompt({
 3.  **Extract Guardian Name:** On Aadhaar cards, look for a "Father" or "Husband" name, often labeled S/O or W/O. Extract this into the 'guardianName' field.
 4.  **Extract Date of Birth:** Find the date of birth, often labeled 'DOB'. Format it as YYYY-MM-DD.
 5.  **Extract PAN/Aadhaar Number:** Find the 10-character PAN number or the 12-digit Aadhaar number.
-6.  **Extract Address:** If the document is an Aadhaar card (especially the back side), extract the full address. If only an address is present and no other personal details, extract only the address.
+6.  **Extract Address:** If the document is an Aadhaar card (especially the back side), extract the full address. If only an address is present and no other personal details, you MUST still extract the address and return it, even if other fields are empty.
 
 **Crucial Output Rules:**
 - Structure your response as a single JSON object that strictly adheres to the provided schema.

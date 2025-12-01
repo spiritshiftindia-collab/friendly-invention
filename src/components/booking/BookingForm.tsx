@@ -458,15 +458,19 @@ export function BookingForm() {
 
         let prefix = 'buyer';
         if (target === 'joint-buyer') prefix = 'buyer.jointBuyer';
-        if (target === 'seller') prefix = 'resale.seller';
-        if (target === 'joint-seller') prefix = 'resale.jointSeller';
+        if (target === 'seller') prefix = 'resale'; // The fields are sellerName, jointSellerName
+        if (target === 'joint-seller') prefix = 'resale';
 
-        if(result.fullName) form.setValue(`${prefix}.fullName` as any, result.fullName);
+        if(result.fullName) form.setValue(target === 'joint-seller' ? 'resale.jointSellerName' : `${prefix}.fullName` as any, result.fullName);
         if(result.guardianName) form.setValue(`${prefix}.guardianName` as any, result.guardianName);
         if(result.dob) form.setValue(`${prefix}.dob` as any, result.dob);
         if(result.pan) form.setValue(`${prefix}.pan` as any, result.pan);
         if(result.aadhaar) form.setValue(`${prefix}.aadhaar` as any, result.aadhaar);
-        if(result.address) form.setValue(`${prefix}.address` as any, result.address);
+        
+        // Only fill address if a name was found, or if it's the only thing found
+        if (result.address && (result.fullName || Object.keys(result).length === 1)) {
+            form.setValue(`${prefix}.address` as any, result.address);
+        }
 
         // Upload the document as well
         if(user) {
