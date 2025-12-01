@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/button";
 import { Loader2, UserCheck, Trash2, Merge, Edit } from "lucide-react";
 import type { Project } from "@/lib/types";
 import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
+import { cn } from "@/lib/utils";
 
 const formSchema = z.object({
   masterProjectId: z.string({ required_error: "Please select a master project." }),
