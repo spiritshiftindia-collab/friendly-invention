@@ -68,7 +68,7 @@ const DesktopView = ({ sortedData, requestSort }: { sortedData: AgentPerformance
                     <TableCell className="font-semibold">{formatCurrency(totalCommission)}</TableCell>
                     <TableCell><Badge variant="secondary" className="bg-green-100 text-green-800">{formatCurrency(item.earnedCommission)}</Badge></TableCell>
                     <TableCell><Badge variant="secondary" className="bg-amber-100 text-amber-800">{formatCurrency(item.pendingCommission)}</Badge></TableCell>
-                    <TableCell>{formatDate(item.lastBookingDate)}</TableCell>
+                    <TableCell>{item.lastBookingDate ? formatDate(item.lastBookingDate) : '-'}</TableCell>
                     <TableCell className="text-right">
                         <Button asChild variant="outline" size="sm">
                            <Link href={`/sub-agents/dashboard/${item.id}`}>
