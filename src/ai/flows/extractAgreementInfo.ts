@@ -50,7 +50,7 @@ const prompt = ai.definePrompt({
 
 6.  **Dates:** Find the execution date of the agreement (the date it was signed). Format it as YYYY-MM-DD.
 
-Return a single JSON object strictly adhering to the output schema.
+Return a single JSON object strictly adhering to the output schema. If a joint buyer or joint seller is not found, DO NOT include the 'jointBuyerName' or 'jointSellerName' keys in the output.
 
 Document for analysis: {{media url=pdfDataUri}}`,
 });
@@ -76,6 +76,11 @@ const extractAgreementInfoFlow = ai.defineFlow(
     if (output?.jointSellerName) output.jointSellerName = toTitleCase(output.jointSellerName);
     if (output?.projectName) output.projectName = toTitleCase(output.projectName);
     
-    return output;
+    // Ensure that nullish values are returned as undefined so they don't overwrite form defaults
+    return {
+        ...output,
+        jointBuyerName: output.jointBuyerName || undefined,
+        jointSellerName: output.jointSellerName || undefined,
+    };
   }
 );
