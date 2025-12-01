@@ -15,6 +15,7 @@ import {
 } from '@/lib/ai-types';
 import { processBookingForm } from './processBookingForm';
 import { extractLedgerPayments } from './extractLedgerPayments';
+import { deepmerge } from 'deepmerge-ts';
 
 
 const DocumentTypeSchema = z.enum([
@@ -66,33 +67,66 @@ const processMultipleDocumentsFlow = ai.defineFlow(
   },
   async (input) => {
     
-    // For now, we assume the first document is the primary one and process it.
-    // This bypasses the classification and multi-doc logic to solve the rate limit issue,
-    // while keeping the structure for future enhancement.
     if (input.documentDataUris.length === 0) {
-        throw new Error("No documents provided to process.");
+        return input.existingData || {};
     }
 
-    const primaryDocUri = input.documentDataUris[0];
-    
-    // Call the single, efficient processBookingForm flow
-    const result = await processBookingForm({ pdfDataUri: primaryDocUri });
+    // Step 1: Classify all documents
+    const classificationResult = await classificationPrompt({ documentDataUris: input.documentDataUris });
+    const classifiedDocs = classificationResult.output?.documents || [];
 
-    // The result is already in the flattened format we need.
-    // We can add more logic here later to merge data from other docs if needed.
+    let consolidatedData: ProcessBookingFormOutput = input.existingData || {};
+
+    // Step 2: Run specialized extractors based on classification
+    const processingPromises = classifiedDocs.map(async (doc) => {
+        const docUri = input.documentDataUris[doc.index];
+        if (!docUri) return null;
+
+        try {
+            switch (doc.type) {
+                case 'BookingForm':
+                case 'CostSheet': // Treat CostSheet similar to BookingForm for extraction
+                    return await processBookingForm({ pdfDataUri: docUri });
+                case 'CustomerLedger':
+                    // extractLedgerPayments returns a different shape, so we adapt it.
+                    const ledgerResult = await extractLedgerPayments({ documentDataUri: docUri });
+                    // We map the ledger payments to the milestones format if needed,
+                    // but for now, we'll just pull the totalCost if available.
+                    return {
+                        financials_totalCostWithTax: ledgerResult.totalCostWithTax
+                    };
+                // We can add cases for ResaleAgreement, PaymentReceipt etc. here in the future
+                default:
+                    return null;
+            }
+        } catch (error) {
+            console.warn(`Failed to process document of type ${doc.type} at index ${doc.index}:`, error);
+            return null; // Don't let one failed doc stop the whole process
+        }
+    });
+
+    const allResults = await Promise.all(processingPromises);
     
-    // Example of post-processing: Title-casing names
-    if (result.buyer_fullName) {
-        result.buyer_fullName = toTitleCase(result.buyer_fullName);
+    // Step 3: Merge all results intelligently
+    allResults.forEach(result => {
+        if (result) {
+            // Using deepmerge to combine results. Later results will overwrite earlier ones.
+            consolidatedData = deepmerge(consolidatedData, result);
+        }
+    });
+    
+    // Step 4: Post-processing and cleanup
+    if (consolidatedData.buyer_fullName) {
+        consolidatedData.buyer_fullName = toTitleCase(consolidatedData.buyer_fullName);
     }
-    if (result.jointBuyer_fullName) {
-        result.jointBuyer_fullName = toTitleCase(result.jointBuyer_fullName);
+    if (consolidatedData.jointBuyer_fullName) {
+        consolidatedData.jointBuyer_fullName = toTitleCase(consolidatedData.jointBuyer_fullName);
     }
-    if (result.projectName) {
-        result.projectName = toTitleCase(result.projectName);
+    if (consolidatedData.projectName) {
+        consolidatedData.projectName = toTitleCase(consolidatedData.projectName);
     }
     
-    return result;
+    return consolidatedData;
   }
 );
 
