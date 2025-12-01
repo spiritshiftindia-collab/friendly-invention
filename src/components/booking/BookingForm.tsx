@@ -54,10 +54,10 @@ import { uploadFile } from "@/lib/storage";
 import { MilestoneManager } from "./MilestoneManager";
 import { PrimaryFinancials } from "./PrimaryFinancials";
 import { ResaleFinancials } from "./ResaleFinancials";
-import { ProcessBookingFormOutputSchema, ProcessBookingFormOutput, ExtractResaleInfoOutput } from "@/lib/ai-types";
+import { ProcessBookingFormOutputSchema, ProcessBookingFormOutput, ExtractAgreementInfoOutput } from "@/lib/ai-types";
 import { addDays } from "date-fns";
 
-import { findProjectAddress, extractResaleInfo } from "@/services/pdf-parser";
+import { findProjectAddress, extractAgreementInfo } from "@/services/pdf-parser";
 import { processMultipleDocuments } from "@/ai/flows/processMultipleDocuments";
 import { SearchComboBox } from "./SearchComboBox";
 
@@ -376,16 +376,16 @@ export function BookingForm() {
         reader.onerror = reject;
         reader.readAsDataURL(file);
       });
-      const result: ExtractResaleInfoOutput = await extractResaleInfo({ pdfDataUri, contentType: file.type });
+      const result: ExtractAgreementInfoOutput = await extractAgreementInfo({ pdfDataUri });
       
-      if (result.newBuyerName) form.setValue('buyer.fullName', result.newBuyerName);
-      if (result.newJointBuyerName) form.setValue('buyer.jointBuyer.fullName', result.newJointBuyerName);
-      if (result.projectName) form.setValue('booking.projectInfo.name', result.projectName);
+      if (result.buyerName) form.setValue('buyer.fullName', toTitleCase(result.buyerName));
+      if (result.jointBuyerName) form.setValue('buyer.jointBuyer.fullName', toTitleCase(result.jointBuyerName));
+      if (result.projectName) form.setValue('booking.projectInfo.name', toTitleCase(result.projectName));
       if (result.unitNumber) form.setValue('booking.unitInfo.number', result.unitNumber);
-      if (result.saleDate) form.setValue('booking.bookingDate', safeParseDate(result.saleDate));
-      if (result.sellerName) form.setValue('resale.sellerName', result.sellerName);
-      if (result.jointSellerName) form.setValue('resale.jointSellerName', result.jointSellerName);
-      if (result.resalePrice) form.setValue('resale.amountPaidToSeller', result.resalePrice);
+      if (result.agreementDate) form.setValue('booking.bookingDate', safeParseDate(result.agreementDate));
+      if (result.sellerName) form.setValue('resale.sellerName', toTitleCase(result.sellerName));
+      if (result.jointSellerName) form.setValue('resale.jointSellerName', toTitleCase(result.jointSellerName));
+      if (result.totalConsideration) form.setValue('resale.amountPaidToSeller', result.totalConsideration);
       
       toast({ title: "Scan Complete!", description: "AI has filled in the resale details." });
     } catch (error) {
@@ -851,8 +851,3 @@ export function BookingForm() {
     </>
   );
 }
-
-    
-
-    
-
