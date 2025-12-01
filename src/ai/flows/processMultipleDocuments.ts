@@ -92,7 +92,7 @@ const processMultipleDocumentsFlow = ai.defineFlow(
                     return await processBookingForm({ pdfDataUri: docUri });
                 
                 case 'AgreementToSell':
-                case 'ResaleAgreement': // Both handled by the general agreement extractor now
+                case 'ResaleAgreement':
                     const agreementResult = await extractAgreementInfo({ pdfDataUri: docUri });
                     // Map agreement output to the main ProcessBookingFormOutput schema
                     return {
