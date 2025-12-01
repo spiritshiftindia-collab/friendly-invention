@@ -15,7 +15,7 @@ import {
 } from '@/lib/ai-types';
 import { processBookingForm } from './processBookingForm';
 import { extractLedgerPayments } from './extractLedgerPayments';
-import { extractResaleInfo } from './extractResaleInfo';
+import { extractAgreementInfo } from './extractAgreementInfo';
 import { deepmerge } from 'deepmerge-ts';
 
 
@@ -25,6 +25,7 @@ const DocumentTypeSchema = z.enum([
     "CostSheet",
     "PaymentReceipt",
     "ResaleAgreement",
+    "AgreementToSell", // Added for more specific classification
     "Other"
 ]);
 
@@ -53,7 +54,8 @@ Document List:
 - Document Index {{@index}}: {{media url=this}}
 {{/each}}
 
-Classify each document based on its content and format. Possible types are: BookingForm, CustomerLedger, CostSheet, PaymentReceipt, ResaleAgreement, Other.`,
+Classify each document based on its content and format. Possible types are: BookingForm, CustomerLedger, CostSheet, PaymentReceipt, ResaleAgreement, AgreementToSell, Other.
+An "Agreement to Sell" is a primary sale document between a developer and a first-time buyer. A "ResaleAgreement" is between a previous owner and a new buyer.`,
 });
 
 
@@ -86,24 +88,26 @@ const processMultipleDocumentsFlow = ai.defineFlow(
         try {
             switch (doc.type) {
                 case 'BookingForm':
-                case 'CostSheet': // Treat CostSheet similar to BookingForm for extraction
+                case 'CostSheet':
                     return await processBookingForm({ pdfDataUri: docUri });
+                
                 case 'ResaleAgreement':
-                    const resaleResult = await extractResaleInfo({ pdfDataUri: docUri, contentType: 'application/pdf' });
-                    // Map resale output to the main ProcessBookingFormOutput schema
+                case 'AgreementToSell': // Both handled by the general agreement extractor now
+                    const agreementResult = await extractAgreementInfo({ pdfDataUri: docUri, contentType: 'application/pdf' });
+                    // Map agreement output to the main ProcessBookingFormOutput schema
                     return {
-                        buyer_fullName: resaleResult.newBuyerName,
-                        projectName: resaleResult.projectName,
-                        unitNumber: resaleResult.unitNumber,
-                        bookingDate: resaleResult.saleDate,
-                        resale_sellerName: resaleResult.sellerName,
-                        resale_jointSellerName: resaleResult.jointSellerName,
-                        resale_amountPaidToSeller: resaleResult.resalePrice,
+                        buyer_fullName: agreementResult.buyerName,
+                        jointBuyer_fullName: agreementResult.jointBuyerName,
+                        projectName: agreementResult.projectName,
+                        unitNumber: agreementResult.unitNumber,
+                        bookingDate: agreementResult.agreementDate,
+                        resale_sellerName: agreementResult.sellerName,
+                        resale_jointSellerName: agreementResult.jointSellerName,
+                        financials_totalCostWithTax: agreementResult.totalConsideration,
                     };
+                    
                 case 'CustomerLedger':
                     const ledgerResult = await extractLedgerPayments({ documentDataUri: docUri });
-                    // We map the ledger payments to the milestones format if needed,
-                    // but for now, we'll just pull the totalCost if available.
                     return {
                         financials_totalCostWithTax: ledgerResult.totalCostWithTax
                     };
@@ -121,7 +125,6 @@ const processMultipleDocumentsFlow = ai.defineFlow(
     // Step 3: Merge all results intelligently
     allResults.forEach(result => {
         if (result) {
-            // Using deepmerge to combine results. Later results will overwrite earlier ones.
             consolidatedData = deepmerge(consolidatedData, result);
         }
     });

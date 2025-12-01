@@ -97,6 +97,11 @@ export const ProcessBookingFormOutputSchema = z.object({
   financials_totalCostWithoutTax: z.number().optional().describe("The total cost excluding taxes. Often labeled 'Total Amount', 'Cost of Property (COP)', or similar. Extract numbers only."),
   financials_totalCostWithTax: z.number().optional().describe("The final total cost including all taxes. May be labeled 'Total Consideration', 'Total Price (C+D)', or similar. Extract numbers only."),
   
+  // Resale specific financials
+  resale_sellerName: z.string().optional(),
+  resale_jointSellerName: z.string().optional(),
+  resale_amountPaidToSeller: z.number().optional(),
+
   // Milestones
   milestones: z.array(z.object({
     name: z.string().describe("The name of the payment stage (e.g., 'On Booking', 'On Completion of Foundation')."),
@@ -208,29 +213,29 @@ export const ExtractPaymentInfoFromTextOutputSchema = z.object({
 export type ExtractPaymentInfoFromTextOutput = z.infer<typeof ExtractPaymentInfoFromTextOutputSchema>;
 
 
-// === extractResaleInfo.ts ===
-export const ExtractResaleInfoInputSchema = z.object({
+// === extractAgreementInfo.ts (formerly extractResaleInfo.ts) ===
+export const ExtractAgreementInfoInputSchema = z.object({
   pdfDataUri: z
     .string()
     .describe(
-      "A PDF file of a resale agreement or sale deed, as a data URI."
+      "A PDF file of a sale agreement, as a data URI."
     ),
   contentType: z.string().describe("The MIME type of the document (e.g., 'application/pdf')."),
 });
-export type ExtractResaleInfoInput = z.infer<typeof ExtractResaleInfoInputSchema>;
+export type ExtractAgreementInfoInput = z.infer<typeof ExtractAgreementInfoInputSchema>;
 
-export const ExtractResaleInfoOutputSchema = z.object({
-  newBuyerName: z.string().optional().describe("The full name of the new primary buyer (purchaser)."),
-  newJointBuyerName: z.string().optional().describe("The full name of the new joint buyer, if one is listed."),
-  sellerName: z.string().optional().describe("The full name of the primary seller (vendor/previous owner)."),
-  jointSellerName: z.string().optional().describe("The full name of the joint seller, if one is listed alongside the primary seller."),
+export const ExtractAgreementInfoOutputSchema = z.object({
+  buyerName: z.string().optional().describe("The full name of the new primary buyer (vendee/purchaser)."),
+  jointBuyerName: z.string().optional().describe("The full name of the new joint buyer, if one is listed."),
+  sellerName: z.string().optional().describe("The full name of the primary seller (vendor)."),
+  jointSellerName: z.string().optional().describe("The full name of the joint seller, if one is listed."),
   projectName: z.string().optional().describe("The name of the project or society."),
   unitNumber: z.string().optional().describe("The specific unit/flat/apartment number."),
-  resalePrice: z.number().optional().describe("The total sale consideration or price. Extract numbers only."),
-  saleDate: z.string().optional().describe("The date the agreement was executed or signed. Format as YYYY-MM-DD."),
+  totalConsideration: z.number().optional().describe("The total sale consideration or price. Extract numbers only."),
+  agreementDate: z.string().optional().describe("The date the agreement was executed or signed. Format as YYYY-MM-DD."),
   hasNocClause: z.boolean().optional().describe("True if there is any mention of a 'No Objection Certificate' (NOC) from the developer or society."),
 });
-export type ExtractResaleInfoOutput = z.infer<typeof ExtractResaleInfoOutputSchema>;
+export type ExtractAgreementInfoOutput = z.infer<typeof ExtractAgreementInfoOutputSchema>;
 
 
 // === generateForm16BRequest.ts ===
