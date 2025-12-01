@@ -1593,29 +1593,38 @@ export const BookingProvider = ({ children }: { children: ReactNode }) => {
     const mergeProjects = useCallback(async (masterProject: Project, projectsToDelete: Project[]) => {
         if (!db || !user) throw new Error("Database not connected or user not authenticated.");
         const batch = writeBatch(db);
-
+    
         const masterRef = doc(db, 'projects', masterProject.id);
+        const originalProject = projects.find(p => p.id === masterProject.id);
+        const originalName = originalProject?.name;
+    
         batch.update(masterRef, { name: masterProject.name });
+    
+        const namesToQuery = projectsToDelete.map(p => p.name);
+        if (projectsToDelete.length === 0 && originalName) {
+            // This is a rename operation, not a merge
+            namesToQuery.push(originalName);
+        }
         
-        const namesToDelete = projectsToDelete.map(p => p.name);
-        const idsToDelete = projectsToDelete.map(p => p.id);
-
-        const bookingsToUpdateQuery = query(collection(db, "bookings"), where("userId", "==", user.uid), where("projectInfo.name", "in", namesToDelete));
-        const bookingsSnapshot = await getDocs(bookingsToUpdateQuery);
-        
-        bookingsSnapshot.forEach(docSnapshot => {
-             batch.update(docSnapshot.ref, { "projectInfo.name": masterProject.name });
-        });
-
-        idsToDelete.forEach(id => {
-            if (db) {
-                const docRef = doc(db, 'projects', id);
-                batch.delete(docRef);
-            }
+        if (namesToQuery.length > 0) {
+            const bookingsToUpdateQuery = query(
+                collection(db, "bookings"),
+                where("userId", "==", user.uid),
+                where("projectInfo.name", "in", namesToQuery)
+            );
+            const bookingsSnapshot = await getDocs(bookingsToUpdateQuery);
+            bookingsSnapshot.forEach(docSnapshot => {
+                batch.update(docSnapshot.ref, { "projectInfo.name": masterProject.name });
+            });
+        }
+    
+        projectsToDelete.forEach(p => {
+            const docRef = doc(db, 'projects', p.id);
+            batch.delete(docRef);
         });
         
         await batch.commit();
-    }, [user]);
+    }, [user, projects]);
 
     const createAgentShare = useCallback(async (booking: Booking, shareDetails: Omit<AgentShare, 'id' | 'ownerId' | 'createdAt' | 'updatedAt' | 'viewCounters' | 'shareToken' | 'status' | 'bookingId' | 'projectId' | 'projectName' | 'unitNumber' | 'superArea' | 'configuration' | 'floor' | 'lockInExpiryDate' | 'possessionStatus' | 'bookingType' | 'totalCost' | 'totalPaid' | 'developerLiabilityAssumed' | 'propertyCategory' | 'propertyType'>) => {
         if (!db || !user) throw new Error("Database not connected or user not authenticated.");
