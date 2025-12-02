@@ -1,5 +1,5 @@
 
-"use client";
+'use client';
 import Link from "next/link";
 import { useState, useMemo } from "react";
 import { Button } from "@/components/ui/button";
@@ -16,16 +16,16 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { EditProfileSheet } from "@/components/profile/EditProfileSheet";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { NotificationCenter } from "./NotificationCenter";
+import { useRouter } from "next/navigation";
 
 
 export function Header() {
   const { user, logout } = useAuth();
   const { agents, notifications, markNotificationsAsRead } = useBookings();
-  const [isProfileSheetOpen, setIsProfileSheetOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
+  const router = useRouter();
 
   const unreadCount = notifications.filter(n => !n.isRead).length;
 
@@ -109,7 +109,7 @@ export function Header() {
                         </DropdownMenuItem>
                     </Link>
                 )}
-                <DropdownMenuItem onClick={() => setIsProfileSheetOpen(true)}>
+                <DropdownMenuItem onSelect={() => router.push('/profile')}>
                     <User className="mr-2 h-4 w-4" />
                     <span>My Profile</span>
                 </DropdownMenuItem>
@@ -123,7 +123,8 @@ export function Header() {
         </div>
       </div>
     </header>
-    <EditProfileSheet isOpen={isProfileSheetOpen} onOpenChange={setIsProfileSheetOpen} />
     </>
   );
 }
+
+    

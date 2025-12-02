@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, ReactNode, useCallback, useMemo } from 'react';
@@ -11,6 +10,9 @@ import {
     createUserWithEmailAndPassword,
     signOut,
     updateProfile,
+    updatePassword,
+    EmailAuthProvider,
+    reauthenticateWithCredential,
     User
 } from 'firebase/auth';
 import { doc, getDoc, setDoc, updateDoc, collection, query, where, getDocs, limit } from 'firebase/firestore';
@@ -30,6 +32,8 @@ interface AuthContextType {
     signUpWithEmail: (email: string, password: string) => Promise<void>;
     createBuyerAuthAccount: (email: string, pan: string, buyerId: string) => Promise<string>;
     updateUserDisplayName: (name: string) => Promise<void>;
+    updateUserPhoto: (photoURL: string) => Promise<void>;
+    reauthenticateAndChangePassword: (currentPassword: string, newPassword: string) => Promise<void>;
     logout: () => Promise<void>;
 }
 
@@ -100,8 +104,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         if (!auth) throw new Error("Auth not initialized");
         const userCredential = await signInWithEmailAndPassword(auth, email, password);
         
-        // This logic is now simplified. The onAuthStateChanged handles role detection.
-        // We just need to ensure an agent profile exists on first sign-up.
         if (!userCredential.user.displayName) {
              await createAgentProfileOnSignUp(userCredential.user);
         }
@@ -143,6 +145,35 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             throw new Error("No user is currently signed in.");
         }
     }, []);
+    
+    const updateUserPhoto = useCallback(async (photoURL: string) => {
+        if (auth?.currentUser) {
+            await updateProfile(auth.currentUser, { photoURL });
+            // Manually update local user state to trigger re-render
+            const updatedUser = { ...auth.currentUser, photoURL };
+            setUser(updatedUser as User);
+        } else {
+            throw new Error("No user is currently signed in.");
+        }
+    }, []);
+
+    const reauthenticateAndChangePassword = useCallback(async (currentPassword: string, newPassword: string) => {
+        if (!auth?.currentUser || !auth.currentUser.email) {
+            throw new Error("No authenticated user found.");
+        }
+        
+        const credential = EmailAuthProvider.credential(auth.currentUser.email, currentPassword);
+        
+        try {
+            await reauthenticateWithCredential(auth.currentUser, credential);
+            await updatePassword(auth.currentUser, newPassword);
+        } catch (error: any) {
+            if(error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
+                throw new Error("The current password you entered is incorrect.");
+            }
+            throw error;
+        }
+    }, []);
 
     const logout = useCallback(async () => {
         if (!auth) return;
@@ -159,8 +190,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         signUpWithEmail,
         logout,
         updateUserDisplayName,
+        updateUserPhoto,
+        reauthenticateAndChangePassword,
         createBuyerAuthAccount
-    }), [user, loading, isUserAgent, signInWithGoogle, signInWithEmail, signInWithToken, signUpWithEmail, logout, updateUserDisplayName, createBuyerAuthAccount]);
+    }), [user, loading, isUserAgent, signInWithGoogle, signInWithEmail, signInWithToken, signUpWithEmail, logout, updateUserDisplayName, updateUserPhoto, reauthenticateAndChangePassword, createBuyerAuthAccount]);
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
@@ -172,3 +205,5 @@ export const useAuth = () => {
     }
     return context;
 };
+
+    
