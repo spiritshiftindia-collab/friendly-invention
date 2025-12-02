@@ -1,4 +1,5 @@
 
+
 /**
  * @fileOverview Centralized type and schema definitions for AI flows.
  * This file does NOT use 'use server' and can be safely imported in any environment.
@@ -312,3 +313,18 @@ export const ExtractBookingInfoOutputTextSchema = z.object({
     }).optional(),
 });
 export type ExtractBookingInfoOutputText = z.infer<typeof ExtractBookingInfoOutputTextSchema>;
+
+// === For extractDealInfoFromText.ts ===
+export const ExtractDealInfoFromTextInputSchema = z.object({
+    text: z.string().describe("The transcribed text from the user's voice command regarding a new deal or lead."),
+});
+export type ExtractDealInfoFromTextInput = z.infer<typeof ExtractDealInfoFromTextInputSchema>;
+
+export const ExtractDealInfoFromTextOutputSchema = z.object({
+    contactName: z.string().optional().describe("The name of the contact or lead."),
+    dealType: z.enum(['buy', 'sell']).optional().describe("The type of deal. 'buy' for a purchase requirement, 'sell' for a property to sell."),
+    note: z.string().optional().describe("The core details of the inquiry, such as property requirements (location, size, budget) or property for sale details."),
+});
+export type ExtractDealInfoFromTextOutput = z.infer<typeof ExtractDealInfoFromTextOutputSchema>;
+
+    

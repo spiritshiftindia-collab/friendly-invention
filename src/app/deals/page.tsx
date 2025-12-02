@@ -1,7 +1,8 @@
 
+
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useRef, useCallback } from 'react';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -14,9 +15,10 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Handshake, Loader2, Search } from 'lucide-react';
+import { Handshake, Loader2, Search, Mic } from 'lucide-react';
 import { DealCard } from '@/components/deals/DealCard';
 import type { Deal } from '@/lib/types';
+import { extractDealInfoFromText } from '@/ai/flows/extractDealInfoFromText';
 
 
 const formSchema = z.object({
@@ -29,6 +31,8 @@ function QuickAddDeal() {
     const { addDeal } = useBookings();
     const { toast } = useToast();
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [isListening, setIsListening] = useState(false);
+    const recognitionRef = useRef<any>(null);
 
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
@@ -38,6 +42,71 @@ function QuickAddDeal() {
             note: "",
         },
     });
+
+    const isBusy = isSubmitting || isListening;
+
+    const populateFormFromAi = useCallback((data: z.infer<typeof import('@/lib/ai-types').ExtractDealInfoFromTextOutputSchema>) => {
+        if (data.contactName) form.setValue('contactName', data.contactName, { shouldValidate: true });
+        if (data.dealType) form.setValue('dealType', data.dealType, { shouldValidate: true });
+        if (data.note) form.setValue('note', data.note, { shouldValidate: true });
+        toast({ title: "Details Extracted!", description: "AI has filled the form from your voice. Please review." });
+    }, [form, toast]);
+
+
+    const startListening = useCallback(() => {
+        const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+        if (!SpeechRecognition) {
+            toast({ title: "Voice Recognition Not Supported", variant: "destructive" });
+            return;
+        }
+
+        if (recognitionRef.current) {
+            recognitionRef.current.stop();
+        }
+
+        const recognition = new SpeechRecognition();
+        recognition.lang = 'en-IN';
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+        recognitionRef.current = recognition;
+
+        setIsListening(true);
+        recognition.start();
+
+        recognition.onresult = async (event: any) => {
+            const transcript = event.results[0][0].transcript;
+            setIsListening(false);
+            setIsSubmitting(true); // Re-use submitting state for AI processing
+            toast({ title: "Processing your request...", description: "AI is extracting details." });
+
+            try {
+                const result = await extractDealInfoFromText({ text: transcript });
+                populateFormFromAi(result);
+            } catch (e) {
+                toast({ title: "AI Error", description: "Could not process your voice command.", variant: "destructive"});
+            } finally {
+                setIsSubmitting(false);
+            }
+        };
+
+        recognition.onend = () => setIsListening(false);
+        recognition.onerror = (event: any) => {
+            toast({ title: "Voice Recognition Error", description: event.error, variant: "destructive" });
+            setIsListening(false);
+        };
+    }, [toast, populateFormFromAi]);
+
+    const stopListening = () => {
+        if (recognitionRef.current) {
+            recognitionRef.current.stop();
+        }
+        setIsListening(false);
+    };
+
+    const handleDictateClick = () => {
+        if (isListening) stopListening();
+        else startListening();
+    };
 
     async function onSubmit(values: z.infer<typeof formSchema>) {
         setIsSubmitting(true);
@@ -98,8 +167,21 @@ function QuickAddDeal() {
                                 </FormItem>
                             )}
                         />
-                        <div className="flex justify-end">
-                            <Button type="submit" disabled={isSubmitting}>
+                        <div className="flex justify-end gap-2">
+                             <Button type="button" variant="outline" onClick={handleDictateClick} disabled={isBusy && !isListening}>
+                                {isListening ? (
+                                    <>
+                                        <Mic className="mr-2 h-4 w-4 animate-pulse text-red-500" />
+                                        Listening...
+                                    </>
+                                ) : (
+                                    <>
+                                        <Mic className="mr-2 h-4 w-4" />
+                                        Dictate Deal
+                                    </>
+                                )}
+                            </Button>
+                            <Button type="submit" disabled={isBusy}>
                                 {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin"/>}
                                 Add Deal
                             </Button>
@@ -180,3 +262,5 @@ export default function DealsPage() {
         </div>
     )
 }
+
+    
