@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import { useState, useMemo } from "react";
@@ -13,7 +12,7 @@ import type { Booking, Buyer } from "@/lib/types";
 import {
   ArrowLeft, FileText, Edit, Copy, Trash2, MoreHorizontal, PlusCircle,
   Building, Loader2, Share2, ListTodo, Percent, IndianRupee, Lock, Unlock,
-  Repeat, ShieldCheck, Ban
+  Repeat, ShieldCheck, Ban, User
 } from "lucide-react";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
@@ -130,11 +129,19 @@ export function BookingHeader({ booking, buyer }: BookingHeaderProps) {
                 <span>{booking.projectInfo.name} - Unit {booking.unitInfo.number}</span>
                  {booking.unitInfo.propertyType && <Badge variant="secondary">{booking.unitInfo.propertyType}</Badge>}
               </CardTitle>
-              <CardDescription>
-                Buyer: {buyer.fullName}
-                {buyer.jointBuyer?.fullName && ` & ${buyer.jointBuyer.fullName}`}
-                {' | '}Booking Date: {formatDate(booking.bookingDate)}
+              <CardDescription className="flex items-center gap-2 mt-1">
+                <span>Buyer: {buyer.fullName}{buyer.jointBuyer?.fullName && ` & ${buyer.jointBuyer.fullName}`}</span>
+                <Separator orientation="vertical" className="h-4" />
+                <span>Booking: {formatDate(booking.bookingDate)}</span>
               </CardDescription>
+
+              {booking.bookingType === 'resale' && booking.resaleDetails?.previousOwnerName && (
+                <CardDescription className="flex items-center gap-2 mt-1 text-primary font-medium">
+                  <User className="h-4 w-4"/>
+                  <span>Seller: {booking.resaleDetails.previousOwnerName}{booking.resaleDetails.previousOwnerJointName && ` & ${booking.resaleDetails.previousOwnerJointName}`}</span>
+                </CardDescription>
+              )}
+
               <Badge variant={lockInStatus.isLocked ? "destructive" : "secondary"} className={cn("mt-2", !lockInStatus.isLocked && "bg-green-100 text-green-800")}>
                 {lockInStatus.icon}
                 <span className="ml-1.5">{lockInStatus.text}</span>
@@ -273,7 +280,7 @@ export function BookingHeader({ booking, buyer }: BookingHeaderProps) {
       </Card>
       
       <EditBookingModal booking={booking} buyer={buyer} isOpen={isEditModalOpen} onOpenChange={setIsEditModalOpen} />
-      <AddPaymentSheet booking={booking} isOpen={isPaymentSheetOpen} onOpenChange={setIsPaymentSheetOpen} />
+      <AddPaymentSheet booking={booking} buyer={buyer} isOpen={isPaymentSheetOpen} onOpenChange={setIsPaymentSheetOpen} />
       <ResaleSheet booking={booking} isOpen={isResaleSheetOpen} onOpenChange={setIsResaleSheetOpen} />
 
       <AlertDialog open={isCancelDialogOpen} onOpenChange={setIsCancelDialogOpen}>

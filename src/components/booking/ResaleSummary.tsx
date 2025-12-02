@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import { useMemo, useState } from "react";
@@ -50,11 +49,7 @@ export function ResaleSummary({ booking }: { booking: Booking }) {
   }
 
   const { resaleDetails } = booking;
-  const sellerDisplayName = resaleDetails.previousOwnerJointName
-    ? `${resaleDetails.previousOwnerName} & ${resaleDetails.previousOwnerJointName}`
-    : resaleDetails.previousOwnerName;
-
-
+  
   return (
     <>
     <Card className="shadow-lg mb-6 bg-muted/30">
@@ -64,7 +59,7 @@ export function ResaleSummary({ booking }: { booking: Booking }) {
                 <Repeat className="h-5 w-5 text-primary" />
                 Resale Transaction Summary
             </CardTitle>
-            <CardDescription>Details of the sale from {sellerDisplayName} on {formatDate(resaleDetails.resaleDate)}.</CardDescription>
+            <CardDescription>Details of the sale on {formatDate(resaleDetails.resaleDate)}.</CardDescription>
         </div>
         <Button variant="outline" size="sm" onClick={() => setIsEditSheetOpen(true)}>
             <Edit className="mr-2 h-4 w-4" /> Edit

@@ -23,7 +23,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useBookings } from "@/context/BookingContext";
-import { Booking, Buyer, Milestone, TaskType, PropertyCategory } from "@/lib/types";
+import { Booking, Buyer, Milestone, TaskType, PropertyCategory, ResaleDetails } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
 import React, { useEffect, useMemo, useState, useRef } from "react";
 import { Loader2, CalendarIcon, PlusCircle, GripVertical, Trash2, AlertTriangle, X, User } from "lucide-react";
@@ -46,6 +46,7 @@ import { Alert, AlertTitle, AlertDescription } from "../ui/alert";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 import { CSS } from "@dnd-kit/utilities";
 import { extractIdInfo } from "@/ai/flows/extractIdInfo";
+import { Separator } from "../ui/separator";
 
 interface EditBookingModalProps {
   booking: Booking;
@@ -109,8 +110,14 @@ const milestoneSchema = z.object({
   reminderDays: z.coerce.number().optional().nullable(),
 });
 
+const resaleDetailsSchema = z.object({
+    previousOwnerName: z.string().min(2, "Seller's name is required."),
+    previousOwnerJointName: z.string().optional(),
+});
+
 const formSchema = z.object({
   buyer: buyerSchema,
+  resaleDetails: resaleDetailsSchema.optional(),
   booking: z.object({
     bookingDate: z.date({ required_error: "A booking date is required." }).nullable(),
     lockInPeriodMonths: z.coerce.number().min(0, "Must be a positive number").optional(),
@@ -290,6 +297,10 @@ export function EditBookingModal({ booking, buyer, isOpen, onOpenChange }: EditB
                 address: buyer.jointBuyer?.address || "",
             },
         },
+        resaleDetails: {
+            previousOwnerName: booking.resaleDetails?.previousOwnerName || "",
+            previousOwnerJointName: booking.resaleDetails?.previousOwnerJointName || "",
+        },
         booking: {
             bookingDate: booking.bookingDate ? new Date(booking.bookingDate) : null,
             lockInPeriodMonths: lockInMonths,
@@ -373,6 +384,11 @@ export function EditBookingModal({ booking, buyer, isOpen, onOpenChange }: EditB
         bookingDate: values.booking.bookingDate || undefined,
         lockInExpiryDate: lockInExpiryDate,
         buyerName: values.buyer.fullName, // Keep denormalized name in sync
+        resaleDetails: {
+            ...booking.resaleDetails,
+            previousOwnerName: values.resaleDetails?.previousOwnerName,
+            previousOwnerJointName: values.resaleDetails?.previousOwnerJointName,
+        }
     };
     delete (bookingUpdateData as any).lockInPeriodMonths;
 
@@ -472,8 +488,19 @@ export function EditBookingModal({ booking, buyer, isOpen, onOpenChange }: EditB
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-4 max-h-[70vh] overflow-y-auto pr-4">
             <Accordion type="multiple" defaultValue={['item-buyer']} className="w-full">
               <AccordionItem value="item-buyer">
-                <AccordionTrigger>Primary Buyer Details</AccordionTrigger>
+                <AccordionTrigger>Buyer & Seller Details</AccordionTrigger>
                 <AccordionContent className="pt-4 space-y-4">
+                    {booking.bookingType === 'resale' && (
+                        <>
+                        <h4 className="font-medium text-muted-foreground text-sm">Seller Details</h4>
+                        <div className="grid grid-cols-2 gap-4">
+                             <FormField control={form.control} name="resaleDetails.previousOwnerName" render={({ field }) => ( <FormItem> <FormLabel>Seller Name</FormLabel> <FormControl><Input {...field} value={field.value ?? ""} /></FormControl> <FormMessage /> </FormItem> )} />
+                             <FormField control={form.control} name="resaleDetails.previousOwnerJointName" render={({ field }) => ( <FormItem> <FormLabel>Joint Seller Name</FormLabel> <FormControl><Input {...field} value={field.value ?? ""} /></FormControl> <FormMessage /> </FormItem> )} />
+                        </div>
+                        <Separator/>
+                        </>
+                    )}
+                   <h4 className="font-medium text-muted-foreground text-sm">Primary Buyer Details</h4>
                   <div className="grid grid-cols-2 gap-4">
                     <FormField control={form.control} name="buyer.fullName" render={({ field }) => ( <FormItem> <FormLabel>Buyer Name</FormLabel> <div className="flex items-center gap-2"><FormControl><Input {...field} value={field.value ?? ""} /></FormControl><Button type="button" variant="outline" size="sm" onClick={() => { setScanTarget('primary-buyer'); idScanInputRef.current?.click(); }} disabled={isProcessing}><User className="h-4 w-4 mr-1"/> Scan ID</Button></div> <FormMessage /> </FormItem> )} />
                     <FormField control={form.control} name="buyer.guardianName" render={({ field }) => ( <FormItem> <FormLabel>Guardian's Name</FormLabel> <FormControl><Input {...field} value={field.value ?? ""} /></FormControl> <FormMessage /> </FormItem> )} />
