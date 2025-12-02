@@ -25,6 +25,12 @@ const formSchema = z.object({
     contactName: z.string().min(2, "Contact name is required."),
     dealType: z.enum(['buy', 'sell'], { required_error: "Please select a deal type."}),
     note: z.string().min(10, "Please provide a brief note about the deal."),
+    budget: z.object({
+        min: z.number().optional(),
+        max: z.number().optional(),
+    }).optional(),
+    locations: z.array(z.string()).optional(),
+    configuration: z.array(z.string()).optional(),
 });
 
 function QuickAddDeal() {
@@ -49,6 +55,9 @@ function QuickAddDeal() {
         if (data.contactName) form.setValue('contactName', data.contactName, { shouldValidate: true });
         if (data.dealType) form.setValue('dealType', data.dealType, { shouldValidate: true });
         if (data.note) form.setValue('note', data.note, { shouldValidate: true });
+        if (data.budget) form.setValue('budget', data.budget, { shouldValidate: true });
+        if (data.locations) form.setValue('locations', data.locations, { shouldValidate: true });
+        if (data.configuration) form.setValue('configuration', data.configuration, { shouldValidate: true });
         toast({ title: "Details Extracted!", description: "AI has filled the form from your voice. Please review." });
     }, [form, toast]);
 

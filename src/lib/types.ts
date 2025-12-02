@@ -519,11 +519,9 @@ export interface Deal {
   status: 'active' | 'closed' | 'archived';
   createdAt: Date;
   updatedAt: Date;
-
-  // Optional structured data
-  budget?: { min?: number; max?: number };
+  
+  // Enhanced structured data
+  budget?: { min?: number, max?: number };
   locations?: string[];
-  projects?: string[];
-  size?: { min?: number; max?: number; unit?: 'sqft' | 'sqyd' };
   configuration?: string[];
 }

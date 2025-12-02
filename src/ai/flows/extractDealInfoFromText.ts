@@ -31,9 +31,10 @@ const prompt = ai.definePrompt({
     *   If the text mentions "wants to buy", "looking for", "requirement", "budget", classify it as a 'buy' deal.
     *   If the text mentions "wants to sell", "has a property", "listing", "inventory", classify it as a 'sell' deal.
     *   If it's ambiguous, you can omit the field.
-3.  **Extract Core Note:** This is the most important part. Consolidate all the important details into a single, coherent note. This includes:
-    *   For **buy** deals: property requirements (e.g., "3BHK", "penthouse"), locations ("in Sector 54", "near Golf Course Road"), budget ("around 2 Cr"), and any other preferences.
-    *   For **sell** deals: property details (e.g., "2BHK in DLF Park Place"), asking price ("approx 1.5 Cr"), current status ("rented out"), and any other relevant info.
+3.  **Extract Budget:** If a budget is mentioned (e.g., "around 2 Cr", "1.5 to 1.75 crores", "up to 50 lakh"), parse it and extract a min/max range in Ruppes.
+4.  **Extract Locations/Projects:** Identify any mentioned locations ("in Sector 54", "near Golf Course Road") or specific project names. Add them to the 'locations' array.
+5.  **Extract Configuration:** Identify property configurations like "3BHK", "penthouse", "plot", "shop". Add them to the 'configuration' array.
+6.  **Extract Core Note:** This is the most important part. Consolidate all the important details into a single, coherent note. This includes any details that don't fit into the structured fields above, like urgency, specific preferences ("must have a balcony"), or property status ("rented out").
 
 **Crucial Output Rules:**
 - Structure your response as a JSON object that strictly adheres to the provided schema.

@@ -16,6 +16,12 @@ interface DealCardProps {
     deal: Deal;
 }
 
+const formatCurrencyShort = (value: number) => {
+  if (value >= 10000000) return `₹${(value / 10000000).toFixed(1)}Cr`;
+  if (value >= 100000) return `₹${(value / 100000).toFixed(0)}L`;
+  return `₹${(value / 1000).toFixed(0)}k`;
+};
+
 export function DealCard({ deal }: DealCardProps) {
     const { updateDealStatus } = useBookings();
     const { toast } = useToast();
@@ -24,6 +30,16 @@ export function DealCard({ deal }: DealCardProps) {
         updateDealStatus(deal.id, 'archived');
         toast({ title: 'Deal Archived' });
     }
+
+    const budgetString = useMemo(() => {
+        if (!deal.budget) return null;
+        if (deal.budget.min && deal.budget.max) {
+            return `${formatCurrencyShort(deal.budget.min)} - ${formatCurrencyShort(deal.budget.max)}`;
+        }
+        if (deal.budget.max) return `up to ${formatCurrencyShort(deal.budget.max)}`;
+        if (deal.budget.min) return `from ${formatCurrencyShort(deal.budget.min)}`;
+        return null;
+    }, [deal.budget]);
 
     return (
         <Card className="flex flex-col">
@@ -48,10 +64,10 @@ export function DealCard({ deal }: DealCardProps) {
             <CardContent className="flex-grow">
                  <p className="text-sm italic text-muted-foreground p-3 bg-muted/50 border rounded-md">"{deal.note}"</p>
                  <div className="mt-4 space-y-2 text-sm">
-                    {deal.budget?.min && (
+                    {budgetString && (
                         <div className="flex items-center gap-2">
                             <DollarSign className="h-4 w-4 text-muted-foreground"/>
-                            <span>{deal.budget.min} - {deal.budget.max}</span>
+                            <span>{budgetString}</span>
                         </div>
                     )}
                     {deal.locations && deal.locations.length > 0 && (
@@ -72,4 +88,3 @@ export function DealCard({ deal }: DealCardProps) {
         </Card>
     );
 }
-

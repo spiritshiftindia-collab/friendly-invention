@@ -323,8 +323,12 @@ export type ExtractDealInfoFromTextInput = z.infer<typeof ExtractDealInfoFromTex
 export const ExtractDealInfoFromTextOutputSchema = z.object({
     contactName: z.string().optional().describe("The name of the contact or lead."),
     dealType: z.enum(['buy', 'sell']).optional().describe("The type of deal. 'buy' for a purchase requirement, 'sell' for a property to sell."),
-    note: z.string().optional().describe("The core details of the inquiry, such as property requirements (location, size, budget) or property for sale details."),
+    note: z.string().optional().describe("The core details of the inquiry, such as property requirements or property for sale details."),
+    budget: z.object({
+        min: z.number().optional(),
+        max: z.number().optional(),
+    }).optional().describe("The client's budget. Capture a range if possible."),
+    locations: z.array(z.string()).optional().describe("A list of preferred locations or projects."),
+    configuration: z.array(z.string()).optional().describe("A list of required property configurations (e.g., '3BHK', 'penthouse')."),
 });
 export type ExtractDealInfoFromTextOutput = z.infer<typeof ExtractDealInfoFromTextOutputSchema>;
-
-    
