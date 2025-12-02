@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useMemo, useState, useRef, useCallback } from 'react';
@@ -120,7 +119,21 @@ function QuickAddDeal() {
     async function onSubmit(values: z.infer<typeof formSchema>) {
         setIsSubmitting(true);
         try {
-            await addDeal(values);
+            // Always run AI extraction on the note text, whether typed or dictated.
+            toast({ title: "Analyzing Deal...", description: "AI is structuring the information."});
+            const aiResult = await extractDealInfoFromText({ text: values.note });
+
+            // Merge AI results with the form values. AI results take precedence for structured fields.
+            const finalDealData = {
+                contactName: values.contactName,
+                dealType: values.dealType,
+                note: values.note, // Keep the original note
+                budget: aiResult.budget || values.budget,
+                locations: aiResult.locations || values.locations,
+                configuration: aiResult.configuration || values.configuration,
+            };
+
+            await addDeal(finalDealData);
             toast({ title: "Deal Added!", description: `A new ${values.dealType} deal for ${values.contactName} has been created.`});
             form.reset();
         } catch (error) {
@@ -208,15 +221,23 @@ export default function DealsPage() {
     const [activeTab, setActiveTab] = useState<'buyers' | 'sellers'>('buyers');
 
     const filteredDeals = useMemo(() => {
-        if (!deals) return []; // Guard against deals being undefined during initialization
+        if (!deals) return [];
         const lowercasedSearch = searchTerm.toLowerCase();
         const typeFilter = activeTab === 'buyers' ? 'buy' : 'sell';
 
         return deals.filter(deal => {
             const matchesType = deal.dealType === typeFilter;
-            const matchesSearch = deal.contactName.toLowerCase().includes(lowercasedSearch) ||
-                                  deal.note.toLowerCase().includes(lowercasedSearch);
-            return matchesType && matchesSearch;
+            if (!matchesType) return false;
+
+            if (!searchTerm) return true;
+            
+            const matchesSearch =
+              deal.contactName.toLowerCase().includes(lowercasedSearch) ||
+              deal.note.toLowerCase().includes(lowercasedSearch) ||
+              (deal.locations || []).some(loc => loc.toLowerCase().includes(lowercasedSearch)) ||
+              (deal.configuration || []).some(config => config.toLowerCase().includes(lowercasedSearch));
+
+            return matchesSearch;
         });
     }, [deals, searchTerm, activeTab]);
 

@@ -6,7 +6,7 @@ import type { Deal } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import { MoreHorizontal, Edit, Trash2, Archive, DollarSign, Pin } from 'lucide-react';
+import { MoreHorizontal, Edit, Trash2, Archive, DollarSign, Pin, Building } from 'lucide-react';
 import { useBookings } from '@/context/BookingContext';
 import { useToast } from '@/hooks/use-toast';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -64,18 +64,26 @@ export function DealCard({ deal }: DealCardProps) {
             </CardHeader>
             <CardContent className="flex-grow">
                  <p className="text-sm italic text-muted-foreground p-3 bg-muted/50 border rounded-md">"{deal.note}"</p>
-                 <div className="mt-4 space-y-2 text-sm">
+                 <div className="mt-4 space-y-3 text-sm">
                     {budgetString && (
                         <div className="flex items-center gap-2">
-                            <DollarSign className="h-4 w-4 text-muted-foreground"/>
-                            <span>{budgetString}</span>
+                            <DollarSign className="h-4 w-4 text-muted-foreground flex-shrink-0"/>
+                            <span className="font-semibold">{budgetString}</span>
                         </div>
                     )}
                     {deal.locations && deal.locations.length > 0 && (
                          <div className="flex items-start gap-2">
-                            <Pin className="h-4 w-4 text-muted-foreground mt-0.5"/>
+                            <Pin className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0"/>
                              <div className="flex flex-wrap gap-1">
                                 {deal.locations.map(loc => <Badge key={loc} variant="secondary">{loc}</Badge>)}
+                            </div>
+                        </div>
+                    )}
+                    {deal.configuration && deal.configuration.length > 0 && (
+                         <div className="flex items-start gap-2">
+                            <Building className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0"/>
+                             <div className="flex flex-wrap gap-1">
+                                {deal.configuration.map(config => <Badge key={config} variant="outline">{config}</Badge>)}
                             </div>
                         </div>
                     )}
@@ -89,3 +97,5 @@ export function DealCard({ deal }: DealCardProps) {
         </Card>
     );
 }
+
+    
