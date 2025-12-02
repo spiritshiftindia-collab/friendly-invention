@@ -188,21 +188,24 @@ const DesktopView = ({ commissionData, booking, financialSummary, onOpenPayoutSh
     </div>
 );
 
-const MobileView = ({ commissionData, booking, financialSummary, onOpenPayoutSheet, onOpenPassbackSheet, setPayoutToDelete, setIsRecordBonusSheetOpen, setIsSetupSheetOpen }: {
+const MobileView = ({ commissionData, booking, financialSummary, onOpenPayoutSheet, onOpenPassbackSheet, setPayoutToDelete }: {
     commissionData: NonNullable<ReturnType<typeof calculateBookingCommission>>,
     booking: Booking,
     financialSummary: any,
     onOpenPayoutSheet: (agent: AgentSplit, subAgent: SubAgent, payout?: SubAgentPayout) => void,
     onOpenPassbackSheet: (agent: AgentSplit) => void,
     setPayoutToDelete: (payout: {payout: SubAgentPayout, agent: AgentSplit}) => void,
-    setIsRecordBonusSheetOpen: (open: boolean) => void,
-    setIsSetupSheetOpen: (open: boolean) => void,
 }) => (
     <div className="p-4 space-y-4">
         {commissionData.agents.map(agent => (
             <Card key={agent.id} className="bg-muted/50">
                 <CardHeader className="pb-3">
-                    <CardTitle className="text-base">{agent.name}</CardTitle>
+                    <div className="flex justify-between items-start">
+                        <CardTitle className="text-base">{agent.name}</CardTitle>
+                        <div className={cn("flex items-center text-sm font-semibold", statusConfig[agent.status].color)}>
+                            {statusConfig[agent.status].icon} {statusConfig[agent.status].label}
+                        </div>
+                    </div>
                     <CardDescription>{agent.sharePercentage}% Share</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-3">
@@ -216,26 +219,32 @@ const MobileView = ({ commissionData, booking, financialSummary, onOpenPayoutShe
                             <span className="font-semibold text-red-500">- {formatCurrency(agent.buyerPassbackAmount)}</span>
                         </div>
                     )}
-                    <Collapsible>
+                     <Collapsible>
                         <CollapsibleContent className="space-y-3 pt-3 border-t">
-                             {(agent.subAgents || []).map(subAgent => (
-                                 <div key={subAgent.id} className="text-sm">
-                                     <div className="flex justify-between items-baseline">
-                                         <span className="text-muted-foreground">{subAgent.name} (Sub-Agent)</span>
-                                         <span className="font-semibold text-red-500">- {formatCurrency(subAgent.payableAmount)}</span>
+                             {(agent.subAgents || []).map(subAgent => {
+                                 const commissionPayouts = (subAgent.payouts || []).filter(p => p.payoutType !== 'bonus');
+                                 return (
+                                     <div key={subAgent.id} className="text-sm pl-2 border-l-2">
+                                         <div className="flex justify-between items-baseline">
+                                             <span className="text-muted-foreground">{subAgent.name} (Sub-Agent)</span>
+                                             <span className="font-semibold text-red-500">- {formatCurrency(subAgent.payableAmount)}</span>
+                                         </div>
+                                         {commissionPayouts.map(p => (
+                                             <div key={p.id} className="flex justify-between items-baseline pl-4">
+                                                <span className="text-xs text-muted-foreground">Payout on {format(new Date(p.date), 'dd MMM')}</span>
+                                                <span className="text-xs font-semibold">{formatCurrency(p.amount)}</span>
+                                            </div>
+                                         ))}
+                                          <Button variant="link" size="sm" className="p-0 h-auto text-xs" onClick={() => onOpenPayoutSheet(agent, subAgent)}>
+                                            <PlusCircle className="mr-1 h-3 w-3" /> Record Payout
+                                         </Button>
                                      </div>
-                                     {(subAgent.payouts || []).map(p => (
-                                         <div key={p.id} className="flex justify-between items-baseline pl-4">
-                                            <span className="text-xs text-muted-foreground">Payout on {format(new Date(p.date), 'dd MMM')}</span>
-                                            <span className="text-xs font-semibold">{formatCurrency(p.amount)}</span>
-                                        </div>
-                                     ))}
-                                 </div>
-                             ))}
+                                 )
+                             })}
                         </CollapsibleContent>
                         {(agent.subAgents || []).length > 0 && (
                              <CollapsibleTrigger asChild>
-                                <Button variant="link" size="sm" className="p-0 h-auto text-xs">
+                                <Button variant="link" size="sm" className="p-0 h-auto text-xs mt-2">
                                     Show Sub-Agent Details <ChevronDown className="h-3 w-3 ml-1" />
                                 </Button>
                             </CollapsibleTrigger>
@@ -344,7 +353,7 @@ export function CommissionLedger({ booking }: CommissionLedgerProps) {
               <CardTitle>Commission &amp; Brokerage</CardTitle>
               <CardDescription>Manage and track commission and bonus payouts for this booking.</CardDescription>
             </div>
-            <div className="flex gap-2 self-end sm:self-center">
+            <div className="flex gap-2 self-end sm:self-center flex-wrap">
               <Button asChild variant="outline" size="sm">
                 <Link href={`/invoices/create?bookingId=${booking.id}`}>
                   <FileSignature className="mr-2 h-4 w-4" /> Create Invoice
@@ -369,8 +378,6 @@ export function CommissionLedger({ booking }: CommissionLedgerProps) {
                     onOpenPayoutSheet={handleOpenPayoutSheet}
                     onOpenPassbackSheet={handleOpenPassbackSheet}
                     setPayoutToDelete={setPayoutToDelete}
-                    setIsRecordBonusSheetOpen={setIsRecordBonusSheetOpen}
-                    setIsSetupSheetOpen={setIsSetupSheetOpen}
                  />
             ) : (
                  <DesktopView 
@@ -436,3 +443,5 @@ export function CommissionLedger({ booking }: CommissionLedgerProps) {
     </>
   );
 }
+
+    
