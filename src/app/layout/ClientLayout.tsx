@@ -53,7 +53,7 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
         <SidebarInset>
              <Header />
             <main className="flex-grow p-4 sm:p-6 md:p-8 bg-muted/40">
-                <div className="mx-auto w-full max-w-7xl animate-in fade-in duration-500">
+                <div className="mx-auto w-full max-w-7xl">
                     {children}
                 </div>
             </main>
