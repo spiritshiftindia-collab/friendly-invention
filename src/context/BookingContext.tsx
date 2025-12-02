@@ -3,7 +3,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, ReactNode, useCallback, useEffect, useMemo } from "react";
-import { Booking, Milestone, Payment, Commission, ProjectUpdate, Document, Buyer, Project, CommissionInvoice, InvoicePayment, CommissionReleaseCondition, CommissionReleaseRules, Agent, SubAgentPayout, SubAgent, AgentCommissionStatus, ResaleHistoryItem, AgentSplit, AgentPerformanceData, ConsolidatedTransaction, AgentLedgerTransaction, ResaleDetails, AgentShare, Notification, PossessionStatus, ShareVisibility, PropertyCategory, BookingBonus } from "@/lib/types";
+import { Booking, Milestone, Payment, Commission, ProjectUpdate, Document, Buyer, Project, CommissionInvoice, InvoicePayment, CommissionReleaseCondition, CommissionReleaseRules, Agent, SubAgentPayout, SubAgent, AgentCommissionStatus, ResaleHistoryItem, AgentSplit, AgentPerformanceData, ConsolidatedTransaction, AgentLedgerTransaction, ResaleDetails, AgentShare, Notification, PossessionStatus, ShareVisibility, PropertyCategory, BookingBonus, Deal } from "@/lib/types";
 import { arrayMove } from "@dnd-kit/sortable";
 import { uploadFile } from "@/lib/storage";
 import { extractConstructionUpdate } from "@/ai/flows/extractConstructionUpdate";
@@ -91,6 +91,7 @@ interface BookingContextType {
   buyers: Buyer[];
   projects: Project[];
   agents: Agent[];
+  deals: Deal[];
   projectUpdates: ProjectUpdate[];
   commissionInvoices: CommissionInvoice[];
   agentShares: AgentShare[];
@@ -124,6 +125,8 @@ interface BookingContextType {
   deleteSubAgentPayout: (bookingId: string, superAgentId: string, payoutId: string) => Promise<void>;
   deleteGeneralPayout: (sourceTransactionId: string) => Promise<void>;
   markBuyerPassbackAsPaid: (bookingId: string, agentId: string, paymentDetails: Omit<InvoicePayment, 'id'>) => Promise<void>;
+  addDeal: (dealData: Omit<Deal, 'id' | 'userId' | 'status' | 'createdAt' | 'updatedAt'>) => Promise<void>;
+  updateDealStatus: (dealId: string, status: Deal['status']) => Promise<void>;
   updateCurrentAgentProfile: (newName: string) => Promise<void>;
   getMilestonesByProject: (projectName: string) => string[];
   addProjectUpdate: (projectName: string, file: File, manualStage?: { stageName: string, markAsComplete: boolean, completionDate?: Date }) => Promise<void>;
@@ -171,6 +174,7 @@ export const BookingProvider = ({ children }: { children: ReactNode }) => {
   const [buyers, setBuyers] = useState<Buyer[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
   const [agents, setAgents] = useState<Agent[]>([]);
+  const [deals, setDeals] = useState<Deal[]>([]);
   const [projectUpdates, setProjectUpdates] = useState<ProjectUpdate[]>([]);
   const [commissionInvoices, setCommissionInvoices] = useState<CommissionInvoice[]>([]);
   const [agentShares, setAgentShares] = useState<AgentShare[]>([]);
@@ -223,6 +227,7 @@ export const BookingProvider = ({ children }: { children: ReactNode }) => {
                 const agentCollections = [
                     { path: "bookings", setter: setBookings, constraints: [where("userId", "==", user.uid)] },
                     { path: "projects", setter: setProjects, constraints: [where("userId", "==", user.uid)] },
+                    { path: "deals", setter: setDeals, constraints: [where("userId", "==", user.uid)] },
                     { path: "commissionInvoices", setter: setCommissionInvoices, constraints: [where("userId", "==", user.uid)] },
                     { path: "projectUpdates", setter: setProjectUpdates, constraints: [where("userId", "==", user.uid)] },
                     { path: "notifications", setter: setNotifications, constraints: [where("userId", "==", user.uid)] },
@@ -234,7 +239,7 @@ export const BookingProvider = ({ children }: { children: ReactNode }) => {
                     const q = constraints ? query(collection(db, path), ...constraints) : collection(db, path);
                     return onSnapshot(q, (snapshot) => {
                         const data = snapshot.docs.map(doc => convertTimestampsToDates({ id: doc.id, ...doc.data() }));
-                        setter(data);
+                        setter(data as any); // Cast as any because setters have different types
                     }, (error) => console.error(`Error fetching agent ${path}:`, error));
                 });
             } else { // It's a buyer
@@ -287,6 +292,7 @@ export const BookingProvider = ({ children }: { children: ReactNode }) => {
             setCommissionInvoices([]);
             setAgentShares([]);
             setNotifications([]);
+            setDeals([]);
         }
 
         const loadingTimeout = setTimeout(() => setIsLoading(false), 2500);
@@ -1130,6 +1136,24 @@ export const BookingProvider = ({ children }: { children: ReactNode }) => {
         
         await updateDoc(bookingRef, { commission: sanitizeForFirestore(commissionClone) });
     }, [getBookingById]);
+    
+    const addDeal = useCallback(async (dealData: Omit<Deal, 'id' | 'userId' | 'status' | 'createdAt' | 'updatedAt'>) => {
+        if (!db || !user) throw new Error("User not authenticated");
+        const dealCollection = collection(db, "deals");
+        await addDoc(dealCollection, {
+            ...dealData,
+            userId: user.uid,
+            status: 'active',
+            createdAt: new Date(),
+            updatedAt: new Date(),
+        });
+    }, [user]);
+
+    const updateDealStatus = useCallback(async (dealId: string, status: Deal['status']) => {
+        if (!db) throw new Error("Database not connected");
+        const dealRef = doc(db, "deals", dealId);
+        await updateDoc(dealRef, { status, updatedAt: new Date() });
+    }, []);
 
     const updateProjectDefaults = useCallback(async (projectId: string, projectName: string, defaults: Partial<Pick<Project, 'lockInPeriodMonths' | 'defaultCommission' | 'commissionReleaseRules' | 'customPropertyTypes'>>) => {
         if (!db) throw new Error("Database not connected.");
@@ -1774,7 +1798,7 @@ export const BookingProvider = ({ children }: { children: ReactNode }) => {
     }, [notifications, user]);
 
     return (
-        <BookingContext.Provider value={{ bookings: enrichedBookings, buyers, projects, agents, projectUpdates, commissionInvoices, agentShares, notifications, addBooking, resellBooking, getBookingById, getBuyerById, getBookingsByBuyerId, getBookingsByProjectName, getMilestonesForBooking, updateBookingDetails, prepareDuplicate, updateMilestone, addMilestone, generateResaleTasks, deleteMilestone, deleteBooking, deleteProject, reorderMilestones, addPayment, updatePayment, deletePayment, recordBookingBonus, updateCommission, updateCommissionStatus, recordSubAgentPayout, recordGeneralPayout, updateSubAgentPayout, deleteSubAgentPayout, deleteGeneralPayout, markBuyerPassbackAsPaid, updateCurrentAgentProfile, getMilestonesByProject, addProjectUpdate, uploadAndAnalyzeDocument, updateDocumentStatus, updateProjectDefaults, applyProjectDefaultsToExistingBookings, getInvoiceById, addCommissionInvoice, submitInvoice, deleteInvoice, recordInvoicePayment, updateInvoicePayment, deleteInvoicePayment, addAgent, updateAgentProfile, deleteAgent, getAgentCommissionStatus, mergeBuyers, mergeProjects, createAgentShare, getShareById, syncShareDetails, sendConnectRequest, updateAgentShareStatus, markNotificationsAsRead, generateShareTokenForBooking, isLoading, useAgentPerformanceData }}>
+        <BookingContext.Provider value={{ bookings: enrichedBookings, buyers, projects, agents, deals, projectUpdates, commissionInvoices, agentShares, notifications, addBooking, resellBooking, getBookingById, getBuyerById, getBookingsByBuyerId, getBookingsByProjectName, getMilestonesForBooking, updateBookingDetails, prepareDuplicate, updateMilestone, addMilestone, generateResaleTasks, deleteMilestone, deleteBooking, deleteProject, reorderMilestones, addPayment, updatePayment, deletePayment, recordBookingBonus, updateCommission, updateCommissionStatus, recordSubAgentPayout, recordGeneralPayout, updateSubAgentPayout, deleteSubAgentPayout, deleteGeneralPayout, markBuyerPassbackAsPaid, addDeal, updateDealStatus, updateCurrentAgentProfile, getMilestonesByProject, addProjectUpdate, uploadAndAnalyzeDocument, updateDocumentStatus, updateProjectDefaults, applyProjectDefaultsToExistingBookings, getInvoiceById, addCommissionInvoice, submitInvoice, deleteInvoice, recordInvoicePayment, updateInvoicePayment, deleteInvoicePayment, addAgent, updateAgentProfile, deleteAgent, getAgentCommissionStatus, mergeBuyers, mergeProjects, createAgentShare, getShareById, syncShareDetails, sendConnectRequest, updateAgentShareStatus, markNotificationsAsRead, generateShareTokenForBooking, isLoading, useAgentPerformanceData }}>
         {children}
         </BookingContext.Provider>
     );

@@ -112,11 +112,12 @@ function QuickAddDeal() {
 }
 
 export default function DealsPage() {
-    const { deals } = useBookings();
+    const { deals, isLoading } = useBookings();
     const [searchTerm, setSearchTerm] = useState('');
     const [activeTab, setActiveTab] = useState<'buyers' | 'sellers'>('buyers');
 
     const filteredDeals = useMemo(() => {
+        if (!deals) return []; // Guard against deals being undefined during initialization
         const lowercasedSearch = searchTerm.toLowerCase();
         const typeFilter = activeTab === 'buyers' ? 'buy' : 'sell';
 
@@ -127,6 +128,10 @@ export default function DealsPage() {
             return matchesType && matchesSearch;
         });
     }, [deals, searchTerm, activeTab]);
+
+    if (isLoading) {
+        return <div className="flex justify-center items-center h-64"><Loader2 className="h-8 w-8 animate-spin" /></div>
+    }
 
     return (
         <div className="space-y-6">
@@ -145,8 +150,8 @@ export default function DealsPage() {
             <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as any)}>
                 <div className="flex flex-col sm:flex-row gap-4 justify-between items-center">
                     <TabsList>
-                        <TabsTrigger value="buyers">Buyers ({deals.filter(d => d.dealType === 'buy').length})</TabsTrigger>
-                        <TabsTrigger value="sellers">Sellers ({deals.filter(d => d.dealType === 'sell').length})</TabsTrigger>
+                        <TabsTrigger value="buyers">Buyers ({deals?.filter(d => d.dealType === 'buy').length || 0})</TabsTrigger>
+                        <TabsTrigger value="sellers">Sellers ({deals?.filter(d => d.dealType === 'sell').length || 0})</TabsTrigger>
                     </TabsList>
                     <div className="relative w-full sm:max-w-xs">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -163,11 +168,13 @@ export default function DealsPage() {
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                         {filteredDeals.map(deal => <DealCard key={deal.id} deal={deal} />)}
                     </div>
+                     {filteredDeals.length === 0 && <p className="text-center text-muted-foreground py-10">No buy requirements found.</p>}
                 </TabsContent>
                  <TabsContent value="sellers" className="mt-6">
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                         {filteredDeals.map(deal => <DealCard key={deal.id} deal={deal} />)}
                     </div>
+                    {filteredDeals.length === 0 && <p className="text-center text-muted-foreground py-10">No sell requirements found.</p>}
                 </TabsContent>
             </Tabs>
         </div>
