@@ -327,7 +327,7 @@ const SidebarInset = React.forwardRef<
         "md:peer-data-[state=expanded]:peer-data-[side=right]:mr-[--sidebar-width]",
         "md:peer-data-[collapsible=icon]:peer-data-[side=left]:ml-[--sidebar-width-icon]",
         "md:peer-data-[collapsible=icon]:peer-data-[side=right]:mr-[--sidebar-width-icon]",
-        "peer-data-[variant=inset]:min-h-[calc(100svh-theme(spacing.4))] md:peer-data-[variant=inset]:m-2 md:peer-data-[state=collapsed]:peer-data-[variant=inset]:ml-2 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-xl md:peer-data-[variant=inset]:shadow",
+        "peer-data-[variant=inset]:min-h-[calc(100svh-theme(spacing.4))] md:peer-data-[variant=inset]:rounded-xl md:peer-data-[variant=inset]:shadow",
         "peer-data-[collapsible=icon]:peer-data-[variant=inset]:peer-data-[side=left]:ml-[calc(var(--sidebar-width-icon)_+_theme(spacing.4))]",
         className
       )}

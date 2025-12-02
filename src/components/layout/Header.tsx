@@ -51,7 +51,7 @@ export function Header() {
 
   return (
     <>
-    <header className="bg-background border-b sticky top-0 z-10">
+    <header className="border-b sticky top-0 z-10 bg-background">
       <div className="flex justify-between items-center p-2 sm:p-4 h-16">
         <div className="flex items-center gap-2">
             <SidebarTrigger asChild className="md:hidden">
