@@ -59,6 +59,7 @@ const buyerSchema = z.object({
   fullName: z.string().min(2, "Buyer name must be at least 2 characters."),
   guardianName: z.string().optional(),
   dob: z.string().optional(),
+  anniversaryDate: z.string().optional(),
   pan: z.string().optional(),
   aadhaar: z.string().optional(),
   mobile: z.string().optional(),
@@ -69,6 +70,7 @@ const buyerSchema = z.object({
       fullName: z.string().optional().or(z.literal("")),
       guardianName: z.string().optional(),
       dob: z.string().optional(),
+      anniversaryDate: z.string().optional(),
       pan: z.string().optional(),
       aadhaar: z.string().optional(),
       mobile: z.string().optional(),
@@ -279,7 +281,8 @@ export function EditBookingModal({ booking, buyer, isOpen, onOpenChange }: EditB
         buyer: {
             fullName: buyer.fullName || "",
             guardianName: buyer.guardianName || "",
-            dob: buyer.dob ? formatDate(buyer.dob) : "",
+            dob: buyer.dob ? format(safeParseDate(buyer.dob)!, 'yyyy-MM-dd') : "",
+            anniversaryDate: buyer.anniversaryDate ? format(safeParseDate(buyer.anniversaryDate)!, 'yyyy-MM-dd') : "",
             pan: buyer.pan || "",
             aadhaar: buyer.aadhaar || "",
             mobile: buyer.mobile || "",
@@ -289,7 +292,8 @@ export function EditBookingModal({ booking, buyer, isOpen, onOpenChange }: EditB
             jointBuyer: {
                 fullName: buyer.jointBuyer?.fullName || "",
                 guardianName: buyer.jointBuyer?.guardianName || "",
-                dob: buyer.jointBuyer?.dob ? formatDate(buyer.jointBuyer.dob) : "",
+                dob: buyer.jointBuyer?.dob ? format(safeParseDate(buyer.jointBuyer.dob)!, 'yyyy-MM-dd') : "",
+                anniversaryDate: buyer.jointBuyer?.anniversaryDate ? format(safeParseDate(buyer.jointBuyer.anniversaryDate)!, 'yyyy-MM-dd') : "",
                 pan: buyer.jointBuyer?.pan || "",
                 aadhaar: buyer.jointBuyer?.aadhaar || "",
                 mobile: buyer.jointBuyer?.mobile || "",
@@ -425,7 +429,7 @@ export function EditBookingModal({ booking, buyer, isOpen, onOpenChange }: EditB
 
         if(result.fullName) form.setValue(`${prefix}.fullName` as any, result.fullName, { shouldDirty: true });
         if(result.guardianName) form.setValue(`${prefix}.guardianName` as any, result.guardianName, { shouldDirty: true });
-        if(result.dob) form.setValue(`${prefix}.dob` as any, formatDate(safeParseDate(result.dob)), { shouldDirty: true });
+        if(result.dob) form.setValue(`${prefix}.dob` as any, format(safeParseDate(result.dob)!, 'yyyy-MM-dd'), { shouldDirty: true });
         if(result.pan) form.setValue(`${prefix}.pan` as any, result.pan, { shouldDirty: true });
         if(result.aadhaar) form.setValue(`${prefix}.aadhaar` as any, result.aadhaar, { shouldDirty: true });
         if(result.address) form.setValue(`${prefix}.address` as any, result.address, { shouldDirty: true });
@@ -507,6 +511,7 @@ export function EditBookingModal({ booking, buyer, isOpen, onOpenChange }: EditB
                   </div>
                   <div className="grid grid-cols-3 gap-4">
                       <FormField control={form.control} name="buyer.dob" render={({ field }) => ( <FormItem> <FormLabel>Date of Birth</FormLabel> <FormControl><Input placeholder="YYYY-MM-DD" {...field} value={field.value ?? ""} /></FormControl> <FormMessage /> </FormItem> )}/>
+                       <FormField control={form.control} name="buyer.anniversaryDate" render={({ field }) => ( <FormItem> <FormLabel>Anniversary</FormLabel> <FormControl><Input placeholder="YYYY-MM-DD" {...field} value={field.value ?? ""} /></FormControl> <FormMessage /> </FormItem> )}/>
                       <FormField control={form.control} name="buyer.pan" render={({ field }) => ( <FormItem> <FormLabel>PAN</FormLabel> <FormControl><Input {...field} value={field.value ?? ""} /></FormControl> <FormMessage /> </FormItem> )}/>
                       <FormField control={form.control} name="buyer.aadhaar" render={({ field }) => ( <FormItem> <FormLabel>Aadhaar</FormLabel> <FormControl><Input {...field} value={field.value ?? ""} /></FormControl> <FormMessage /> </FormItem> )}/>
                   </div>
@@ -527,6 +532,7 @@ export function EditBookingModal({ booking, buyer, isOpen, onOpenChange }: EditB
                    </div>
                    <div className="grid grid-cols-3 gap-4">
                       <FormField control={form.control} name="buyer.jointBuyer.dob" render={({ field }) => ( <FormItem> <FormLabel>Date of Birth</FormLabel> <FormControl><Input placeholder="YYYY-MM-DD" {...field} value={field.value ?? ""} /></FormControl> <FormMessage /> </FormItem> )}/>
+                       <FormField control={form.control} name="buyer.jointBuyer.anniversaryDate" render={({ field }) => ( <FormItem> <FormLabel>Anniversary</FormLabel> <FormControl><Input placeholder="YYYY-MM-DD" {...field} value={field.value ?? ""} /></FormControl> <FormMessage /> </FormItem> )}/>
                       <FormField control={form.control} name="buyer.jointBuyer.pan" render={({ field }) => ( <FormItem> <FormLabel>PAN</FormLabel> <FormControl><Input {...field} value={field.value ?? ""} /></FormControl> <FormMessage /> </FormItem> )}/>
                       <FormField control={form.control} name="buyer.jointBuyer.aadhaar" render={({ field }) => ( <FormItem> <FormLabel>Aadhaar</FormLabel> <FormControl><Input {...field} value={field.value ?? ""} /></FormControl> <FormMessage /> </FormItem> )}/>
                   </div>

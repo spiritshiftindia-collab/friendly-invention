@@ -8,6 +8,7 @@ import { QuickActions } from "@/components/home/QuickActions";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Route } from "lucide-react";
+import { UpcomingEvents } from "@/components/home/UpcomingEvents";
 
 export default function HomePage() {
 
@@ -37,7 +38,10 @@ export default function HomePage() {
       <SalesChart />
       
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        <div className="col-span-full lg:col-span-2">
+        <div className="col-span-full lg:col-span-1">
+            <UpcomingEvents />
+        </div>
+        <div className="col-span-full lg:col-span-1">
            <TopPerformingProjects />
         </div>
         <div className="col-span-full lg:col-span-1">

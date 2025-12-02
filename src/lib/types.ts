@@ -1,5 +1,4 @@
 
-
 /**
  * @fileOverview Centralized type and schema definitions for AI flows.
  * This file does NOT use 'use server' and can be safely imported in any environment.
@@ -79,6 +78,7 @@ export interface Buyer {
   fullName: string;
   guardianName?: string;
   dob?: string;
+  anniversaryDate?: string;
   pan?: string;
   aadhaar?: string;
   mobile?: string;
@@ -92,6 +92,7 @@ export interface Buyer {
     fullName?: string;
     guardianName?: string;
     dob?: string;
+    anniversaryDate?: string;
     pan?: string;
     aadhaar?: string;
     mobile?: string;

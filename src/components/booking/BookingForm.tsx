@@ -67,6 +67,7 @@ const buyerSchema = z.object({
   fullName: z.string().min(2, "Buyer name must be at least 2 characters."),
   guardianName: z.string().optional(),
   dob: z.string().optional(),
+  anniversaryDate: z.string().optional(),
   pan: z.string().optional(),
   aadhaar: z.string().optional(),
   mobile: z.string().optional(),
@@ -78,6 +79,7 @@ const buyerSchema = z.object({
       fullName: z.string().optional().or(z.literal("")),
       guardianName: z.string().optional(),
       dob: z.string().optional(),
+      anniversaryDate: z.string().optional(),
       pan: z.string().optional(),
       aadhaar: z.string().optional(),
       mobile: z.string().optional(),
@@ -781,6 +783,7 @@ export function BookingForm() {
                                    {bookingType === 'resale' && <Button type="button" variant="outline" size="sm" onClick={() => { setScanTarget('primary-buyer'); idScanInputRef.current?.click(); }}><User className="h-4 w-4 mr-1"/> Scan Buyer's ID</Button>}
                                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                       <FormField control={form.control} name="buyer.dob" render={({ field }) => ( <FormItem> <FormLabel>Date of Birth</FormLabel> <FormControl><Input placeholder="YYYY-MM-DD" {...field} value={field.value ?? ""} /></FormControl> <FormMessage /> </FormItem> )}/>
+                                      <FormField control={form.control} name="buyer.anniversaryDate" render={({ field }) => ( <FormItem> <FormLabel>Anniversary</FormLabel> <FormControl><Input placeholder="YYYY-MM-DD" {...field} value={field.value ?? ""} /></FormControl> <FormMessage /> </FormItem> )}/>
                                       <FormField control={form.control} name="buyer.pan" render={({ field }) => ( <FormItem> <FormLabel>PAN</FormLabel> <FormControl><Input {...field} value={field.value ?? ""} /></FormControl> <FormMessage /> </FormItem> )}/>
                                       <FormField control={form.control} name="buyer.aadhaar" render={({ field }) => ( <FormItem> <FormLabel>Aadhaar</FormLabel> <FormControl><Input {...field} value={field.value ?? ""} /></FormControl> <FormMessage /> </FormItem> )} />
                                   </div>
@@ -817,6 +820,7 @@ export function BookingForm() {
                                   </div>}
                                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                       <FormField control={form.control} name="buyer.jointBuyer.dob" render={({ field }) => ( <FormItem> <FormLabel>Date of Birth</FormLabel> <FormControl><Input placeholder="YYYY-MM-DD" {...field} value={field.value ?? ""} /></FormControl> <FormMessage /> </FormItem> )}/>
+                                      <FormField control={form.control} name="buyer.jointBuyer.anniversaryDate" render={({ field }) => ( <FormItem> <FormLabel>Anniversary</FormLabel> <FormControl><Input placeholder="YYYY-MM-DD" {...field} value={field.value ?? ""} /></FormControl> <FormMessage /> </FormItem> )}/>
                                       <FormField control={form.control} name="buyer.jointBuyer.pan" render={({ field }) => ( <FormItem> <FormLabel>PAN</FormLabel> <FormControl><Input {...field} value={field.value ?? ""} /></FormControl> <FormMessage /> </FormItem> )}/>
                                       <FormField control={form.control} name="buyer.jointBuyer.aadhaar" render={({ field }) => ( <FormItem> <FormLabel>Aadhaar</FormLabel> <FormControl><Input {...field} value={field.value ?? ""} /></FormControl> <FormMessage /> </FormItem> )}/>
                                   </div>

@@ -36,7 +36,7 @@ export function RecentActivity() {
           <div className="space-y-4">
             {recentBookings.map((booking) => (
               <div key={booking.id} className="flex items-center gap-4">
-                <Avatar className="hidden h-9 w-9 sm:flex">
+                <Avatar className="hidden h-9 w-9 sm:flex bg-muted">
                     <AvatarFallback>{booking.buyerName.charAt(0)}</AvatarFallback>
                 </Avatar>
                 <div className="grid gap-1 flex-grow">
@@ -49,7 +49,7 @@ export function RecentActivity() {
                 </div>
                 <div className="text-right flex-shrink-0">
                     <p className="text-sm font-medium">
-                        {`₹${(booking.financials.totalCostWithTax ?? 0).toLocaleString('en-IN')}`}
+                        {`₹${(booking.derivedTotalDue ?? 0).toLocaleString('en-IN')}`}
                     </p>
                     <p className="text-xs text-muted-foreground">
                         {formatDate(booking.bookingDate)}
@@ -74,5 +74,3 @@ export function RecentActivity() {
     </Card>
   )
 }
-
-    
