@@ -47,17 +47,17 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <SidebarProvider>
-        <SidebarPrimitive>
-            <Sidebar />
-        </SidebarPrimitive>
-        <SidebarInset>
-             <Header />
-            <main className="flex-grow p-4 sm:p-6 md:p-8 bg-muted/40">
-                <div className="mx-auto w-full max-w-7xl animate-in fade-in-50 duration-500">
-                    {children}
-                </div>
-            </main>
-        </SidebarInset>
+      <SidebarPrimitive>
+        <Sidebar />
+      </SidebarPrimitive>
+      <SidebarInset className="bg-muted/40">
+        <Header />
+        <main className="flex-grow p-4 sm:p-6 md:p-8">
+          <div className="mx-auto w-full max-w-7xl animate-in fade-in-50 duration-500">
+            {children}
+          </div>
+        </main>
+      </SidebarInset>
     </SidebarProvider>
   );
 }
