@@ -387,8 +387,8 @@ export function CommissionLedger({ booking }: CommissionLedgerProps) {
           )}
         </CardContent>
          {commissionData && (
-            <CardFooter className="bg-muted/30 p-4 border-t text-right">
-                <div className="w-full ml-auto max-w-sm space-y-2">
+            <CardFooter className="bg-muted/30 p-4 border-t">
+                <div className="w-full ml-auto sm:w-auto sm:max-w-sm space-y-2">
                     <div className="flex justify-between text-sm">
                         <span>Total Receivable From Developer</span>
                         <span className="font-semibold">{formatCurrency(financialSummary.totalReceivable)}</span>
