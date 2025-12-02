@@ -1,5 +1,4 @@
 
-
 "use client";
 import Link from "next/link";
 import { useState, useMemo } from "react";
@@ -103,7 +102,7 @@ export function Header() {
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 {currentUserAgentId && (
-                    <Link href="/sub-agents">
+                    <Link href={`/sub-agents/dashboard/${currentUserAgentId}`}>
                         <DropdownMenuItem>
                             <User className="mr-2 h-4 w-4" />
                             <span>My Dashboard</span>
