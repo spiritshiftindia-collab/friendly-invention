@@ -180,7 +180,7 @@ export const BookingProvider = ({ children }: { children: ReactNode }) => {
   const enrichedBookings = useMemo(() => {
     return bookings.map(b => {
         const derivedTotalDue = b.bookingType === 'resale'
-            ? (b.resaleDetails?.totalConsideration || 0)
+            ? (b.resaleDetails?.totalConsideration || b.financials?.totalCostWithTax || 0)
             : (b.financials?.totalCostWithTax || 0);
 
         const paymentsForCurrentOwner = (b.payments || []).filter(p => {

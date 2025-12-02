@@ -10,7 +10,7 @@ import { useBookings } from "@/context/BookingContext";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
 import { Booking, Milestone } from "@/lib/types";
-import { extractResaleInfo } from "@/ai/flows/extractResaleInfo";
+import { extractAgreementInfo as extractResaleInfo } from "@/ai/flows/extractAgreementInfo";
 import { safeParseDate, toTitleCase } from "@/lib/utils";
 import {
   Sheet,
@@ -117,11 +117,12 @@ export function ResaleSheet({ booking, isOpen, onOpenChange }: ResaleSheetProps)
       const pdfDataUri = await readFileAsDataURL(file);
       const result = await extractResaleInfo({ pdfDataUri });
       
-      if (result.newBuyerName) form.setValue('newBuyerName', result.newBuyerName);
-      if (result.resalePrice) {
-        form.setValue('amountPaidToSeller', result.resalePrice);
+      if (result.buyerName) form.setValue('newBuyerName', result.buyerName);
+      if (result.totalConsideration) {
+        // Assume total consideration is paid to seller if liability isn't clear
+        form.setValue('amountPaidToSeller', result.totalConsideration);
       }
-      if (result.saleDate) form.setValue('resaleDate', safeParseDate(result.saleDate) || new Date());
+      if (result.agreementDate) form.setValue('resaleDate', safeParseDate(result.agreementDate) || new Date());
       
       toast({ title: "Details Extracted!", description: "AI scan complete. Please review the financial breakdown." });
 
@@ -135,14 +136,16 @@ export function ResaleSheet({ booking, isOpen, onOpenChange }: ResaleSheetProps)
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     setIsProcessing(true);
     try {
+      if (!buyer) throw new Error("Could not find the current buyer's details.");
+
       const newBookingId = await resellBooking(
         booking.id,
         { fullName: toTitleCase(values.newBuyerName), pan: values.newBuyerPan },
         {
           amountPaidToSeller: values.amountPaidToSeller,
           developerLiabilityAssumed: developerLiability,
-          totalConsideration: totalConsideration,
-          previousOwnerJointName: buyer?.jointBuyer?.fullName,
+          totalConsideration: totalConsideration, // Use the calculated total consideration
+          previousOwnerJointName: buyer.jointBuyer?.fullName,
           previousOwnerPurchasePrice: booking.financials.totalCostWithTax
         },
         values.resaleDate,
