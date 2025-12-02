@@ -20,7 +20,7 @@ import { SearchableDatePicker } from "@/components/ui/searchable-date-picker";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Loader2, UploadCloud, FileText, AlertTriangle } from "lucide-react";
+import { Loader2, UploadCloud, FileText, AlertTriangle, Info } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "../ui/alert";
 import { isAfter } from "date-fns";
 import { useIsMobile } from "@/hooks/use-is-mobile";
@@ -62,6 +62,7 @@ export function LedgerScanner({ booking, onComplete }: LedgerScannerProps) {
   
   const [isScanning, setIsScanning] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [scanError, setScanError] = useState<string | null>(null);
   const [ledgerFile, setLedgerFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -83,13 +84,13 @@ export function LedgerScanner({ booking, onComplete }: LedgerScannerProps) {
     }
     setLedgerFile(file);
     setIsScanning(true);
+    setScanError(null);
+    remove(); // Clear previous results
     toast({ title: "Scanning Ledger...", description: "AI is extracting payment entries. This may take a moment." });
 
     try {
         const documentDataUri = await fileToDataUri(file);
         const result = await processPaymentLedger({ documentDataUri });
-
-        remove(); // Clear existing fields before appending new ones
 
         const validPayments = result.payments.filter(p => !p.isBounced);
         const today = new Date();
@@ -97,11 +98,9 @@ export function LedgerScanner({ booking, onComplete }: LedgerScannerProps) {
         if (validPayments.length > 0) {
             validPayments.forEach(p => {
                 let paymentDate = safeParseDate(p.paymentDate);
-
                 if (paymentDate && isAfter(paymentDate, today)) {
                     paymentDate.setFullYear(paymentDate.getFullYear() - 1);
                 }
-
                 if (paymentDate) {
                     append({
                         include: true,
@@ -115,11 +114,13 @@ export function LedgerScanner({ booking, onComplete }: LedgerScannerProps) {
             });
             toast({ title: "Scan Complete!", description: `${validPayments.length} payment entries found. Please review.`});
         } else {
-            toast({ title: "No Payments Found", description: "The AI could not identify any valid payment entries in the ledger.", variant: "destructive" });
+            setScanError("The AI could not identify any valid payment entries. This can happen with blurry images or handwritten documents.");
+            toast({ title: "No Payments Found", variant: "destructive" });
         }
     } catch (error) {
         console.error("Ledger scan failed:", error);
-        toast({ title: "Scan Failed", description: "Could not process the document. Please try again or enter manually.", variant: "destructive" });
+        setScanError("Could not process the document. The AI works best with clear, digital or typed statements and may fail on handwritten or blurry documents.");
+        toast({ title: "Scan Failed", description: "Please try a clearer document or enter payments manually.", variant: "destructive" });
     } finally {
         setIsScanning(false);
     }
@@ -284,15 +285,25 @@ export function LedgerScanner({ booking, onComplete }: LedgerScannerProps) {
             {ledgerFile ? `Rescan '${ledgerFile.name}'` : "Scan Ledger / Upload Ledger"}
         </Button>
         <input type="file" ref={fileInputRef} onChange={e => handleFileSelect(e.target.files?.[0])} className="hidden" accept="application/pdf,image/jpeg,image/png,image/jpg" />
+        
+        {scanError && (
+             <Alert variant="destructive">
+                <AlertTriangle className="h-4 w-4" />
+                <AlertTitle>Scan Failed</AlertTitle>
+                <AlertDescription>
+                    {scanError}
+                </AlertDescription>
+            </Alert>
+        )}
 
         {fields.length > 0 && (
             <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)}>
                     <Alert>
-                        <AlertTriangle className="h-4 w-4" />
+                        <Info className="h-4 w-4" />
                         <AlertTitle>Review Extracted Payments</AlertTitle>
                         <AlertDescription>
-                            Please review the entries extracted by the AI. Uncheck any entries you do not wish to import.
+                            Please review the entries extracted by the AI. Uncheck any you do not wish to import.
                         </AlertDescription>
                     </Alert>
 
