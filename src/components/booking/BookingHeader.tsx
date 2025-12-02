@@ -129,17 +129,17 @@ export function BookingHeader({ booking, buyer }: BookingHeaderProps) {
                 <span>{booking.projectInfo.name} - Unit {booking.unitInfo.number}</span>
                  {booking.unitInfo.propertyType && <Badge variant="secondary">{booking.unitInfo.propertyType}</Badge>}
               </CardTitle>
-              <CardDescription className="flex items-center gap-2 mt-1">
+              <div className="text-sm text-muted-foreground flex items-center gap-2 mt-1">
                 <span>Buyer: {buyer.fullName}{buyer.jointBuyer?.fullName && ` & ${buyer.jointBuyer.fullName}`}</span>
                 <Separator orientation="vertical" className="h-4" />
                 <span>Booking: {formatDate(booking.bookingDate)}</span>
-              </CardDescription>
+              </div>
 
               {booking.bookingType === 'resale' && booking.resaleDetails?.previousOwnerName && (
-                <CardDescription className="flex items-center gap-2 mt-1 text-primary font-medium">
+                <div className="text-sm text-primary font-medium flex items-center gap-2 mt-1">
                   <User className="h-4 w-4"/>
                   <span>Seller: {booking.resaleDetails.previousOwnerName}{booking.resaleDetails.previousOwnerJointName && ` & ${booking.resaleDetails.previousOwnerJointName}`}</span>
-                </CardDescription>
+                </div>
               )}
 
               <Badge variant={lockInStatus.isLocked ? "destructive" : "secondary"} className={cn("mt-2", !lockInStatus.isLocked && "bg-green-100 text-green-800")}>
