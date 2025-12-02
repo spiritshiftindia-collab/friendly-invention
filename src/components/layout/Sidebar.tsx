@@ -58,8 +58,8 @@ export function Sidebar() {
                             href={item.href}
                             onClick={handleLinkClick}
                             className={cn(
-                            'flex items-center gap-4 rounded-lg p-3 text-muted-foreground transition-colors hover:text-foreground',
-                            isActive && 'bg-primary text-primary-foreground hover:text-primary-foreground'
+                            'flex items-center gap-4 rounded-lg p-3 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground',
+                            isActive && 'bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground'
                             )}
                         >
                             <item.icon className="h-5 w-5 flex-shrink-0" />
