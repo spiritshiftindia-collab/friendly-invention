@@ -1,9 +1,10 @@
 
+
 'use client';
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, BookOpen, UserCog, Building2, FileText, Users, Share2, Star, WandSparkles, BarChart } from 'lucide-react';
+import { Home, BookOpen, UserCog, Building2, FileText, Users, Share2, Star, WandSparkles, BarChart, Handshake } from 'lucide-react';
 import { useSidebar } from '@/components/ui/sidebar';
 import { cn } from '@/lib/utils';
 import {
@@ -20,10 +21,11 @@ export function Sidebar() {
   const navItems = [
     { href: '/home', label: 'Home', icon: Home },
     { href: '/', label: 'Bookings', icon: BookOpen, exact: true },
+    { href: '/deals', label: 'Deals', icon: Handshake },
     { href: '/intelligence-extractor', label: 'Doc Intelligence', icon: WandSparkles },
     { href: '/invoices', label: 'Invoices', icon: FileText },
     { href: '/reports', label: 'Reports', icon: BarChart },
-    { href: '/network', label: 'Agent Network', icon: Share2 },
+    { href: '/network', label: 'Network', icon: Share2 },
     { href: '/sub-agents', label: 'Sub-Agents', icon: Users },
     { href: '/admin', label: 'Admin', icon: UserCog },
   ];

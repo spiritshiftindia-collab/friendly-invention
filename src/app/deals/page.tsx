@@ -1,0 +1,175 @@
+
+'use client';
+
+import { useMemo, useState } from 'react';
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { useBookings } from '@/context/BookingContext';
+import { useToast } from '@/hooks/use-toast';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Handshake, Loader2, Search } from 'lucide-react';
+import { DealCard } from '@/components/deals/DealCard';
+import type { Deal } from '@/lib/types';
+
+
+const formSchema = z.object({
+    contactName: z.string().min(2, "Contact name is required."),
+    dealType: z.enum(['buy', 'sell'], { required_error: "Please select a deal type."}),
+    note: z.string().min(10, "Please provide a brief note about the deal."),
+});
+
+function QuickAddDeal() {
+    const { addDeal } = useBookings();
+    const { toast } = useToast();
+    const [isSubmitting, setIsSubmitting] = useState(false);
+
+    const form = useForm<z.infer<typeof formSchema>>({
+        resolver: zodResolver(formSchema),
+        defaultValues: {
+            contactName: "",
+            dealType: "buy",
+            note: "",
+        },
+    });
+
+    async function onSubmit(values: z.infer<typeof formSchema>) {
+        setIsSubmitting(true);
+        try {
+            await addDeal(values);
+            toast({ title: "Deal Added!", description: `A new ${values.dealType} deal for ${values.contactName} has been created.`});
+            form.reset();
+        } catch (error) {
+            const errorMessage = error instanceof Error ? error.message : "An unknown error occurred.";
+            toast({ title: "Failed to add deal", description: errorMessage, variant: "destructive" });
+        } finally {
+            setIsSubmitting(false);
+        }
+    }
+
+    return (
+        <Card>
+            <CardContent className="p-6">
+                <Form {...form}>
+                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <FormField
+                                control={form.control}
+                                name="contactName"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Contact Name</FormLabel>
+                                        <FormControl><Input placeholder="e.g., Rohan from the club" {...field} /></FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                             <FormField
+                                control={form.control}
+                                name="dealType"
+                                render={({ field }) => (
+                                <FormItem className="space-y-3">
+                                    <FormLabel>Deal Type</FormLabel>
+                                    <FormControl>
+                                        <RadioGroup onValueChange={field.onChange} defaultValue={field.value} className="flex gap-4 items-center">
+                                            <FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="buy" /></FormControl><FormLabel>Buy Requirement</FormLabel></FormItem>
+                                            <FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="sell" /></FormControl><FormLabel>Sell Requirement</FormLabel></FormItem>
+                                        </RadioGroup>
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                                )}
+                            />
+                        </div>
+                        <FormField
+                            control={form.control}
+                            name="note"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>Requirement / Inventory Note</FormLabel>
+                                <FormControl><Textarea placeholder="Wants 3BHK in Azure Residences, budget ~2 Cr..." {...field} /></FormControl>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <div className="flex justify-end">
+                            <Button type="submit" disabled={isSubmitting}>
+                                {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin"/>}
+                                Add Deal
+                            </Button>
+                        </div>
+                    </form>
+                </Form>
+            </CardContent>
+        </Card>
+    );
+}
+
+export default function DealsPage() {
+    const { deals } = useBookings();
+    const [searchTerm, setSearchTerm] = useState('');
+    const [activeTab, setActiveTab] = useState<'buyers' | 'sellers'>('buyers');
+
+    const filteredDeals = useMemo(() => {
+        const lowercasedSearch = searchTerm.toLowerCase();
+        const typeFilter = activeTab === 'buyers' ? 'buy' : 'sell';
+
+        return deals.filter(deal => {
+            const matchesType = deal.dealType === typeFilter;
+            const matchesSearch = deal.contactName.toLowerCase().includes(lowercasedSearch) ||
+                                  deal.note.toLowerCase().includes(lowercasedSearch);
+            return matchesType && matchesSearch;
+        });
+    }, [deals, searchTerm, activeTab]);
+
+    return (
+        <div className="space-y-6">
+            <div>
+                <h1 className="text-2xl font-bold font-headline text-foreground flex items-center gap-2">
+                    <Handshake className="h-6 w-6" />
+                    Deals Hub
+                </h1>
+                <p className="text-sm text-muted-foreground">
+                    Capture and manage all your pre-booking inquiries and inventory in one place.
+                </p>
+            </div>
+            
+            <QuickAddDeal />
+            
+            <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as any)}>
+                <div className="flex flex-col sm:flex-row gap-4 justify-between items-center">
+                    <TabsList>
+                        <TabsTrigger value="buyers">Buyers ({deals.filter(d => d.dealType === 'buy').length})</TabsTrigger>
+                        <TabsTrigger value="sellers">Sellers ({deals.filter(d => d.dealType === 'sell').length})</TabsTrigger>
+                    </TabsList>
+                    <div className="relative w-full sm:max-w-xs">
+                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <Input 
+                            placeholder={`Search ${activeTab}...`} 
+                            className="pl-10" 
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                        />
+                    </div>
+                </div>
+
+                <TabsContent value="buyers" className="mt-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {filteredDeals.map(deal => <DealCard key={deal.id} deal={deal} />)}
+                    </div>
+                </TabsContent>
+                 <TabsContent value="sellers" className="mt-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {filteredDeals.map(deal => <DealCard key={deal.id} deal={deal} />)}
+                    </div>
+                </TabsContent>
+            </Tabs>
+        </div>
+    )
+}

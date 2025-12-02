@@ -1,4 +1,5 @@
 
+
 /**
  * @fileOverview Centralized type and schema definitions for AI flows.
  * This file does NOT use 'use server' and can be safely imported in any environment.
@@ -509,4 +510,20 @@ export interface Notification {
   fromAgentName?: string; // Who sent it
 }
 
-    
+export interface Deal {
+  id: string;
+  userId: string;
+  contactName: string;
+  dealType: 'buy' | 'sell';
+  note: string;
+  status: 'active' | 'closed' | 'archived';
+  createdAt: Date;
+  updatedAt: Date;
+
+  // Optional structured data
+  budget?: { min?: number; max?: number };
+  locations?: string[];
+  projects?: string[];
+  size?: { min?: number; max?: number; unit?: 'sqft' | 'sqyd' };
+  configuration?: string[];
+}

@@ -1,4 +1,5 @@
 
+
 rules_version = '2';
 
 service cloud.firestore {
@@ -46,6 +47,10 @@ service cloud.firestore {
     match /notifications/{notificationId} {
         allow create: if isAgent();
         allow read, update: if request.auth.uid == resource.data.userId;
+    }
+
+    match /deals/{dealId} {
+        allow read, write: if request.auth.uid == resource.data.userId;
     }
   }
 }
