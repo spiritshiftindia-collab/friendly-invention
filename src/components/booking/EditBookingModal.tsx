@@ -763,5 +763,3 @@ export function EditBookingModal({ booking, buyer, isOpen, onOpenChange }: EditB
     </Dialog>
   );
 }
-
-    
