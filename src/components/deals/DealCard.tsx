@@ -1,6 +1,7 @@
 
 'use client';
 
+import { useMemo } from 'react';
 import type { Deal } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
