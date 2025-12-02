@@ -25,12 +25,12 @@ import { Input } from "@/components/ui/input";
 import { useBookings } from "@/context/BookingContext";
 import { Booking, Buyer, Milestone, TaskType, PropertyCategory } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
-import React, { useEffect, useMemo } from "react";
-import { Loader2, CalendarIcon, PlusCircle, GripVertical, Trash2, AlertTriangle, X } from "lucide-react";
+import React, { useEffect, useMemo, useState, useRef } from "react";
+import { Loader2, CalendarIcon, PlusCircle, GripVertical, Trash2, AlertTriangle, X, User } from "lucide-react";
 import { Textarea } from "../ui/textarea";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
-import { cn, toTitleCase } from "@/lib/utils";
+import { cn, toTitleCase, safeParseDate } from "@/lib/utils";
 import { format, differenceInMonths, addMonths, differenceInDays, addDays } from "date-fns";
 import {
   Accordion,
@@ -45,7 +45,7 @@ import { SearchableDatePicker } from "../ui/searchable-date-picker";
 import { Alert, AlertTitle, AlertDescription } from "../ui/alert";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 import { CSS } from "@dnd-kit/utilities";
-
+import { extractIdInfo } from "@/ai/flows/extractIdInfo";
 
 interface EditBookingModalProps {
   booking: Booking;
@@ -158,6 +158,17 @@ const defaultPropertyTypeOptions = {
     industrial: ["Factory", "Industrial Plot"],
 };
 
+const fileToDataUri = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result as string);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+    });
+};
+
+type ScanTarget = 'primary-buyer' | 'joint-buyer';
+
 function SortableMilestoneRow({ milestone, index, onMilestoneChange, handleRemoveMilestone, totalPrice }: {
     milestone: z.infer<typeof milestoneSchema>;
     index: number;
@@ -235,8 +246,11 @@ function SortableMilestoneRow({ milestone, index, onMilestoneChange, handleRemov
 
 
 export function EditBookingModal({ booking, buyer, isOpen, onOpenChange }: EditBookingModalProps) {
-  const { updateBookingDetails, reorderMilestones, projects } = useBookings();
+  const { updateBookingDetails, projects } = useBookings();
   const { toast } = useToast();
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [scanTarget, setScanTarget] = useState<ScanTarget | null>(null);
+  const idScanInputRef = useRef<HTMLInputElement>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -258,7 +272,7 @@ export function EditBookingModal({ booking, buyer, isOpen, onOpenChange }: EditB
         buyer: {
             fullName: buyer.fullName || "",
             guardianName: buyer.guardianName || "",
-            dob: buyer.dob || "",
+            dob: buyer.dob ? formatDate(buyer.dob) : "",
             pan: buyer.pan || "",
             aadhaar: buyer.aadhaar || "",
             mobile: buyer.mobile || "",
@@ -268,7 +282,7 @@ export function EditBookingModal({ booking, buyer, isOpen, onOpenChange }: EditB
             jointBuyer: {
                 fullName: buyer.jointBuyer?.fullName || "",
                 guardianName: buyer.jointBuyer?.guardianName || "",
-                dob: buyer.jointBuyer?.dob || "",
+                dob: buyer.jointBuyer?.dob ? formatDate(buyer.jointBuyer.dob) : "",
                 pan: buyer.jointBuyer?.pan || "",
                 aadhaar: buyer.jointBuyer?.aadhaar || "",
                 mobile: buyer.jointBuyer?.mobile || "",
@@ -381,6 +395,36 @@ export function EditBookingModal({ booking, buyer, isOpen, onOpenChange }: EditB
     onOpenChange(false);
   };
   
+  const handleIdScan = async (file: File | null, target: ScanTarget) => {
+    if (!file) return;
+
+    setIsProcessing(true);
+    toast({ title: `Scanning ${target.replace('-', ' ')} ID...`});
+    try {
+        const documentDataUri = await fileToDataUri(file);
+        const result = await extractIdInfo({ documentDataUri });
+
+        let prefix = 'buyer';
+        if (target === 'joint-buyer') prefix = 'buyer.jointBuyer';
+
+        if(result.fullName) form.setValue(`${prefix}.fullName` as any, result.fullName, { shouldDirty: true });
+        if(result.guardianName) form.setValue(`${prefix}.guardianName` as any, result.guardianName, { shouldDirty: true });
+        if(result.dob) form.setValue(`${prefix}.dob` as any, formatDate(safeParseDate(result.dob)), { shouldDirty: true });
+        if(result.pan) form.setValue(`${prefix}.pan` as any, result.pan, { shouldDirty: true });
+        if(result.aadhaar) form.setValue(`${prefix}.aadhaar` as any, result.aadhaar, { shouldDirty: true });
+        if(result.address) form.setValue(`${prefix}.address` as any, result.address, { shouldDirty: true });
+
+        toast({ title: 'ID Scanned', description: 'Details have been updated in the form.'});
+    } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : "An unknown error occurred.";
+        toast({ title: "Scan Failed", description: errorMessage, variant: "destructive" });
+    } finally {
+        setIsProcessing(false);
+        setScanTarget(null);
+        if (idScanInputRef.current) idScanInputRef.current.value = "";
+    }
+  };
+
   const addMilestoneRow = () => {
     append({
         id: `milestone_${Date.now()}`,
@@ -423,6 +467,7 @@ export function EditBookingModal({ booking, buyer, isOpen, onOpenChange }: EditB
             Make changes to the booking details here. This will update the buyer's profile as well. Click save when you're done.
           </DialogDescription>
         </DialogHeader>
+         <input type="file" ref={idScanInputRef} onChange={(e) => handleIdScan(e.target.files?.[0] || null, scanTarget!)} className="hidden" accept="application/pdf,image/png,image/jpeg" />
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 py-4 max-h-[70vh] overflow-y-auto pr-4">
             <Accordion type="multiple" defaultValue={['item-buyer']} className="w-full">
@@ -430,7 +475,7 @@ export function EditBookingModal({ booking, buyer, isOpen, onOpenChange }: EditB
                 <AccordionTrigger>Primary Buyer Details</AccordionTrigger>
                 <AccordionContent className="pt-4 space-y-4">
                   <div className="grid grid-cols-2 gap-4">
-                    <FormField control={form.control} name="buyer.fullName" render={({ field }) => ( <FormItem> <FormLabel>Buyer Name</FormLabel> <FormControl><Input {...field} value={field.value ?? ""} /></FormControl> <FormMessage /> </FormItem> )} />
+                    <FormField control={form.control} name="buyer.fullName" render={({ field }) => ( <FormItem> <FormLabel>Buyer Name</FormLabel> <div className="flex items-center gap-2"><FormControl><Input {...field} value={field.value ?? ""} /></FormControl><Button type="button" variant="outline" size="sm" onClick={() => { setScanTarget('primary-buyer'); idScanInputRef.current?.click(); }} disabled={isProcessing}><User className="h-4 w-4 mr-1"/> Scan ID</Button></div> <FormMessage /> </FormItem> )} />
                     <FormField control={form.control} name="buyer.guardianName" render={({ field }) => ( <FormItem> <FormLabel>Guardian's Name</FormLabel> <FormControl><Input {...field} value={field.value ?? ""} /></FormControl> <FormMessage /> </FormItem> )} />
                   </div>
                   <div className="grid grid-cols-3 gap-4">
@@ -450,7 +495,7 @@ export function EditBookingModal({ booking, buyer, isOpen, onOpenChange }: EditB
                 <AccordionTrigger>Joint Buyer Details</AccordionTrigger>
                 <AccordionContent className="pt-4 space-y-4">
                    <div className="grid grid-cols-2 gap-4">
-                      <FormField control={form.control} name="buyer.jointBuyer.fullName" render={({ field }) => ( <FormItem> <FormLabel>Joint Buyer Name</FormLabel> <FormControl><Input {...field} value={field.value ?? ""} /></FormControl> <FormMessage /> </FormItem> )} />
+                      <FormField control={form.control} name="buyer.jointBuyer.fullName" render={({ field }) => ( <FormItem> <FormLabel>Joint Buyer Name</FormLabel> <div className="flex items-center gap-2"><FormControl><Input {...field} value={field.value ?? ""} /></FormControl><Button type="button" variant="outline" size="sm" onClick={() => { setScanTarget('joint-buyer'); idScanInputRef.current?.click(); }} disabled={!form.getValues('buyer.jointBuyer.fullName') || isProcessing}><User className="h-4 w-4 mr-1"/> Scan ID</Button></div><FormMessage /> </FormItem> )} />
                       <FormField control={form.control} name="buyer.jointBuyer.guardianName" render={({ field }) => ( <FormItem> <FormLabel>Guardian's Name</FormLabel> <FormControl><Input {...field} value={field.value ?? ""} /></FormControl> <FormMessage /> </FormItem> )} />
                    </div>
                    <div className="grid grid-cols-3 gap-4">
@@ -707,8 +752,8 @@ export function EditBookingModal({ booking, buyer, isOpen, onOpenChange }: EditB
             
             <DialogFooter className="pt-6">
               <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
-              <Button type="submit" disabled={isSubmitting}>
-                {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              <Button type="submit" disabled={isSubmitting || isProcessing}>
+                {(isSubmitting || isProcessing) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Save Changes
               </Button>
             </DialogFooter>
@@ -718,3 +763,5 @@ export function EditBookingModal({ booking, buyer, isOpen, onOpenChange }: EditB
     </Dialog>
   );
 }
+
+    
