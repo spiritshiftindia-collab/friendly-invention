@@ -2,71 +2,55 @@
 [error] Failed to fetch Firebase Project from Studio Workspace because WORKSPACE_SLUG environment variable is empty
 [error] Failed to fetch Firebase Project from Studio Workspace because WORKSPACE_SLUG environment variable is empty
 [error] Failed to fetch Firebase Project from Studio Workspace because WORKSPACE_SLUG environment variable is empty
-[debug] [2025-12-01T06:55:53.070Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform","https://www.googleapis.com/auth/userinfo.email"]
-[debug] [2025-12-01T06:55:53.071Z] > authorizing via signed-in user (spiritshiftindia@gmail.com)
-[debug] [2025-12-01T06:55:53.080Z] Checked if tokens are valid: true, expires at: 1764575347449
-[debug] [2025-12-01T06:55:53.081Z] Checked if tokens are valid: true, expires at: 1764575347449
-[debug] [2025-12-01T06:55:53.107Z] Checked if tokens are valid: true, expires at: 1764575347449
-[debug] [2025-12-01T06:55:53.108Z] Checked if tokens are valid: true, expires at: 1764575347449
-[debug] [2025-12-01T06:55:53.108Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform","https://www.googleapis.com/auth/userinfo.email"]
-[debug] [2025-12-01T06:55:53.111Z] > authorizing via signed-in user (spiritshiftindia@gmail.com)
-[debug] [2025-12-01T06:55:53.115Z] >>> [apiv2][query] GET https://serviceusage.googleapis.com/v1/projects/proptrack-mvp-tujo9/services/firebasedataconnect.googleapis.com [none]
-[debug] [2025-12-01T06:55:53.116Z] >>> [apiv2][(partial)header] GET https://serviceusage.googleapis.com/v1/projects/proptrack-mvp-tujo9/services/firebasedataconnect.googleapis.com x-goog-quota-user=projects/proptrack-mvp-tujo9
-[debug] [2025-12-01T06:55:53.121Z] >>> [apiv2][query] GET https://serviceusage.googleapis.com/v1/projects/proptrack-mvp-tujo9/services/firebaseio.com [none]
-[debug] [2025-12-01T06:55:53.121Z] >>> [apiv2][(partial)header] GET https://serviceusage.googleapis.com/v1/projects/proptrack-mvp-tujo9/services/firebaseio.com x-goog-quota-user=projects/proptrack-mvp-tujo9
-[debug] [2025-12-01T06:55:53.125Z] Checked if tokens are valid: true, expires at: 1764575347449
-[debug] [2025-12-01T06:55:53.126Z] Checked if tokens are valid: true, expires at: 1764575347449
-[debug] [2025-12-01T06:55:53.131Z] Checked if tokens are valid: true, expires at: 1764575347449
-[debug] [2025-12-01T06:55:53.133Z] Checked if tokens are valid: true, expires at: 1764575347449
-[debug] [2025-12-01T06:55:53.134Z] >>> [apiv2][query] GET https://serviceusage.googleapis.com/v1/projects/proptrack-mvp-tujo9/services/firebasedataconnect.googleapis.com [none]
-[debug] [2025-12-01T06:55:53.134Z] >>> [apiv2][(partial)header] GET https://serviceusage.googleapis.com/v1/projects/proptrack-mvp-tujo9/services/firebasedataconnect.googleapis.com x-goog-quota-user=projects/proptrack-mvp-tujo9
-[debug] [2025-12-01T06:55:53.141Z] >>> [apiv2][query] GET https://serviceusage.googleapis.com/v1/projects/proptrack-mvp-tujo9/services/firebaseio.com [none]
-[debug] [2025-12-01T06:55:53.141Z] >>> [apiv2][(partial)header] GET https://serviceusage.googleapis.com/v1/projects/proptrack-mvp-tujo9/services/firebaseio.com x-goog-quota-user=projects/proptrack-mvp-tujo9
-[debug] [2025-12-01T06:55:54.215Z] <<< [apiv2][status] GET https://serviceusage.googleapis.com/v1/projects/proptrack-mvp-tujo9/services/firebaseio.com 403
-[debug] [2025-12-01T06:55:54.216Z] <<< [apiv2][body] GET https://serviceusage.googleapis.com/v1/projects/proptrack-mvp-tujo9/services/firebaseio.com [omitted]
-[debug] [2025-12-01T06:55:54.241Z] <<< [apiv2][status] GET https://serviceusage.googleapis.com/v1/projects/proptrack-mvp-tujo9/services/firebasedataconnect.googleapis.com 200
-[debug] [2025-12-01T06:55:54.246Z] <<< [apiv2][body] GET https://serviceusage.googleapis.com/v1/projects/proptrack-mvp-tujo9/services/firebasedataconnect.googleapis.com [omitted]
+[debug] [2025-12-03T08:18:05.403Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform","https://www.googleapis.com/auth/userinfo.email"]
+[debug] [2025-12-03T08:18:05.404Z] > authorizing via signed-in user (spiritshiftindia@gmail.com)
+[debug] [2025-12-03T08:18:05.418Z] Checked if tokens are valid: true, expires at: 1764753340016
+[debug] [2025-12-03T08:18:05.419Z] Checked if tokens are valid: true, expires at: 1764753340016
+[debug] [2025-12-03T08:18:05.443Z] Checked if tokens are valid: true, expires at: 1764753340016
+[debug] [2025-12-03T08:18:05.444Z] Checked if tokens are valid: true, expires at: 1764753340016
+[debug] [2025-12-03T08:18:05.446Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform","https://www.googleapis.com/auth/userinfo.email"]
+[debug] [2025-12-03T08:18:05.447Z] > authorizing via signed-in user (spiritshiftindia@gmail.com)
+[debug] [2025-12-03T08:18:05.452Z] >>> [apiv2][query] GET https://serviceusage.googleapis.com/v1/projects/proptrack-mvp-tujo9/services/firebasedataconnect.googleapis.com [none]
+[debug] [2025-12-03T08:18:05.454Z] >>> [apiv2][(partial)header] GET https://serviceusage.googleapis.com/v1/projects/proptrack-mvp-tujo9/services/firebasedataconnect.googleapis.com x-goog-quota-user=projects/proptrack-mvp-tujo9
+[debug] [2025-12-03T08:18:05.461Z] >>> [apiv2][query] GET https://serviceusage.googleapis.com/v1/projects/proptrack-mvp-tujo9/services/firebaseio.com [none]
+[debug] [2025-12-03T08:18:05.461Z] >>> [apiv2][(partial)header] GET https://serviceusage.googleapis.com/v1/projects/proptrack-mvp-tujo9/services/firebaseio.com x-goog-quota-user=projects/proptrack-mvp-tujo9
+[debug] [2025-12-03T08:18:05.466Z] Checked if tokens are valid: true, expires at: 1764753340016
+[debug] [2025-12-03T08:18:05.466Z] Checked if tokens are valid: true, expires at: 1764753340016
+[debug] [2025-12-03T08:18:05.475Z] Checked if tokens are valid: true, expires at: 1764753340016
+[debug] [2025-12-03T08:18:05.476Z] Checked if tokens are valid: true, expires at: 1764753340016
+[debug] [2025-12-03T08:18:05.478Z] >>> [apiv2][query] GET https://serviceusage.googleapis.com/v1/projects/proptrack-mvp-tujo9/services/firebasedataconnect.googleapis.com [none]
+[debug] [2025-12-03T08:18:05.478Z] >>> [apiv2][(partial)header] GET https://serviceusage.googleapis.com/v1/projects/proptrack-mvp-tujo9/services/firebasedataconnect.googleapis.com x-goog-quota-user=projects/proptrack-mvp-tujo9
+[debug] [2025-12-03T08:18:05.483Z] >>> [apiv2][query] GET https://serviceusage.googleapis.com/v1/projects/proptrack-mvp-tujo9/services/firebaseio.com [none]
+[debug] [2025-12-03T08:18:05.483Z] >>> [apiv2][(partial)header] GET https://serviceusage.googleapis.com/v1/projects/proptrack-mvp-tujo9/services/firebaseio.com x-goog-quota-user=projects/proptrack-mvp-tujo9
+[debug] [2025-12-03T08:18:06.598Z] <<< [apiv2][status] GET https://serviceusage.googleapis.com/v1/projects/proptrack-mvp-tujo9/services/firebaseio.com 403
+[debug] [2025-12-03T08:18:06.599Z] <<< [apiv2][body] GET https://serviceusage.googleapis.com/v1/projects/proptrack-mvp-tujo9/services/firebaseio.com [omitted]
+[debug] [2025-12-03T08:18:06.655Z] <<< [apiv2][status] GET https://serviceusage.googleapis.com/v1/projects/proptrack-mvp-tujo9/services/firebasedataconnect.googleapis.com 200
+[debug] [2025-12-03T08:18:06.655Z] <<< [apiv2][body] GET https://serviceusage.googleapis.com/v1/projects/proptrack-mvp-tujo9/services/firebasedataconnect.googleapis.com [omitted]
+[debug] [2025-12-03T08:18:06.670Z] <<< [apiv2][status] GET https://serviceusage.googleapis.com/v1/projects/proptrack-mvp-tujo9/services/firebasedataconnect.googleapis.com 200
+[debug] [2025-12-03T08:18:06.670Z] <<< [apiv2][body] GET https://serviceusage.googleapis.com/v1/projects/proptrack-mvp-tujo9/services/firebasedataconnect.googleapis.com [omitted]
 [error] Failed to fetch Firebase Project from Studio Workspace because WORKSPACE_SLUG environment variable is empty
-[debug] [2025-12-01T06:55:54.254Z] <<< [apiv2][status] GET https://serviceusage.googleapis.com/v1/projects/proptrack-mvp-tujo9/services/firebaseio.com 403
-[debug] [2025-12-01T06:55:54.254Z] <<< [apiv2][body] GET https://serviceusage.googleapis.com/v1/projects/proptrack-mvp-tujo9/services/firebaseio.com [omitted]
 [error] Failed to fetch Firebase Project from Studio Workspace because WORKSPACE_SLUG environment variable is empty
 [error] Failed to fetch Firebase Project from Studio Workspace because WORKSPACE_SLUG environment variable is empty
-[debug] [2025-12-01T06:55:54.261Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform","https://www.googleapis.com/auth/userinfo.email"]
-[debug] [2025-12-01T06:55:54.262Z] > authorizing via signed-in user (spiritshiftindia@gmail.com)
+[debug] [2025-12-03T08:18:06.700Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform","https://www.googleapis.com/auth/userinfo.email"]
+[debug] [2025-12-03T08:18:06.700Z] > authorizing via signed-in user (spiritshiftindia@gmail.com)
 [error] Failed to fetch Firebase Project from Studio Workspace because WORKSPACE_SLUG environment variable is empty
-[debug] [2025-12-01T06:55:54.272Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform","https://www.googleapis.com/auth/userinfo.email"]
-[debug] [2025-12-01T06:55:54.272Z] > authorizing via signed-in user (spiritshiftindia@gmail.com)
-[debug] [2025-12-01T06:55:54.282Z] <<< [apiv2][status] GET https://serviceusage.googleapis.com/v1/projects/proptrack-mvp-tujo9/services/firebasedataconnect.googleapis.com 200
-[debug] [2025-12-01T06:55:54.283Z] <<< [apiv2][body] GET https://serviceusage.googleapis.com/v1/projects/proptrack-mvp-tujo9/services/firebasedataconnect.googleapis.com [omitted]
+[debug] [2025-12-03T08:18:06.704Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform","https://www.googleapis.com/auth/userinfo.email"]
+[debug] [2025-12-03T08:18:06.704Z] > authorizing via signed-in user (spiritshiftindia@gmail.com)
 [error] Failed to fetch Firebase Project from Studio Workspace because WORKSPACE_SLUG environment variable is empty
 [error] Failed to fetch Firebase Project from Studio Workspace because WORKSPACE_SLUG environment variable is empty
 [error] Failed to fetch Firebase Project from Studio Workspace because WORKSPACE_SLUG environment variable is empty
 [error] Failed to fetch Firebase Project from Studio Workspace because WORKSPACE_SLUG environment variable is empty
-[debug] [2025-12-01T06:55:54.336Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform","https://www.googleapis.com/auth/userinfo.email"]
-[debug] [2025-12-01T06:55:54.336Z] > authorizing via signed-in user (spiritshiftindia@gmail.com)
+[debug] [2025-12-03T08:18:06.766Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform","https://www.googleapis.com/auth/userinfo.email"]
+[debug] [2025-12-03T08:18:06.766Z] > authorizing via signed-in user (spiritshiftindia@gmail.com)
 [error] Failed to fetch Firebase Project from Studio Workspace because WORKSPACE_SLUG environment variable is empty
-[debug] [2025-12-01T06:55:54.344Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform","https://www.googleapis.com/auth/userinfo.email"]
-[debug] [2025-12-01T06:55:54.344Z] > authorizing via signed-in user (spiritshiftindia@gmail.com)
-[error] Failed to fetch Firebase Project from Studio Workspace because WORKSPACE_SLUG environment variable is empty
-[error] Failed to fetch Firebase Project from Studio Workspace because WORKSPACE_SLUG environment variable is empty
-[debug] [2025-12-01T06:55:54.377Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform","https://www.googleapis.com/auth/userinfo.email"]
-[debug] [2025-12-01T06:55:54.378Z] > authorizing via signed-in user (spiritshiftindia@gmail.com)
-[error] Failed to fetch Firebase Project from Studio Workspace because WORKSPACE_SLUG environment variable is empty
-[debug] [2025-12-01T06:55:54.379Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform","https://www.googleapis.com/auth/userinfo.email"]
-[debug] [2025-12-01T06:55:54.380Z] > authorizing via signed-in user (spiritshiftindia@gmail.com)
+[debug] [2025-12-03T08:18:06.787Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform","https://www.googleapis.com/auth/userinfo.email"]
+[debug] [2025-12-03T08:18:06.788Z] > authorizing via signed-in user (spiritshiftindia@gmail.com)
 [error] Failed to fetch Firebase Project from Studio Workspace because WORKSPACE_SLUG environment variable is empty
 [error] Failed to fetch Firebase Project from Studio Workspace because WORKSPACE_SLUG environment variable is empty
+[debug] [2025-12-03T08:18:06.831Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform","https://www.googleapis.com/auth/userinfo.email"]
+[debug] [2025-12-03T08:18:06.831Z] > authorizing via signed-in user (spiritshiftindia@gmail.com)
 [error] Failed to fetch Firebase Project from Studio Workspace because WORKSPACE_SLUG environment variable is empty
-[error] Failed to fetch Firebase Project from Studio Workspace because WORKSPACE_SLUG environment variable is empty
-[debug] [2025-12-01T06:57:50.767Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform","https://www.googleapis.com/auth/userinfo.email"]
-[debug] [2025-12-01T06:57:50.767Z] > authorizing via signed-in user (spiritshiftindia@gmail.com)
-[error] Failed to fetch Firebase Project from Studio Workspace because WORKSPACE_SLUG environment variable is empty
-[debug] [2025-12-01T06:57:50.775Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform","https://www.googleapis.com/auth/userinfo.email"]
-[debug] [2025-12-01T06:57:50.776Z] > authorizing via signed-in user (spiritshiftindia@gmail.com)
-[error] Failed to fetch Firebase Project from Studio Workspace because WORKSPACE_SLUG environment variable is empty
-[error] Failed to fetch Firebase Project from Studio Workspace because WORKSPACE_SLUG environment variable is empty
-[debug] [2025-12-01T06:57:50.785Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform","https://www.googleapis.com/auth/userinfo.email"]
-[debug] [2025-12-01T06:57:50.785Z] > authorizing via signed-in user (spiritshiftindia@gmail.com)
-[error] Failed to fetch Firebase Project from Studio Workspace because WORKSPACE_SLUG environment variable is empty
-[debug] [2025-12-01T06:57:50.788Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform","https://www.googleapis.com/auth/userinfo.email"]
-[debug] [2025-12-01T06:57:50.789Z] > authorizing via signed-in user (spiritshiftindia@gmail.com)
+[debug] [2025-12-03T08:18:06.835Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform","https://www.googleapis.com/auth/userinfo.email"]
+[debug] [2025-12-03T08:18:06.839Z] > authorizing via signed-in user (spiritshiftindia@gmail.com)
+[debug] [2025-12-03T08:18:06.843Z] <<< [apiv2][status] GET https://serviceusage.googleapis.com/v1/projects/proptrack-mvp-tujo9/services/firebaseio.com 403
+[debug] [2025-12-03T08:18:06.844Z] <<< [apiv2][body] GET https://serviceusage.googleapis.com/v1/projects/proptrack-mvp-tujo9/services/firebaseio.com [omitted]
