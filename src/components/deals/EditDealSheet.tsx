@@ -165,7 +165,7 @@ export function EditDealSheet({ deal, isOpen, onOpenChange }: EditDealSheetProps
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
               <FormField control={form.control} name="contactName" render={({ field }) => (
-                <FormItem><FormLabel>Contact Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                <FormItem><FormLabel>Contact Name</FormLabel><FormControl><Input {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
               )}/>
               <FormField control={form.control} name="note" render={({ field }) => (
                 <FormItem><FormLabel>Note</FormLabel><FormControl><Textarea {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
@@ -215,7 +215,7 @@ export function EditDealSheet({ deal, isOpen, onOpenChange }: EditDealSheetProps
                <div className="grid grid-cols-2 gap-4">
                  <FormField control={form.control} name="propertyCategory" render={({ field }) => (
                     <FormItem><FormLabel>Property Category</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value}><FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl>
+                        <Select onValueChange={field.onChange} value={field.value ?? ''}><FormControl><SelectTrigger><SelectValue placeholder="Select a category"/></SelectTrigger></FormControl>
                             <SelectContent><SelectItem value="residential">Residential</SelectItem><SelectItem value="commercial">Commercial</SelectItem><SelectItem value="industrial">Industrial</SelectItem></SelectContent>
                         </Select><FormMessage />
                     </FormItem>
