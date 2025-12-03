@@ -127,6 +127,7 @@ interface BookingContextType {
   markBuyerPassbackAsPaid: (bookingId: string, agentId: string, paymentDetails: Omit<InvoicePayment, 'id'>) => Promise<void>;
   addDeal: (dealData: Omit<Deal, 'id' | 'userId' | 'status' | 'createdAt' | 'updatedAt'>) => Promise<void>;
   updateDealStatus: (dealId: string, status: Deal['status']) => Promise<void>;
+  deleteDeal: (dealId: string) => Promise<void>;
   updateCurrentAgentProfile: (newName: string) => Promise<void>;
   getMilestonesByProject: (projectName: string) => string[];
   addProjectUpdate: (projectName: string, file: File, manualStage?: { stageName: string, markAsComplete: boolean, completionDate?: Date }) => Promise<void>;
@@ -1154,6 +1155,12 @@ export const BookingProvider = ({ children }: { children: ReactNode }) => {
         const dealRef = doc(db, "deals", dealId);
         await updateDoc(dealRef, { status, updatedAt: new Date() });
     }, []);
+    
+    const deleteDeal = useCallback(async (dealId: string) => {
+        if (!db) throw new Error("Database not connected");
+        const dealRef = doc(db, "deals", dealId);
+        await deleteDoc(dealRef);
+    }, []);
 
     const updateProjectDefaults = useCallback(async (projectId: string, projectName: string, defaults: Partial<Pick<Project, 'lockInPeriodMonths' | 'defaultCommission' | 'commissionReleaseRules' | 'customPropertyTypes'>>) => {
         if (!db) throw new Error("Database not connected.");
@@ -1798,7 +1805,7 @@ export const BookingProvider = ({ children }: { children: ReactNode }) => {
     }, [notifications, user]);
 
     return (
-        <BookingContext.Provider value={{ bookings: enrichedBookings, buyers, projects, agents, deals, projectUpdates, commissionInvoices, agentShares, notifications, addBooking, resellBooking, getBookingById, getBuyerById, getBookingsByBuyerId, getBookingsByProjectName, getMilestonesForBooking, updateBookingDetails, prepareDuplicate, updateMilestone, addMilestone, generateResaleTasks, deleteMilestone, deleteBooking, deleteProject, reorderMilestones, addPayment, updatePayment, deletePayment, recordBookingBonus, updateCommission, updateCommissionStatus, recordSubAgentPayout, recordGeneralPayout, updateSubAgentPayout, deleteSubAgentPayout, deleteGeneralPayout, markBuyerPassbackAsPaid, addDeal, updateDealStatus, updateCurrentAgentProfile, getMilestonesByProject, addProjectUpdate, uploadAndAnalyzeDocument, updateDocumentStatus, updateProjectDefaults, applyProjectDefaultsToExistingBookings, getInvoiceById, addCommissionInvoice, submitInvoice, deleteInvoice, recordInvoicePayment, updateInvoicePayment, deleteInvoicePayment, addAgent, updateAgentProfile, deleteAgent, getAgentCommissionStatus, mergeBuyers, mergeProjects, createAgentShare, getShareById, syncShareDetails, sendConnectRequest, updateAgentShareStatus, markNotificationsAsRead, generateShareTokenForBooking, isLoading, useAgentPerformanceData }}>
+        <BookingContext.Provider value={{ bookings: enrichedBookings, buyers, projects, agents, deals, projectUpdates, commissionInvoices, agentShares, notifications, addBooking, resellBooking, getBookingById, getBuyerById, getBookingsByBuyerId, getBookingsByProjectName, getMilestonesForBooking, updateBookingDetails, prepareDuplicate, updateMilestone, addMilestone, generateResaleTasks, deleteMilestone, deleteBooking, deleteProject, reorderMilestones, addPayment, updatePayment, deletePayment, recordBookingBonus, updateCommission, updateCommissionStatus, recordSubAgentPayout, recordGeneralPayout, updateSubAgentPayout, deleteSubAgentPayout, deleteGeneralPayout, markBuyerPassbackAsPaid, addDeal, updateDealStatus, deleteDeal, updateCurrentAgentProfile, getMilestonesByProject, addProjectUpdate, uploadAndAnalyzeDocument, updateDocumentStatus, updateProjectDefaults, applyProjectDefaultsToExistingBookings, getInvoiceById, addCommissionInvoice, submitInvoice, deleteInvoice, recordInvoicePayment, updateInvoicePayment, deleteInvoicePayment, addAgent, updateAgentProfile, deleteAgent, getAgentCommissionStatus, mergeBuyers, mergeProjects, createAgentShare, getShareById, syncShareDetails, sendConnectRequest, updateAgentShareStatus, markNotificationsAsRead, generateShareTokenForBooking, isLoading, useAgentPerformanceData }}>
         {children}
         </BookingContext.Provider>
     );
@@ -1811,3 +1818,4 @@ export const useBookings = () => {
     }
     return context;
 };
+

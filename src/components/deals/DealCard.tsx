@@ -1,15 +1,16 @@
 
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import type { Deal } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import { MoreHorizontal, Edit, Trash2, Archive, DollarSign, Pin, Building } from 'lucide-react';
+import { MoreHorizontal, Edit, Trash2, Archive, DollarSign, Pin, Building, Loader2 } from 'lucide-react';
 import { useBookings } from '@/context/BookingContext';
 import { useToast } from '@/hooks/use-toast';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { formatDate } from '@/lib/utils';
 import { Badge } from '../ui/badge';
 
@@ -24,12 +25,27 @@ const formatCurrencyShort = (value: number) => {
 };
 
 export function DealCard({ deal }: DealCardProps) {
-    const { updateDealStatus } = useBookings();
+    const { updateDealStatus, deleteDeal } = useBookings();
     const { toast } = useToast();
+    const [isAlertOpen, setIsAlertOpen] = useState(false);
+    const [isDeleting, setIsDeleting] = useState(false);
 
     const handleArchive = () => {
         updateDealStatus(deal.id, 'archived');
         toast({ title: 'Deal Archived' });
+    }
+
+    const handleDeleteConfirm = async () => {
+        setIsDeleting(true);
+        try {
+            await deleteDeal(deal.id);
+            toast({ title: 'Deal Deleted', description: `The deal for ${deal.contactName} has been permanently removed.` });
+        } catch (error) {
+            toast({ title: 'Error Deleting Deal', description: 'Could not delete the deal. Please try again.', variant: 'destructive' });
+        } finally {
+            setIsDeleting(false);
+            setIsAlertOpen(false);
+        }
     }
 
     const budgetString = useMemo(() => {
@@ -43,6 +59,7 @@ export function DealCard({ deal }: DealCardProps) {
     }, [deal.budget]);
 
     return (
+        <>
         <Card className="flex flex-col">
             <CardHeader>
                 <div className="flex justify-between items-start">
@@ -54,7 +71,9 @@ export function DealCard({ deal }: DealCardProps) {
                         <DropdownMenuContent align="end">
                             <DropdownMenuItem><Edit className="mr-2 h-4 w-4"/> Edit Details</DropdownMenuItem>
                             <DropdownMenuItem onClick={handleArchive}><Archive className="mr-2 h-4 w-4"/> Archive Deal</DropdownMenuItem>
-                            <DropdownMenuItem className="text-destructive focus:text-destructive"><Trash2 className="mr-2 h-4 w-4"/> Delete Deal</DropdownMenuItem>
+                            <DropdownMenuItem className="text-destructive focus:text-destructive" onSelect={() => setIsAlertOpen(true)}>
+                                <Trash2 className="mr-2 h-4 w-4"/> Delete Deal
+                            </DropdownMenuItem>
                         </DropdownMenuContent>
                     </DropdownMenu>
                 </div>
@@ -95,7 +114,23 @@ export function DealCard({ deal }: DealCardProps) {
                 </Button>
             </CardFooter>
         </Card>
+         <AlertDialog open={isAlertOpen} onOpenChange={setIsAlertOpen}>
+            <AlertDialogContent>
+                <AlertDialogHeader>
+                    <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                        This will permanently delete the deal for <span className="font-semibold">{deal.contactName}</span>. This action cannot be undone.
+                    </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction onClick={handleDeleteConfirm} disabled={isDeleting}>
+                        {isDeleting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                        Yes, delete deal
+                    </AlertDialogAction>
+                </AlertDialogFooter>
+            </AlertDialogContent>
+        </AlertDialog>
+        </>
     );
 }
-
-    
