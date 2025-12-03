@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useMemo, useState, useRef, useCallback } from 'react';
@@ -17,8 +16,9 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Handshake, Loader2, Search, Mic } from 'lucide-react';
 import { DealCard } from '@/components/deals/DealCard';
-import type { Deal } from '@/lib/types';
+import type { Deal, PropertyCategory } from '@/lib/types';
 import { extractDealInfoFromText } from '@/ai/flows/extractDealInfoFromText';
+import { DealsFilters, type DealFiltersState } from '@/components/deals/DealsFilters';
 
 
 const formSchema = z.object({
@@ -207,19 +207,48 @@ function QuickAddDeal() {
 
 export default function DealsPage() {
     const { deals, isLoading } = useBookings();
-    const [searchTerm, setSearchTerm] = useState('');
     const [activeTab, setActiveTab] = useState<'buyers' | 'sellers'>('buyers');
+    const [filters, setFilters] = useState<DealFiltersState>({
+        searchTerm: '',
+        budget: { min: undefined, max: undefined },
+        size: { min: undefined, max: undefined },
+        propertyCategory: 'all',
+        bhk: [],
+    });
 
     const filteredDeals = useMemo(() => {
         if (!deals) return [];
-        const lowercasedSearch = searchTerm.toLowerCase();
+        
+        const lowercasedSearch = filters.searchTerm.toLowerCase();
         const typeFilter = activeTab === 'buyers' ? 'buy' : 'sell';
 
         return deals.filter(deal => {
             const matchesType = deal.dealType === typeFilter;
             if (!matchesType) return false;
 
-            if (!searchTerm) return true;
+            if (filters.propertyCategory !== 'all' && deal.propertyCategory !== filters.propertyCategory) {
+                return false;
+            }
+
+            if (filters.bhk.length > 0 && !filters.bhk.includes(deal.bhk || 0)) {
+                return false;
+            }
+
+            if (filters.budget.min && (deal.budget?.max ?? deal.budget?.min ?? 0) < filters.budget.min) {
+                return false;
+            }
+             if (filters.budget.max && (deal.budget?.min ?? deal.budget?.max ?? Infinity) > filters.budget.max) {
+                return false;
+            }
+            
+            if (filters.size.min && (deal.size?.max ?? deal.size?.min ?? 0) < filters.size.min) {
+                return false;
+            }
+             if (filters.size.max && (deal.size?.min ?? deal.size?.max ?? Infinity) > filters.size.max) {
+                return false;
+            }
+
+            if (!filters.searchTerm) return true;
             
             const matchesSearch =
               deal.contactName.toLowerCase().includes(lowercasedSearch) ||
@@ -230,7 +259,7 @@ export default function DealsPage() {
 
             return matchesSearch;
         });
-    }, [deals, searchTerm, activeTab]);
+    }, [deals, filters, activeTab]);
 
     if (isLoading) {
         return <div className="flex justify-center items-center h-64"><Loader2 className="h-8 w-8 animate-spin" /></div>
@@ -256,15 +285,16 @@ export default function DealsPage() {
                         <TabsTrigger value="buyers">Buyers ({deals?.filter(d => d.dealType === 'buy').length || 0})</TabsTrigger>
                         <TabsTrigger value="sellers">Sellers ({deals?.filter(d => d.dealType === 'sell').length || 0})</TabsTrigger>
                     </TabsList>
-                    <div className="relative w-full sm:max-w-xs">
+                    <div className="relative w-full sm:w-auto flex-grow sm:flex-grow-0 sm:max-w-xs">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <Input 
                             placeholder={`Search ${activeTab}...`} 
                             className="pl-10" 
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
+                            value={filters.searchTerm}
+                            onChange={(e) => setFilters(prev => ({...prev, searchTerm: e.target.value}))}
                         />
                     </div>
+                     <DealsFilters filters={filters} setFilters={setFilters} />
                 </div>
 
                 <TabsContent value="buyers" className="mt-6">
