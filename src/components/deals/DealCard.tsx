@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useMemo, useState } from 'react';
@@ -124,7 +125,7 @@ export function DealCard({ deal }: DealCardProps) {
                 </AlertDialogHeader>
                 <AlertDialogFooter>
                     <AlertDialogCancel>Cancel</AlertDialogCancel>
-                    <AlertDialogAction onClick={handleDeleteConfirm} disabled={isDeleting}>
+                    <AlertDialogAction onClick={handleDeleteConfirm} disabled={isDeleting} className="bg-destructive hover:bg-destructive/90 text-destructive-foreground">
                         {isDeleting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                         Yes, delete deal
                     </AlertDialogAction>

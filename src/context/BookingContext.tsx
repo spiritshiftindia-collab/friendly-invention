@@ -1141,13 +1141,13 @@ export const BookingProvider = ({ children }: { children: ReactNode }) => {
     const addDeal = useCallback(async (dealData: Omit<Deal, 'id' | 'userId' | 'status' | 'createdAt' | 'updatedAt'>) => {
         if (!db || !user) throw new Error("User not authenticated");
         const dealCollection = collection(db, "deals");
-        await addDoc(dealCollection, {
+        await addDoc(dealCollection, sanitizeForFirestore({
             ...dealData,
             userId: user.uid,
             status: 'active',
             createdAt: new Date(),
             updatedAt: new Date(),
-        });
+        }));
     }, [user]);
 
     const updateDealStatus = useCallback(async (dealId: string, status: Deal['status']) => {
@@ -1818,4 +1818,5 @@ export const useBookings = () => {
     }
     return context;
 };
+
 
