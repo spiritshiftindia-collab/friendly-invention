@@ -34,7 +34,8 @@ const formSchema = z.object({
     min: z.coerce.number().optional(),
     max: z.coerce.number().optional(),
   }).optional(),
-  locations: z.string().optional(),
+  projectName: z.string().optional(),
+  location: z.string().optional(),
   city: z.string().optional(),
   state: z.string().optional(),
   propertyCategory: z.enum(['residential', 'commercial', 'industrial']).optional(),
@@ -73,7 +74,8 @@ export function EditDealSheet({ deal, isOpen, onOpenChange }: EditDealSheetProps
         contactName: deal.contactName,
         note: deal.note,
         budget: deal.budget,
-        locations: (deal.locations || []).join(', '),
+        projectName: deal.projectName,
+        location: deal.location,
         city: deal.city,
         state: deal.state,
         propertyCategory: deal.propertyCategory,
@@ -87,9 +89,9 @@ export function EditDealSheet({ deal, isOpen, onOpenChange }: EditDealSheetProps
   }, [deal, isOpen, form]);
   
   const handleFindLocation = async () => {
-    const locationsValue = form.getValues('locations');
-    if (!locationsValue) {
-        toast({ title: "Please enter a location to search.", variant: "destructive" });
+    const projectName = form.getValues('projectName');
+    if (!projectName) {
+        toast({ title: "Please enter a project name to search.", variant: "destructive" });
         return;
     }
     
@@ -97,17 +99,20 @@ export function EditDealSheet({ deal, isOpen, onOpenChange }: EditDealSheetProps
     toast({ title: "Searching for location..."});
 
     try {
-        const result = await findProjectAddress(locationsValue);
+        const result = await findProjectAddress(projectName);
+        if (result.address) {
+            form.setValue('location', result.address);
+        }
         if (result.city) {
             form.setValue('city', result.city);
         }
         if (result.state) {
             form.setValue('state', result.state);
         }
-        if (result.city || result.state) {
-            toast({ title: "Location Updated", description: "City and State fields have been populated."});
+        if (result.address || result.city || result.state) {
+            toast({ title: "Location Updated", description: "Location fields have been populated."});
         } else {
-            toast({ title: "Location Not Found", description: "Could not automatically determine city and state.", variant: "destructive"});
+            toast({ title: "Location Not Found", description: "Could not automatically determine location details.", variant: "destructive"});
         }
         
     } catch(error) {
@@ -125,7 +130,6 @@ export function EditDealSheet({ deal, isOpen, onOpenChange }: EditDealSheetProps
         const updatedDealData = {
             ...deal,
             ...values,
-            locations: values.locations ? values.locations.split(',').map(l => l.trim()).filter(Boolean) : [],
         };
         await updateDeal(deal.id, updatedDealData);
         toast({ title: "Deal Updated", description: "The deal details have been saved." });
@@ -168,13 +172,13 @@ export function EditDealSheet({ deal, isOpen, onOpenChange }: EditDealSheetProps
                     <FormItem><FormLabel>Max Budget (₹)</FormLabel><FormControl><Input type="number" {...field} value={field.value ?? ""} /></FormControl><FormMessage /></FormItem>
                 )}/>
               </div>
-
-               <FormField control={form.control} name="locations" render={({ field }) => (
+              
+              <FormField control={form.control} name="projectName" render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Locations / Projects</FormLabel>
+                  <FormLabel>Project Name</FormLabel>
                    <div className="flex items-center gap-2">
                         <FormControl>
-                            <Input placeholder="e.g. Gaur Siddhartham, NH-24" {...field} />
+                            <Input placeholder="e.g. Gaur Siddhartham" {...field} value={field.value ?? ""} />
                         </FormControl>
                         <Button type="button" variant="outline" size="icon" onClick={handleFindLocation} disabled={isFindingLocation}>
                             {isFindingLocation ? <Loader2 className="h-4 w-4 animate-spin"/> : <Search className="h-4 w-4" />}
@@ -183,6 +187,11 @@ export function EditDealSheet({ deal, isOpen, onOpenChange }: EditDealSheetProps
                   <FormMessage />
                 </FormItem>
               )}/>
+
+              <FormField control={form.control} name="location" render={({ field }) => (
+                <FormItem><FormLabel>Location / Area</FormLabel><FormControl><Input placeholder="e.g. Siddharth Vihar, NH-24" {...field} value={field.value ?? ""} /></FormControl><FormMessage /></FormItem>
+              )}/>
+
 
               <div className="grid grid-cols-2 gap-4">
                 <FormField control={form.control} name="city" render={({ field }) => (

@@ -30,7 +30,7 @@ Project Name / Location Query: {{{projectName}}}
 
 **Analysis Steps:**
 1.  **Search:** Perform a web search to find the official address of the location '{{{projectName}}}'.
-2.  **Extract Address:** Identify the most complete and official-looking address from the search results.
+2.  **Extract Address:** Identify the most complete and official-looking address from the search results. This should include the sector or local area.
 3.  **Extract City:** Identify the city from the address (e.g., 'Ghaziabad', 'Noida', 'Gurugram').
 4.  **Extract State:** Identify the state from the address (e.g., 'Uttar Pradesh', 'Haryana').
 5.  **Format Output:** Return the full address, city, and state in the specified JSON format. If you cannot find a valid city or state, return empty strings for those fields.`,

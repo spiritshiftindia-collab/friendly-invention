@@ -522,7 +522,8 @@ export interface Deal {
   
   // Enhanced structured data
   budget?: { min?: number, max?: number };
-  locations?: string[];
+  projectName?: string;
+  location?: string;
   city?: string;
   state?: string;
   propertyCategory?: 'residential' | 'commercial' | 'industrial';
