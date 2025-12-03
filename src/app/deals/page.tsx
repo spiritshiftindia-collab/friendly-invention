@@ -214,6 +214,7 @@ export default function DealsPage() {
         size: { min: undefined, max: undefined },
         propertyCategory: 'all',
         bhk: [],
+        location: '',
     });
 
     const filteredDeals = useMemo(() => {
@@ -227,6 +228,14 @@ export default function DealsPage() {
             if (!matchesType) return false;
 
             if (filters.propertyCategory !== 'all' && deal.propertyCategory !== filters.propertyCategory) {
+                return false;
+            }
+            
+            const lowercasedLocationFilter = filters.location.toLowerCase();
+            if (filters.location && 
+                !(deal.location?.toLowerCase().includes(lowercasedLocationFilter) ||
+                  deal.city?.toLowerCase().includes(lowercasedLocationFilter) ||
+                  deal.state?.toLowerCase().includes(lowercasedLocationFilter))) {
                 return false;
             }
 
@@ -253,7 +262,7 @@ export default function DealsPage() {
             const matchesSearch =
               deal.contactName.toLowerCase().includes(lowercasedSearch) ||
               deal.note.toLowerCase().includes(lowercasedSearch) ||
-              (deal.locations || []).some(loc => loc.toLowerCase().includes(lowercasedSearch)) ||
+              (deal.projectName && deal.projectName.toLowerCase().includes(lowercasedSearch)) ||
               (deal.propertyType && deal.propertyType.toLowerCase().includes(lowercasedSearch)) ||
               (deal.bhk && `${deal.bhk}bhk`.includes(lowercasedSearch));
 

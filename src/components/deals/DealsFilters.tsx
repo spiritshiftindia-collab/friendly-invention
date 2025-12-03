@@ -18,6 +18,7 @@ export interface DealFiltersState {
     size: { min?: number; max?: number };
     propertyCategory: PropertyCategory | 'all';
     bhk: number[];
+    location: string;
 }
 
 interface DealsFiltersProps {
@@ -45,6 +46,14 @@ export function DealsFilters({ filters, setFilters }: DealsFiltersProps) {
             </PopoverTrigger>
             <PopoverContent className="w-80 p-4" align="end" onPointerDown={(e) => e.stopPropagation()}>
                 <div className="space-y-6">
+                    <div>
+                        <p className="text-sm font-semibold mb-2">Location</p>
+                        <Input
+                            placeholder="City, State, or Area"
+                            value={filters.location}
+                            onChange={(e) => handleFilterChange('location', e.target.value)}
+                        />
+                    </div>
                     <div>
                         <p className="text-sm font-semibold mb-2">Budget (in Lakhs)</p>
                         <div className="flex gap-2">
