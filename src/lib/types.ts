@@ -523,5 +523,10 @@ export interface Deal {
   // Enhanced structured data
   budget?: { min?: number, max?: number };
   locations?: string[];
-  configuration?: string[];
+  propertyCategory?: 'residential' | 'commercial' | 'industrial';
+  propertyType?: string;
+  bhk?: number;
+  size?: { min?: number, max?: number };
+  floorPreference?: { min?: number, max?: number };
+  facing?: string;
 }

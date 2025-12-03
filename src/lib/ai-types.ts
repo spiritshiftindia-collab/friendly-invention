@@ -323,12 +323,23 @@ export type ExtractDealInfoFromTextInput = z.infer<typeof ExtractDealInfoFromTex
 export const ExtractDealInfoFromTextOutputSchema = z.object({
     contactName: z.string().optional().describe("The name of the contact or lead."),
     dealType: z.enum(['buy', 'sell']).optional().describe("The type of deal. 'buy' for a purchase requirement, 'sell' for a property to sell."),
-    note: z.string().optional().describe("The core details of the inquiry, such as property requirements or property for sale details."),
+    note: z.string().optional().describe("A concise summary of the core requirement or property details."),
     budget: z.object({
         min: z.number().optional(),
         max: z.number().optional(),
     }).optional().describe("The client's budget. Capture a range if possible."),
     locations: z.array(z.string()).optional().describe("A list of preferred locations or projects."),
-    configuration: z.array(z.string()).optional().describe("A list of required property configurations (e.g., '3BHK', 'penthouse')."),
+    propertyCategory: z.enum(['residential', 'commercial', 'industrial']).optional().describe("The broad category of the property."),
+    propertyType: z.string().optional().describe("The specific type of property (e.g., 'Apartment', 'Plot', 'Office Space')."),
+    bhk: z.number().optional().describe("The number of bedrooms if mentioned (e.g., 3 for 3BHK)."),
+    size: z.object({
+        min: z.number().optional(),
+        max: z.number().optional(),
+    }).optional().describe("The size of the property in square feet. Capture a range if possible."),
+    floorPreference: z.object({
+        min: z.number().optional(),
+        max: z.number().optional(),
+    }).optional().describe("The client's floor preference (e.g., 'up to 15th' would be { max: 15 })."),
+    facing: z.string().optional().describe("The desired facing of the property (e.g., 'Park facing', 'East').")
 });
 export type ExtractDealInfoFromTextOutput = z.infer<typeof ExtractDealInfoFromTextOutputSchema>;

@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useMemo, useState } from 'react';
@@ -6,7 +7,7 @@ import type { Deal } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import { MoreHorizontal, Edit, Trash2, Archive, DollarSign, Pin, Building, Loader2 } from 'lucide-react';
+import { MoreHorizontal, Edit, Trash2, Archive, DollarSign, Pin, Building, Loader2, Home, Ruler, Compass } from 'lucide-react';
 import { useBookings } from '@/context/BookingContext';
 import { useToast } from '@/hooks/use-toast';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -23,6 +24,19 @@ const formatCurrencyShort = (value: number) => {
   if (value >= 100000) return `₹${(value / 100000).toFixed(0)}L`;
   return `₹${(value / 1000).toFixed(0)}k`;
 };
+
+const DetailItem = ({ icon, value, label }: { icon: React.ReactNode, value: React.ReactNode, label: string }) => {
+    if (!value) return null;
+    return (
+        <div className="flex items-start gap-2">
+            <div className="text-muted-foreground mt-0.5">{icon}</div>
+            <div className="flex flex-col">
+                <span className="text-xs text-muted-foreground">{label}</span>
+                <span className="text-sm font-semibold">{value}</span>
+            </div>
+        </div>
+    )
+}
 
 export function DealCard({ deal }: DealCardProps) {
     const { updateDealStatus, deleteDeal } = useBookings();
@@ -58,6 +72,14 @@ export function DealCard({ deal }: DealCardProps) {
         return null;
     }, [deal.budget]);
 
+    const sizeString = useMemo(() => {
+        if (!deal.size) return null;
+        if (deal.size.min && deal.size.max) return `${deal.size.min} - ${deal.size.max} sqft`;
+        if (deal.size.max) return `<= ${deal.size.max} sqft`;
+        if (deal.size.min) return `>= ${deal.size.min} sqft`;
+        return null;
+    }, [deal.size]);
+
     return (
         <>
         <Card className="flex flex-col">
@@ -81,32 +103,22 @@ export function DealCard({ deal }: DealCardProps) {
                     {formatDate(deal.createdAt)}
                 </CardDescription>
             </CardHeader>
-            <CardContent className="flex-grow">
+            <CardContent className="flex-grow space-y-4">
                  <p className="text-sm italic text-muted-foreground p-3 bg-muted/50 border rounded-md">"{deal.note}"</p>
-                 <div className="mt-4 space-y-3 text-sm">
-                    {budgetString && (
-                        <div className="flex items-center gap-2">
-                            <DollarSign className="h-4 w-4 text-muted-foreground flex-shrink-0"/>
-                            <span className="font-semibold">{budgetString}</span>
-                        </div>
-                    )}
-                    {deal.locations && deal.locations.length > 0 && (
-                         <div className="flex items-start gap-2">
-                            <Pin className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0"/>
-                             <div className="flex flex-wrap gap-1">
-                                {deal.locations.map(loc => <Badge key={loc} variant="secondary">{loc}</Badge>)}
-                            </div>
-                        </div>
-                    )}
-                    {deal.configuration && deal.configuration.length > 0 && (
-                         <div className="flex items-start gap-2">
-                            <Building className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0"/>
-                             <div className="flex flex-wrap gap-1">
-                                {deal.configuration.map(config => <Badge key={config} variant="outline">{config}</Badge>)}
-                            </div>
-                        </div>
-                    )}
+                 <div className="grid grid-cols-2 gap-y-3 gap-x-2">
+                    <DetailItem icon={<DollarSign size={16}/>} label="Budget" value={budgetString} />
+                    <DetailItem icon={<Ruler size={16}/>} label="Size" value={sizeString} />
+                    <DetailItem icon={<Home size={16}/>} label="Property" value={deal.bhk ? `${deal.bhk} BHK ${deal.propertyType || ''}` : deal.propertyType} />
+                    <DetailItem icon={<Compass size={16}/>} label="Facing" value={deal.facing} />
                  </div>
+                 {deal.locations && deal.locations.length > 0 && (
+                     <div className="flex items-start gap-2">
+                        <Pin className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0"/>
+                         <div className="flex flex-wrap gap-1">
+                            {deal.locations.map(loc => <Badge key={loc} variant="secondary">{loc}</Badge>)}
+                        </div>
+                    </div>
+                )}
             </CardContent>
             <CardFooter className="bg-muted/50 p-2 border-t">
                  <Button variant="secondary" size="sm" className="w-full">

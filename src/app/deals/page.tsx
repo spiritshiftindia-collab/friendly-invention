@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useMemo, useState, useRef, useCallback } from 'react';
@@ -24,12 +25,6 @@ const formSchema = z.object({
     contactName: z.string().min(2, "Contact name is required."),
     dealType: z.enum(['buy', 'sell'], { required_error: "Please select a deal type."}),
     note: z.string().min(10, "Please provide a brief note about the deal."),
-    budget: z.object({
-        min: z.number().optional(),
-        max: z.number().optional(),
-    }).optional(),
-    locations: z.array(z.string()).optional(),
-    configuration: z.array(z.string()).optional(),
 });
 
 function QuickAddDeal() {
@@ -54,9 +49,6 @@ function QuickAddDeal() {
         if (data.contactName) form.setValue('contactName', data.contactName, { shouldValidate: true });
         if (data.dealType) form.setValue('dealType', data.dealType, { shouldValidate: true });
         if (data.note) form.setValue('note', data.note, { shouldValidate: true });
-        if (data.budget) form.setValue('budget', data.budget, { shouldValidate: true });
-        if (data.locations) form.setValue('locations', data.locations, { shouldValidate: true });
-        if (data.configuration) form.setValue('configuration', data.configuration, { shouldValidate: true });
         toast({ title: "Details Extracted!", description: "AI has filled the form from your voice. Please review." });
     }, [form, toast]);
 
@@ -127,10 +119,8 @@ function QuickAddDeal() {
             const finalDealData = {
                 contactName: values.contactName,
                 dealType: values.dealType,
-                note: values.note, // Keep the original note
-                budget: aiResult.budget || values.budget,
-                locations: aiResult.locations || values.locations,
-                configuration: aiResult.configuration || values.configuration,
+                note: values.note,
+                ...aiResult
             };
 
             await addDeal(finalDealData);
@@ -184,7 +174,7 @@ function QuickAddDeal() {
                             render={({ field }) => (
                                 <FormItem>
                                 <FormLabel>Requirement / Inventory Note</FormLabel>
-                                <FormControl><Textarea placeholder="Wants 3BHK in Azure Residences, budget ~2 Cr..." {...field} /></FormControl>
+                                <FormControl><Textarea placeholder="Type or dictate details: e.g., 'Wants 3BHK in Azure Residences, budget ~2 Cr, 1500-1600 sqft...'" {...field} /></FormControl>
                                 <FormMessage />
                                 </FormItem>
                             )}
@@ -235,7 +225,8 @@ export default function DealsPage() {
               deal.contactName.toLowerCase().includes(lowercasedSearch) ||
               deal.note.toLowerCase().includes(lowercasedSearch) ||
               (deal.locations || []).some(loc => loc.toLowerCase().includes(lowercasedSearch)) ||
-              (deal.configuration || []).some(config => config.toLowerCase().includes(lowercasedSearch));
+              (deal.propertyType && deal.propertyType.toLowerCase().includes(lowercasedSearch)) ||
+              (deal.bhk && `${deal.bhk}bhk`.includes(lowercasedSearch));
 
             return matchesSearch;
         });
