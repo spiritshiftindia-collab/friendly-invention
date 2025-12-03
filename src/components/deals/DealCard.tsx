@@ -14,6 +14,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { formatDate } from '@/lib/utils';
 import { Badge } from '../ui/badge';
+import { EditDealSheet } from './EditDealSheet';
 
 interface DealCardProps {
     deal: Deal;
@@ -26,7 +27,7 @@ const formatCurrencyShort = (value: number) => {
 };
 
 const DetailItem = ({ icon, value, label }: { icon: React.ReactNode, value: React.ReactNode, label: string }) => {
-    if (!value) return null;
+    if (!value && typeof value !== 'number') return null;
     return (
         <div className="flex items-start gap-2">
             <div className="text-muted-foreground mt-0.5">{icon}</div>
@@ -43,6 +44,7 @@ export function DealCard({ deal }: DealCardProps) {
     const { toast } = useToast();
     const [isAlertOpen, setIsAlertOpen] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
+    const [isEditSheetOpen, setIsEditSheetOpen] = useState(false);
 
     const handleArchive = () => {
         updateDealStatus(deal.id, 'archived');
@@ -55,7 +57,8 @@ export function DealCard({ deal }: DealCardProps) {
             await deleteDeal(deal.id);
             toast({ title: 'Deal Deleted', description: `The deal for ${deal.contactName} has been permanently removed.` });
         } catch (error) {
-            toast({ title: 'Error Deleting Deal', description: 'Could not delete the deal. Please try again.', variant: 'destructive' });
+            const errorMessage = error instanceof Error ? error.message : 'Could not delete the deal. Please try again.';
+            toast({ title: 'Error Deleting Deal', description: errorMessage, variant: 'destructive' });
         } finally {
             setIsDeleting(false);
             setIsAlertOpen(false);
@@ -65,6 +68,7 @@ export function DealCard({ deal }: DealCardProps) {
     const budgetString = useMemo(() => {
         if (!deal.budget) return null;
         if (deal.budget.min && deal.budget.max) {
+            if (deal.budget.min === deal.budget.max) return formatCurrencyShort(deal.budget.min);
             return `${formatCurrencyShort(deal.budget.min)} - ${formatCurrencyShort(deal.budget.max)}`;
         }
         if (deal.budget.max) return `up to ${formatCurrencyShort(deal.budget.max)}`;
@@ -74,7 +78,10 @@ export function DealCard({ deal }: DealCardProps) {
 
     const sizeString = useMemo(() => {
         if (!deal.size) return null;
-        if (deal.size.min && deal.size.max) return `${deal.size.min} - ${deal.size.max} sqft`;
+        if (deal.size.min && deal.size.max) {
+             if (deal.size.min === deal.size.max) return `${deal.size.min} sqft`;
+            return `${deal.size.min} - ${deal.size.max} sqft`;
+        }
         if (deal.size.max) return `<= ${deal.size.max} sqft`;
         if (deal.size.min) return `>= ${deal.size.min} sqft`;
         return null;
@@ -91,7 +98,7 @@ export function DealCard({ deal }: DealCardProps) {
                             <Button variant="ghost" size="icon" className="h-8 w-8 -mr-2 -mt-2"><MoreHorizontal className="h-4 w-4" /></Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
-                            <DropdownMenuItem><Edit className="mr-2 h-4 w-4"/> Edit Details</DropdownMenuItem>
+                            <DropdownMenuItem onSelect={() => setIsEditSheetOpen(true)}><Edit className="mr-2 h-4 w-4"/> Edit Details</DropdownMenuItem>
                             <DropdownMenuItem onClick={handleArchive}><Archive className="mr-2 h-4 w-4"/> Archive Deal</DropdownMenuItem>
                             <DropdownMenuItem className="text-destructive focus:text-destructive" onSelect={() => setIsAlertOpen(true)}>
                                 <Trash2 className="mr-2 h-4 w-4"/> Delete Deal
@@ -121,7 +128,7 @@ export function DealCard({ deal }: DealCardProps) {
                 )}
             </CardContent>
             <CardFooter className="bg-muted/50 p-2 border-t">
-                 <Button variant="secondary" size="sm" className="w-full">
+                 <Button variant="secondary" size="sm" className="w-full" onClick={() => setIsEditSheetOpen(true)}>
                     Add/View Details
                 </Button>
             </CardFooter>
@@ -143,6 +150,11 @@ export function DealCard({ deal }: DealCardProps) {
                 </AlertDialogFooter>
             </AlertDialogContent>
         </AlertDialog>
+        <EditDealSheet 
+            deal={deal}
+            isOpen={isEditSheetOpen}
+            onOpenChange={setIsEditSheetOpen}
+        />
         </>
     );
 }

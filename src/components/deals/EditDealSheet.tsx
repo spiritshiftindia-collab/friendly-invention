@@ -1,0 +1,181 @@
+
+"use client";
+
+import { useState, useEffect } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { useBookings } from '@/context/BookingContext';
+import { useToast } from '@/hooks/use-toast';
+import { Deal } from '@/lib/types';
+
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
+  SheetFooter,
+  SheetClose,
+} from '@/components/ui/sheet';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Button } from '@/components/ui/button';
+import { Loader2 } from 'lucide-react';
+import { Separator } from '../ui/separator';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
+
+const formSchema = z.object({
+  contactName: z.string().min(2, "Contact name is required."),
+  note: z.string().optional(),
+  budget: z.object({
+    min: z.coerce.number().optional(),
+    max: z.coerce.number().optional(),
+  }).optional(),
+  locations: z.string().optional(),
+  propertyCategory: z.enum(['residential', 'commercial', 'industrial']).optional(),
+  propertyType: z.string().optional(),
+  bhk: z.coerce.number().optional(),
+  size: z.object({
+    min: z.coerce.number().optional(),
+    max: z.coerce.number().optional(),
+  }).optional(),
+  floorPreference: z.object({
+    min: z.coerce.number().optional(),
+    max: z.coerce.number().optional(),
+  }).optional(),
+  facing: z.string().optional(),
+});
+
+interface EditDealSheetProps {
+  deal: Deal;
+  isOpen: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+export function EditDealSheet({ deal, isOpen, onOpenChange }: EditDealSheetProps) {
+  const { updateDeal } = useBookings();
+  const { toast } = useToast();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+  });
+
+  useEffect(() => {
+    if (deal && isOpen) {
+      form.reset({
+        contactName: deal.contactName,
+        note: deal.note,
+        budget: deal.budget,
+        locations: (deal.locations || []).join(', '),
+        propertyCategory: deal.propertyCategory,
+        propertyType: deal.propertyType,
+        bhk: deal.bhk,
+        size: deal.size,
+        floorPreference: deal.floorPreference,
+        facing: deal.facing,
+      });
+    }
+  }, [deal, isOpen, form]);
+
+  const onSubmit = async (values: z.infer<typeof formSchema>) => {
+    setIsSubmitting(true);
+    try {
+        const updatedDealData = {
+            ...deal,
+            ...values,
+            locations: values.locations ? values.locations.split(',').map(l => l.trim()).filter(Boolean) : [],
+        };
+        await updateDeal(deal.id, updatedDealData);
+        toast({ title: "Deal Updated", description: "The deal details have been saved." });
+        onOpenChange(false);
+    } catch (error) {
+        const errorMessage = error instanceof Error ? error.message : "An unknown error occurred.";
+        toast({ title: "Update Failed", description: errorMessage, variant: "destructive" });
+    } finally {
+        setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <Sheet open={isOpen} onOpenChange={onOpenChange}>
+      <SheetContent className="md:max-w-xl w-full">
+        <SheetHeader>
+          <SheetTitle>Edit Deal Details</SheetTitle>
+          <SheetDescription>
+            Update the information for this deal. Click save when you're done.
+          </SheetDescription>
+        </SheetHeader>
+        <div className="py-4 max-h-[85vh] overflow-y-auto px-1">
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+              <FormField control={form.control} name="contactName" render={({ field }) => (
+                <FormItem><FormLabel>Contact Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+              )}/>
+              <FormField control={form.control} name="note" render={({ field }) => (
+                <FormItem><FormLabel>Note</FormLabel><FormControl><Textarea {...field} /></FormControl><FormMessage /></FormItem>
+              )}/>
+
+              <Separator />
+              <h4 className="text-sm font-medium">Structured Details</h4>
+
+              <div className="grid grid-cols-2 gap-4">
+                <FormField control={form.control} name="budget.min" render={({ field }) => (
+                    <FormItem><FormLabel>Min Budget (₹)</FormLabel><FormControl><Input type="number" {...field} value={field.value ?? ""} /></FormControl><FormMessage /></FormItem>
+                )}/>
+                <FormField control={form.control} name="budget.max" render={({ field }) => (
+                    <FormItem><FormLabel>Max Budget (₹)</FormLabel><FormControl><Input type="number" {...field} value={field.value ?? ""} /></FormControl><FormMessage /></FormItem>
+                )}/>
+              </div>
+
+               <FormField control={form.control} name="locations" render={({ field }) => (
+                <FormItem><FormLabel>Locations / Projects</FormLabel><FormControl><Input placeholder="e.g. Sector 54, Golf Course Road" {...field} /></FormControl><FormMessage /></FormItem>
+              )}/>
+              
+               <div className="grid grid-cols-2 gap-4">
+                 <FormField control={form.control} name="propertyCategory" render={({ field }) => (
+                    <FormItem><FormLabel>Property Category</FormLabel>
+                        <Select onValueChange={field.onChange} value={field.value}><FormControl><SelectTrigger><SelectValue/></SelectTrigger></FormControl>
+                            <SelectContent><SelectItem value="residential">Residential</SelectItem><SelectItem value="commercial">Commercial</SelectItem><SelectItem value="industrial">Industrial</SelectItem></SelectContent>
+                        </Select><FormMessage />
+                    </FormItem>
+                 )}/>
+                  <FormField control={form.control} name="propertyType" render={({ field }) => (
+                    <FormItem><FormLabel>Property Type</FormLabel><FormControl><Input placeholder="e.g. Apartment, Plot, Office" {...field} /></FormControl><FormMessage /></FormItem>
+                )}/>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <FormField control={form.control} name="bhk" render={({ field }) => (
+                    <FormItem><FormLabel>BHK</FormLabel><FormControl><Input type="number" {...field} value={field.value ?? ""} /></FormControl><FormMessage /></FormItem>
+                )}/>
+                 <FormField control={form.control} name="facing" render={({ field }) => (
+                    <FormItem><FormLabel>Facing</FormLabel><FormControl><Input placeholder="e.g. Park, East" {...field} /></FormControl><FormMessage /></FormItem>
+                )}/>
+              </div>
+
+               <div className="grid grid-cols-2 gap-4">
+                <FormField control={form.control} name="size.min" render={({ field }) => (
+                    <FormItem><FormLabel>Min Size (sqft)</FormLabel><FormControl><Input type="number" {...field} value={field.value ?? ""} /></FormControl><FormMessage /></FormItem>
+                )}/>
+                <FormField control={form.control} name="size.max" render={({ field }) => (
+                    <FormItem><FormLabel>Max Size (sqft)</FormLabel><FormControl><Input type="number" {...field} value={field.value ?? ""} /></FormControl><FormMessage /></FormItem>
+                )}/>
+              </div>
+
+              <SheetFooter className="pt-4">
+                <SheetClose asChild><Button type="button" variant="ghost">Cancel</Button></SheetClose>
+                <Button type="submit" disabled={isSubmitting}>
+                  {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  Save Changes
+                </Button>
+              </SheetFooter>
+            </form>
+          </Form>
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}
