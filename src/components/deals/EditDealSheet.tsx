@@ -93,26 +93,21 @@ export function EditDealSheet({ deal, isOpen, onOpenChange }: EditDealSheetProps
         return;
     }
     
-    const searchTerms = locationsValue.split(',').map(s => s.trim());
-    const searchTerm = searchTerms[searchTerms.length - 1];
-    
-    if (!searchTerm) return;
-    
     setIsFindingLocation(true);
     toast({ title: "Searching for location..."});
 
     try {
-        const result = await findProjectAddress(searchTerm);
-        if (result.address) {
-            searchTerms[searchTerms.length - 1] = result.address;
-            form.setValue('locations', searchTerms.join(', '));
-            toast({ title: "Location Found!", description: `Updated with full address.`});
-        }
+        const result = await findProjectAddress(locationsValue);
         if (result.city) {
             form.setValue('city', result.city);
         }
         if (result.state) {
             form.setValue('state', result.state);
+        }
+        if (result.city || result.state) {
+            toast({ title: "Location Updated", description: "City and State fields have been populated."});
+        } else {
+            toast({ title: "Location Not Found", description: "Could not automatically determine city and state.", variant: "destructive"});
         }
         
     } catch(error) {
