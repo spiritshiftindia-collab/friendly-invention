@@ -32,9 +32,9 @@ const prompt = ai.definePrompt({
     *   If the text mentions "wants to sell", "has a property", "listing", "inventory", classify it as a 'sell' deal.
     *   If it's ambiguous, you can omit the field.
 3.  **Extract Budget:** If a budget is mentioned (e.g., "around 2 Cr", "1.5 to 1.75 crores", "up to 50 lakh"), parse it and extract a min/max range in Ruppes. For "around 2 Cr", you can set both min and max to 20000000.
-4.  **Extract Locations/Projects:** Identify any mentioned locations ("in Sector 54", "near Golf Course Road") or specific project names. Add them to the 'locations' array.
+4.  **Extract Locations/Projects:** Identify any mentioned locations ("in Sector 54", "near Golf Course Road") or specific project names. Add them to the 'locations' array. Also extract the primary City and State.
 5.  **Extract Property Details:**
-    *   **propertyCategory:** Classify as 'residential', 'commercial', or 'industrial'.
+    *   **propertyCategory:** Classify as 'residential', 'commercial', 'industrial'.
     *   **propertyType:** Extract specific types like 'Apartment', 'Plot', 'Villa', 'Shop', 'Office Space'.
     *   **bhk:** If a bedroom configuration is mentioned (e.g., '3BHK', '4-bedroom'), extract the number (e.g., 3, 4).
     *   **size:** If a size is mentioned (e.g., "1550 sqft", "2000 to 2200 square feet"), extract the min/max range.

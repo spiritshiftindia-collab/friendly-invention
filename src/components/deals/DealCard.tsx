@@ -118,14 +118,16 @@ export function DealCard({ deal }: DealCardProps) {
                     <DetailItem icon={<Home size={16}/>} label="Property" value={deal.bhk ? `${deal.bhk} BHK ${deal.propertyType || ''}` : deal.propertyType} />
                     <DetailItem icon={<Compass size={16}/>} label="Facing" value={deal.facing} />
                  </div>
-                 {deal.locations && deal.locations.length > 0 && (
+                 {(deal.locations && deal.locations.length > 0) || deal.city || deal.state ? (
                      <div className="flex items-start gap-2">
                         <Pin className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0"/>
                          <div className="flex flex-wrap gap-1">
-                            {deal.locations.map(loc => <Badge key={loc} variant="secondary">{loc}</Badge>)}
+                            {deal.locations?.map(loc => <Badge key={loc} variant="secondary">{loc}</Badge>)}
+                            {deal.city && <Badge key={deal.city} variant="outline">{deal.city}</Badge>}
+                            {deal.state && <Badge key={deal.state} variant="outline">{deal.state}</Badge>}
                         </div>
                     </div>
-                )}
+                ) : null}
             </CardContent>
             <CardFooter className="bg-muted/50 p-2 border-t">
                  <Button variant="secondary" size="sm" className="w-full" onClick={() => setIsEditSheetOpen(true)}>

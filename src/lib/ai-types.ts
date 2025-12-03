@@ -17,6 +17,8 @@ export type FindProjectAddressInput = z.infer<typeof FindProjectAddressInputSche
 
 export const FindProjectAddressOutputSchema = z.object({
   address: z.string().optional().describe("The full address of the project."),
+  city: z.string().optional().describe("The city of the project location."),
+  state: z.string().optional().describe("The state of the project location."),
   pincode: z.string().optional().describe("The 6-digit pincode of the project location."),
 });
 export type FindProjectAddressOutput = z.infer<typeof FindProjectAddressOutputSchema>;
@@ -329,6 +331,8 @@ export const ExtractDealInfoFromTextOutputSchema = z.object({
         max: z.number().optional(),
     }).optional().describe("The client's budget. Capture a range if possible."),
     locations: z.array(z.string()).optional().describe("A list of preferred locations or projects."),
+    city: z.string().optional().describe("The city for the property location."),
+    state: z.string().optional().describe("The state for the property location."),
     propertyCategory: z.enum(['residential', 'commercial', 'industrial']).optional().describe("The broad category of the property."),
     propertyType: z.string().optional().describe("The specific type of property (e.g., 'Apartment', 'Plot', 'Office Space')."),
     bhk: z.number().optional().describe("The number of bedrooms if mentioned (e.g., 3 for 3BHK)."),

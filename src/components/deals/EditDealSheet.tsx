@@ -35,6 +35,8 @@ const formSchema = z.object({
     max: z.coerce.number().optional(),
   }).optional(),
   locations: z.string().optional(),
+  city: z.string().optional(),
+  state: z.string().optional(),
   propertyCategory: z.enum(['residential', 'commercial', 'industrial']).optional(),
   propertyType: z.string().optional(),
   bhk: z.coerce.number().optional(),
@@ -72,6 +74,8 @@ export function EditDealSheet({ deal, isOpen, onOpenChange }: EditDealSheetProps
         note: deal.note,
         budget: deal.budget,
         locations: (deal.locations || []).join(', '),
+        city: deal.city,
+        state: deal.state,
         propertyCategory: deal.propertyCategory,
         propertyType: deal.propertyType,
         bhk: deal.bhk,
@@ -89,7 +93,6 @@ export function EditDealSheet({ deal, isOpen, onOpenChange }: EditDealSheetProps
         return;
     }
     
-    // We only want to search for the last part of the string if it's comma-separated
     const searchTerms = locationsValue.split(',').map(s => s.trim());
     const searchTerm = searchTerms[searchTerms.length - 1];
     
@@ -101,14 +104,17 @@ export function EditDealSheet({ deal, isOpen, onOpenChange }: EditDealSheetProps
     try {
         const result = await findProjectAddress(searchTerm);
         if (result.address) {
-            const newLocation = result.address;
-            // Replace the last search term with the found address
-            searchTerms[searchTerms.length - 1] = newLocation;
-            form.setValue('locations', searchTerms.join(', '), { shouldValidate: true, shouldDirty: true });
-            toast({ title: "Location Found!", description: `Updated with: ${newLocation}`});
-        } else {
-            toast({ title: "Location Not Found", variant: "destructive" });
+            searchTerms[searchTerms.length - 1] = result.address;
+            form.setValue('locations', searchTerms.join(', '));
+            toast({ title: "Location Found!", description: `Updated with full address.`});
         }
+        if (result.city) {
+            form.setValue('city', result.city);
+        }
+        if (result.state) {
+            form.setValue('state', result.state);
+        }
+        
     } catch(error) {
         const errorMessage = error instanceof Error ? error.message : "An unknown error occurred.";
         toast({ title: "Search Failed", description: errorMessage, variant: "destructive" });
@@ -173,7 +179,7 @@ export function EditDealSheet({ deal, isOpen, onOpenChange }: EditDealSheetProps
                   <FormLabel>Locations / Projects</FormLabel>
                    <div className="flex items-center gap-2">
                         <FormControl>
-                            <Input placeholder="e.g. Sector 54, Golf Course Road" {...field} />
+                            <Input placeholder="e.g. Gaur Siddhartham, NH-24" {...field} />
                         </FormControl>
                         <Button type="button" variant="outline" size="icon" onClick={handleFindLocation} disabled={isFindingLocation}>
                             {isFindingLocation ? <Loader2 className="h-4 w-4 animate-spin"/> : <Search className="h-4 w-4" />}
@@ -182,6 +188,15 @@ export function EditDealSheet({ deal, isOpen, onOpenChange }: EditDealSheetProps
                   <FormMessage />
                 </FormItem>
               )}/>
+
+              <div className="grid grid-cols-2 gap-4">
+                <FormField control={form.control} name="city" render={({ field }) => (
+                  <FormItem><FormLabel>City</FormLabel><FormControl><Input placeholder="e.g. Ghaziabad" {...field} value={field.value ?? ""} /></FormControl><FormMessage /></FormItem>
+                )}/>
+                <FormField control={form.control} name="state" render={({ field }) => (
+                  <FormItem><FormLabel>State</FormLabel><FormControl><Input placeholder="e.g. Uttar Pradesh" {...field} value={field.value ?? ""} /></FormControl><FormMessage /></FormItem>
+                )}/>
+              </div>
               
                <div className="grid grid-cols-2 gap-4">
                  <FormField control={form.control} name="propertyCategory" render={({ field }) => (
