@@ -66,6 +66,16 @@ export function EditDealSheet({ deal, isOpen, onOpenChange }: EditDealSheetProps
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
+    defaultValues: {
+      contactName: '',
+      note: '',
+      projectName: '',
+      location: '',
+      city: '',
+      state: '',
+      propertyType: '',
+      facing: '',
+    }
   });
 
   useEffect(() => {
@@ -158,7 +168,7 @@ export function EditDealSheet({ deal, isOpen, onOpenChange }: EditDealSheetProps
                 <FormItem><FormLabel>Contact Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
               )}/>
               <FormField control={form.control} name="note" render={({ field }) => (
-                <FormItem><FormLabel>Note</FormLabel><FormControl><Textarea {...field} /></FormControl><FormMessage /></FormItem>
+                <FormItem><FormLabel>Note</FormLabel><FormControl><Textarea {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
               )}/>
 
               <Separator />
@@ -211,7 +221,7 @@ export function EditDealSheet({ deal, isOpen, onOpenChange }: EditDealSheetProps
                     </FormItem>
                  )}/>
                   <FormField control={form.control} name="propertyType" render={({ field }) => (
-                    <FormItem><FormLabel>Property Type</FormLabel><FormControl><Input placeholder="e.g. Apartment, Plot, Office" {...field} /></FormControl><FormMessage /></FormItem>
+                    <FormItem><FormLabel>Property Type</FormLabel><FormControl><Input placeholder="e.g. Apartment, Plot, Office" {...field} value={field.value ?? ""} /></FormControl><FormMessage /></FormItem>
                 )}/>
               </div>
 
@@ -220,7 +230,7 @@ export function EditDealSheet({ deal, isOpen, onOpenChange }: EditDealSheetProps
                     <FormItem><FormLabel>BHK</FormLabel><FormControl><Input type="number" {...field} value={field.value ?? ""} /></FormControl><FormMessage /></FormItem>
                 )}/>
                  <FormField control={form.control} name="facing" render={({ field }) => (
-                    <FormItem><FormLabel>Facing</FormLabel><FormControl><Input placeholder="e.g. Park, East" {...field} /></FormControl><FormMessage /></FormItem>
+                    <FormItem><FormLabel>Facing</FormLabel><FormControl><Input placeholder="e.g. Park, East" {...field} value={field.value ?? ""} /></FormControl><FormMessage /></FormItem>
                 )}/>
               </div>
 
