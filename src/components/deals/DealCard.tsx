@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { useMemo, useState } from 'react';
@@ -7,7 +6,7 @@ import type { Deal } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import { MoreHorizontal, Edit, Trash2, Archive, DollarSign, Pin, Building, Loader2, Home, Ruler, Compass } from 'lucide-react';
+import { MoreHorizontal, Edit, Trash2, Archive, DollarSign, Pin, Building, Loader2, Home, Ruler, Compass, ArrowUp, ArrowDown } from 'lucide-react';
 import { useBookings } from '@/context/BookingContext';
 import { useToast } from '@/hooks/use-toast';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -87,6 +86,17 @@ export function DealCard({ deal }: DealCardProps) {
         return null;
     }, [deal.size]);
 
+    const floorString = useMemo(() => {
+        if (!deal.floorPreference) return null;
+        if (deal.floorPreference.min && deal.floorPreference.max) {
+            if (deal.floorPreference.min === deal.floorPreference.max) return `Floor ${deal.floorPreference.min}`;
+            return `Floors ${deal.floorPreference.min} - ${deal.floorPreference.max}`;
+        }
+        if (deal.floorPreference.max) return `Up to ${deal.floorPreference.max}${deal.floorPreference.max === 0 ? ' (Ground)' : ''}`;
+        if (deal.floorPreference.min) return `Above ${deal.floorPreference.min}`;
+        return null;
+    }, [deal.floorPreference]);
+
     return (
         <>
         <Card className="flex flex-col">
@@ -115,6 +125,7 @@ export function DealCard({ deal }: DealCardProps) {
                  <div className="grid grid-cols-2 gap-y-3 gap-x-2">
                     <DetailItem icon={<DollarSign size={16}/>} label="Budget" value={budgetString} />
                     <DetailItem icon={<Ruler size={16}/>} label="Size" value={sizeString} />
+                    <DetailItem icon={<Building size={16}/>} label="Floor" value={floorString} />
                     <DetailItem icon={<Home size={16}/>} label="Property" value={deal.bhk ? `${deal.bhk} BHK ${deal.propertyType || ''}` : deal.propertyType} />
                     <DetailItem icon={<Compass size={16}/>} label="Facing" value={deal.facing} />
                  </div>

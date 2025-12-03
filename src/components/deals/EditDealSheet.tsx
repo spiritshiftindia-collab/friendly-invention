@@ -242,6 +242,15 @@ export function EditDealSheet({ deal, isOpen, onOpenChange }: EditDealSheetProps
                     <FormItem><FormLabel>Max Size (sqft)</FormLabel><FormControl><Input type="number" {...field} value={field.value ?? ""} /></FormControl><FormMessage /></FormItem>
                 )}/>
               </div>
+              
+              <div className="grid grid-cols-2 gap-4">
+                <FormField control={form.control} name="floorPreference.min" render={({ field }) => (
+                    <FormItem><FormLabel>Min Floor</FormLabel><FormControl><Input type="number" {...field} value={field.value ?? ""} /></FormControl><FormMessage /></FormItem>
+                )}/>
+                <FormField control={form.control} name="floorPreference.max" render={({ field }) => (
+                    <FormItem><FormLabel>Max Floor</FormLabel><FormControl><Input type="number" {...field} value={field.value ?? ""} /></FormControl><FormMessage /></FormItem>
+                )}/>
+              </div>
 
               <SheetFooter className="pt-4">
                 <SheetClose asChild><Button type="button" variant="ghost">Cancel</Button></SheetClose>
