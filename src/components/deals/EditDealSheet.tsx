@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { useBookings } from '@/context/BookingContext';
 import { useToast } from '@/hooks/use-toast';
 import { Deal } from '@/lib/types';
+import { findProjectAddress } from '@/services/pdf-parser';
 
 import {
   Sheet,
@@ -22,7 +23,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Search } from 'lucide-react';
 import { Separator } from '../ui/separator';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 
@@ -58,6 +59,7 @@ export function EditDealSheet({ deal, isOpen, onOpenChange }: EditDealSheetProps
   const { updateDeal } = useBookings();
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isFindingLocation, setIsFindingLocation] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -79,6 +81,42 @@ export function EditDealSheet({ deal, isOpen, onOpenChange }: EditDealSheetProps
       });
     }
   }, [deal, isOpen, form]);
+  
+  const handleFindLocation = async () => {
+    const locationsValue = form.getValues('locations');
+    if (!locationsValue) {
+        toast({ title: "Please enter a location to search.", variant: "destructive" });
+        return;
+    }
+    
+    // We only want to search for the last part of the string if it's comma-separated
+    const searchTerms = locationsValue.split(',').map(s => s.trim());
+    const searchTerm = searchTerms[searchTerms.length - 1];
+    
+    if (!searchTerm) return;
+    
+    setIsFindingLocation(true);
+    toast({ title: "Searching for location..."});
+
+    try {
+        const result = await findProjectAddress(searchTerm);
+        if (result.address) {
+            const newLocation = result.address;
+            // Replace the last search term with the found address
+            searchTerms[searchTerms.length - 1] = newLocation;
+            form.setValue('locations', searchTerms.join(', '), { shouldValidate: true, shouldDirty: true });
+            toast({ title: "Location Found!", description: `Updated with: ${newLocation}`});
+        } else {
+            toast({ title: "Location Not Found", variant: "destructive" });
+        }
+    } catch(error) {
+        const errorMessage = error instanceof Error ? error.message : "An unknown error occurred.";
+        toast({ title: "Search Failed", description: errorMessage, variant: "destructive" });
+    } finally {
+        setIsFindingLocation(false);
+    }
+  };
+
 
   const onSubmit = async (values: z.infer<typeof formSchema>) => {
     setIsSubmitting(true);
@@ -131,7 +169,18 @@ export function EditDealSheet({ deal, isOpen, onOpenChange }: EditDealSheetProps
               </div>
 
                <FormField control={form.control} name="locations" render={({ field }) => (
-                <FormItem><FormLabel>Locations / Projects</FormLabel><FormControl><Input placeholder="e.g. Sector 54, Golf Course Road" {...field} /></FormControl><FormMessage /></FormItem>
+                <FormItem>
+                  <FormLabel>Locations / Projects</FormLabel>
+                   <div className="flex items-center gap-2">
+                        <FormControl>
+                            <Input placeholder="e.g. Sector 54, Golf Course Road" {...field} />
+                        </FormControl>
+                        <Button type="button" variant="outline" size="icon" onClick={handleFindLocation} disabled={isFindingLocation}>
+                            {isFindingLocation ? <Loader2 className="h-4 w-4 animate-spin"/> : <Search className="h-4 w-4" />}
+                        </Button>
+                    </div>
+                  <FormMessage />
+                </FormItem>
               )}/>
               
                <div className="grid grid-cols-2 gap-4">
