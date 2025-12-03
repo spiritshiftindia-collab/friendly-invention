@@ -77,14 +77,31 @@ export function DealCard({ deal }: DealCardProps) {
 
     const sizeString = useMemo(() => {
         if (!deal.size) return null;
+        let mainStr = '';
+        let altStr = '';
+
         if (deal.size.min && deal.size.max) {
-             if (deal.size.min === deal.size.max) return `${deal.size.min} sqft`;
-            return `${deal.size.min} - ${deal.size.max} sqft`;
+            if (deal.size.min === deal.size.max) mainStr = `${deal.size.min} sqft`;
+            else mainStr = `${deal.size.min} - ${deal.size.max} sqft`;
+        } else if (deal.size.max) {
+            mainStr = `<= ${deal.size.max} sqft`;
+        } else if (deal.size.min) {
+            mainStr = `>= ${deal.size.min} sqft`;
+        } else {
+            return null;
         }
-        if (deal.size.max) return `<= ${deal.size.max} sqft`;
-        if (deal.size.min) return `>= ${deal.size.min} sqft`;
-        return null;
-    }, [deal.size]);
+
+        const avgSize = (deal.size.min || deal.size.max || 0);
+        if (deal.propertyType === 'Plot') {
+            if (avgSize >= 43560) {
+                altStr = `(${(avgSize / 43560).toFixed(2)} acres)`;
+            } else if (avgSize > 0) {
+                altStr = `(${(avgSize / 9).toFixed(0)} gaj)`;
+            }
+        }
+        
+        return `${mainStr} ${altStr}`;
+    }, [deal.size, deal.propertyType]);
 
     const floorString = useMemo(() => {
         if (!deal.floorPreference) return null;
@@ -92,7 +109,8 @@ export function DealCard({ deal }: DealCardProps) {
             if (deal.floorPreference.min === deal.floorPreference.max) return `Floor ${deal.floorPreference.min}`;
             return `Floors ${deal.floorPreference.min} - ${deal.floorPreference.max}`;
         }
-        if (deal.floorPreference.max) return `Up to ${deal.floorPreference.max}${deal.floorPreference.max === 0 ? ' (Ground)' : ''}`;
+        if (deal.floorPreference.max === 0) return 'Ground Floor';
+        if (deal.floorPreference.max) return `Up to ${deal.floorPreference.max}`;
         if (deal.floorPreference.min) return `Above ${deal.floorPreference.min}`;
         return null;
     }, [deal.floorPreference]);
@@ -128,14 +146,18 @@ export function DealCard({ deal }: DealCardProps) {
                     <DetailItem icon={<Building size={16}/>} label="Floor" value={floorString} />
                     <DetailItem icon={<Home size={16}/>} label="Property" value={deal.bhk ? `${deal.bhk} BHK ${deal.propertyType || ''}` : deal.propertyType} />
                     <DetailItem icon={<Compass size={16}/>} label="Facing" value={deal.facing} />
+                    {deal.propertyType === 'Plot' && deal.landUse && (
+                        <DetailItem icon={<FileText size={16}/>} label="Land Use" value={deal.landUse} />
+                    )}
                  </div>
-                 {(deal.locations && deal.locations.length > 0) || deal.city || deal.state ? (
+                 {(deal.projectName || deal.location || deal.city || deal.state) ? (
                      <div className="flex items-start gap-2">
                         <Pin className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0"/>
                          <div className="flex flex-wrap gap-1">
-                            {deal.locations?.map(loc => <Badge key={loc} variant="secondary">{loc}</Badge>)}
-                            {deal.city && <Badge key={deal.city} variant="outline">{deal.city}</Badge>}
-                            {deal.state && <Badge key={deal.state} variant="outline">{deal.state}</Badge>}
+                            {deal.projectName && <Badge variant="default">{deal.projectName}</Badge>}
+                            {deal.location && <Badge variant="secondary">{deal.location}</Badge>}
+                            {deal.city && <Badge variant="outline">{deal.city}</Badge>}
+                            {deal.state && <Badge variant="outline">{deal.state}</Badge>}
                         </div>
                     </div>
                 ) : null}

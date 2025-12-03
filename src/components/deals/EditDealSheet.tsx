@@ -50,6 +50,7 @@ const formSchema = z.object({
     max: z.coerce.number().optional(),
   }).optional(),
   facing: z.string().optional(),
+  landUse: z.string().optional(),
 });
 
 interface EditDealSheetProps {
@@ -75,6 +76,7 @@ export function EditDealSheet({ deal, isOpen, onOpenChange }: EditDealSheetProps
       state: '',
       propertyType: '',
       facing: '',
+      landUse: '',
     }
   });
 
@@ -94,6 +96,7 @@ export function EditDealSheet({ deal, isOpen, onOpenChange }: EditDealSheetProps
         size: deal.size,
         floorPreference: deal.floorPreference,
         facing: deal.facing,
+        landUse: deal.landUse,
       });
     }
   }, [deal, isOpen, form]);
@@ -151,6 +154,8 @@ export function EditDealSheet({ deal, isOpen, onOpenChange }: EditDealSheetProps
         setIsSubmitting(false);
     }
   };
+  
+  const propertyType = form.watch('propertyType');
 
   return (
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
@@ -224,6 +229,12 @@ export function EditDealSheet({ deal, isOpen, onOpenChange }: EditDealSheetProps
                     <FormItem><FormLabel>Property Type</FormLabel><FormControl><Input placeholder="e.g. Apartment, Plot, Office" {...field} value={field.value ?? ""} /></FormControl><FormMessage /></FormItem>
                 )}/>
               </div>
+              
+              {propertyType === 'Plot' && (
+                <FormField control={form.control} name="landUse" render={({ field }) => (
+                    <FormItem><FormLabel>Land Use</FormLabel><FormControl><Input placeholder="e.g. IT, Residential, Commercial" {...field} value={field.value ?? ""} /></FormControl><FormMessage /></FormItem>
+                )}/>
+              )}
 
               <div className="grid grid-cols-2 gap-4">
                 <FormField control={form.control} name="bhk" render={({ field }) => (

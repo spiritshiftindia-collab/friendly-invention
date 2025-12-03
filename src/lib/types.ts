@@ -532,4 +532,5 @@ export interface Deal {
   size?: { min?: number, max?: number };
   floorPreference?: { min?: number, max?: number };
   facing?: string;
+  landUse?: string;
 }
