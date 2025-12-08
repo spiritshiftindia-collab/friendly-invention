@@ -262,17 +262,36 @@ export function formatDealForWhatsApp(deal: Deal): string {
   const location = [deal.location, deal.city, deal.state].filter(Boolean).join(', ');
   if (location) parts.push(`📍 *Location:* ${location}`);
 
+  const budget = deal.budget?.min || deal.budget?.max;
+  const size = deal.size?.min || deal.size?.max;
+  
+  let demandString = '';
+  if (deal.propertyType === 'Plot') {
+    if (budget && size) {
+        const ratePerGaj = (budget / (size / 9)).toLocaleString('en-IN', { maximumFractionDigits: 0 });
+        demandString = `(₹${ratePerGaj}/gaj)`;
+    }
+  } else {
+    if (budget && size) {
+        const ratePerSqFt = (budget / size).toLocaleString('en-IN', { maximumFractionDigits: 0 });
+        demandString = `(₹${ratePerSqFt}/sq.ft)`;
+    }
+  }
+
   const budgetString = (() => {
     if (!deal.budget) return null;
     if (deal.budget.min && deal.budget.max) {
       if (deal.budget.min === deal.budget.max) return `₹${(deal.budget.min / 100000).toFixed(0)}L`;
       return `₹${(deal.budget.min / 100000).toFixed(0)}L - ₹${(deal.budget.max / 100000).toFixed(0)}L`;
     }
-    if (deal.budget.max) return `Up to ₹${(deal.budget.max / 100000).toFixed(0)}L`;
+    if (deal.budget.max) return `Upto ₹${(deal.budget.max / 100000).toFixed(0)}L`;
     if (deal.budget.min) return `From ₹${(deal.budget.min / 100000).toFixed(0)}L`;
     return null;
   })();
-  if (budgetString) parts.push(`💰 *Budget:* ${budgetString}`);
+
+  if (budgetString) {
+      parts.push(`💰 *Budget:* ${budgetString} ${demandString}`.trim());
+  }
 
   const sizeString = (() => {
     if (!deal.size) return null;
@@ -300,3 +319,5 @@ export function formatDealForWhatsApp(deal: Deal): string {
   
   return parts.join('\n');
 }
+
+    
