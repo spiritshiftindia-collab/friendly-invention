@@ -24,7 +24,8 @@ env:
     value: "1:276351535017:web:874c8b2389755c6baaa6b8"
     
 env:
-  GEMINI_API_KEY: "${env.GEMINI_API_KEY}"
+- variable: GEMINI_API_KEY
+  value: "${env.GEMINI_API_KEY}"
 
 
 backend:
