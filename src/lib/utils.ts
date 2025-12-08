@@ -3,7 +3,7 @@
 import { clsx, type ClassValue } from "clsx"
 import { twMerge } from "tailwind-merge"
 import { isBefore, startOfDay, isValid, parse } from "date-fns"
-import type { Booking } from "@/lib/types"
+import type { Booking, Deal } from "@/lib/types"
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
@@ -240,3 +240,68 @@ export function sanitizeForFirestore<T>(data: T): T {
     }
     return sanitizedObject as T;
 }
+
+export function formatDealForWhatsApp(deal: Deal): string {
+  const parts: string[] = [];
+  
+  const title = (() => {
+    if (deal.projectName) return deal.projectName;
+    if (deal.propertyType === 'Plot') {
+        const size = deal.size?.min || deal.size?.max;
+        const location = deal.location || deal.city;
+        if (size && location) return `${Math.round(size / 9)} Gaj Plot in ${location}`;
+        if (size) return `${size} sq.ft. Plot`;
+        if (location) return `Plot in ${location}`;
+    }
+    if (deal.propertyType) return `${deal.bhk || ''}${deal.bhk ? 'BHK ' : ''}${deal.propertyType}`;
+    return deal.dealType === 'buy' ? 'Property Requirement' : 'Property for Sale';
+  })();
+  
+  parts.push(`*${title}*`);
+  
+  const location = [deal.location, deal.city, deal.state].filter(Boolean).join(', ');
+  if (location) parts.push(`*Location:* ${location}`);
+
+  const budgetString = (() => {
+    if (!deal.budget) return null;
+    if (deal.budget.min && deal.budget.max) {
+      if (deal.budget.min === deal.budget.max) return `₹${(deal.budget.min / 100000).toFixed(0)}L`;
+      return `₹${(deal.budget.min / 100000).toFixed(0)}L - ₹${(deal.budget.max / 100000).toFixed(0)}L`;
+    }
+    if (deal.budget.max) return `Up to ₹${(deal.budget.max / 100000).toFixed(0)}L`;
+    if (deal.budget.min) return `From ₹${(deal.budget.min / 100000).toFixed(0)}L`;
+    return null;
+  })();
+  if (budgetString) parts.push(`*Budget:* ${budgetString}`);
+
+  const sizeString = (() => {
+    if (!deal.size) return null;
+    let mainStr = '';
+    if (deal.size.min && deal.size.max) mainStr = `${deal.size.min} - ${deal.size.max} sqft`;
+    else if (deal.size.max) mainStr = `<= ${deal.size.max} sqft`;
+    else if (deal.size.min) mainStr = `>= ${deal.size.min} sqft`;
+    return mainStr;
+  })();
+  if (sizeString) parts.push(`*Size:* ${sizeString}`);
+
+  if (deal.bhk) parts.push(`*Configuration:* ${deal.bhk} BHK`);
+  if (deal.floorPreference) {
+    const { min, max } = deal.floorPreference;
+    let floorStr = '';
+    if (min && max) floorStr = `${min} to ${max} Floor`;
+    else if (max === 0) floorStr = 'Ground Floor';
+    else if (max) floorStr = `Up to ${max}th Floor`;
+    else if (min) floorStr = `Above ${min}th Floor`;
+    if (floorStr) parts.push(`*Floor:* ${floorStr}`);
+  }
+  if (deal.facing) parts.push(`*Facing:* ${deal.facing}`);
+  if (deal.possessionStatus) parts.push(`*Possession:* ${deal.possessionStatus === 'ready_to_move' ? 'Ready to Move' : 'Under Construction'}`);
+  if (deal.landUse) parts.push(`*Land Use:* ${deal.landUse}`);
+
+  if (deal.note) {
+    parts.push(`\n_Note: ${deal.note}_`);
+  }
+  
+  return parts.join('\n');
+}
+

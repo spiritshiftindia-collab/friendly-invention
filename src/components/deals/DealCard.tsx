@@ -11,13 +11,18 @@ import { useBookings } from '@/context/BookingContext';
 import { useToast } from '@/hooks/use-toast';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { formatDate } from '@/lib/utils';
+import { formatDate, formatDealForWhatsApp } from '@/lib/utils';
 import { Badge } from '../ui/badge';
 import { EditDealSheet } from './EditDealSheet';
 
 interface DealCardProps {
     deal: Deal;
 }
+
+const WhatsAppIcon = (props: React.SVGProps<SVGSVGElement>) => (
+    <svg viewBox="0 0 32 32" className="h-4 w-4" {...props}><path d=" M19.11 17.205c-.372 0-1.088 1.39-1.088 1.39s-.213.575-.327.575c-.114 0-.575-.213-.575-.213s-1.523-1.45-1.523-1.45c-.114 0-.228.114-.342.114-.114 0-.228-.114-.228-.114s-1.14-1.254-1.14-1.254c-.114 0-.228.114-.342.114-.114 0-.228-.114-.228-.114s-.687-.687-.687-.687c-.114 0-.228.114-.342.114-.114 0-.228-.114-.228-.114s-.455-.455-.455-.455c-.114 0-.228.114-.342.114s-.228-.114-.228-.114s-.228-.228-.228-.228c0-.114.114-.228.114-.228s.228-.228.228-.228c.114 0 .228-.114.342-.114s.228.114.228.114s.455.455.455.455c.114 0 .228-.114.342-.114s.228.114.228.114s.687.687.687.687c.114 0 .228-.114.342-.114s.228.114.228.114s1.14 1.254 1.14 1.254c.114 0 .228-.114.342-.114s.228.114.228.114s1.523 1.45 1.523 1.45c.114 0 .228-.114.327-.114s.213-.575.213-.575s1.088-1.39 1.088-1.39c.114 0 .228.114.342.114s.228-.114.228-.114s.228-.228.228-.228c0-.114-.114-.228-.114-.228s-.228-.228-.228-.228c-.114 0-.228.114-.342.114s-.228.114-.228.114z M16 4.438c-6.39 0-11.563 5.173-11.563 11.563 0 2.438.762 4.706 2.138 6.643l-1.45 4.35 4.463-1.45c1.85.913 3.913 1.425 6.075 1.425 6.39 0 11.563-5.173 11.563-11.563s-5.173-11.563-11.563-11.563z M16 26.125c-2.025 0-3.925-.563-5.55-1.563l-.425-.25-4.125 1.35 1.375-4-.275-.45c-1.125-1.763-1.788-3.838-1.788-6.025 0-5.463 4.438-9.9 9.9-9.9s9.9 4.438 9.9 9.9-4.438 9.9-9.9 9.9z" fill="currentColor"></path></svg>
+);
+
 
 const formatCurrencyShort = (value: number) => {
   if (value >= 10000000) return `₹${(value / 10000000).toFixed(1)}Cr`;
@@ -62,6 +67,13 @@ export function DealCard({ deal }: DealCardProps) {
             setIsDeleting(false);
             setIsAlertOpen(false);
         }
+    }
+
+    const handleWhatsAppShare = () => {
+        const message = formatDealForWhatsApp(deal);
+        const encodedMessage = encodeURIComponent(message);
+        const whatsappUrl = `https://wa.me/?text=${encodedMessage}`;
+        window.open(whatsappUrl, '_blank');
     }
 
     const cardTitle = useMemo(() => {
@@ -194,9 +206,12 @@ export function DealCard({ deal }: DealCardProps) {
                     </div>
                 ) : null}
             </CardContent>
-            <CardFooter className="bg-muted/50 p-2 border-t">
+            <CardFooter className="bg-muted/50 p-2 border-t flex gap-2">
                  <Button variant="secondary" size="sm" className="w-full" onClick={() => setIsEditSheetOpen(true)}>
                     Add/View Details
+                </Button>
+                <Button variant="outline" size="sm" className="w-full gap-2" onClick={handleWhatsAppShare}>
+                    <WhatsAppIcon /> Share
                 </Button>
             </CardFooter>
         </Card>
