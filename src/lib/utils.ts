@@ -260,7 +260,7 @@ export function formatDealForWhatsApp(deal: Deal): string {
   parts.push(`*${title}*`);
   
   const location = [deal.location, deal.city, deal.state].filter(Boolean).join(', ');
-  if (location) parts.push(`*Location:* ${location}`);
+  if (location) parts.push(`📍 *Location:* ${location}`);
 
   const budgetString = (() => {
     if (!deal.budget) return null;
@@ -272,7 +272,7 @@ export function formatDealForWhatsApp(deal: Deal): string {
     if (deal.budget.min) return `From ₹${(deal.budget.min / 100000).toFixed(0)}L`;
     return null;
   })();
-  if (budgetString) parts.push(`*Budget:* ${budgetString}`);
+  if (budgetString) parts.push(`💰 *Budget:* ${budgetString}`);
 
   const sizeString = (() => {
     if (!deal.size) return null;
@@ -282,9 +282,9 @@ export function formatDealForWhatsApp(deal: Deal): string {
     else if (deal.size.min) mainStr = `>= ${deal.size.min} sqft`;
     return mainStr;
   })();
-  if (sizeString) parts.push(`*Size:* ${sizeString}`);
+  if (sizeString) parts.push(`📏 *Size:* ${sizeString}`);
 
-  if (deal.bhk) parts.push(`*Configuration:* ${deal.bhk} BHK`);
+  if (deal.bhk) parts.push(`🏠 *Configuration:* ${deal.bhk} BHK`);
   if (deal.floorPreference) {
     const { min, max } = deal.floorPreference;
     let floorStr = '';
@@ -292,16 +292,11 @@ export function formatDealForWhatsApp(deal: Deal): string {
     else if (max === 0) floorStr = 'Ground Floor';
     else if (max) floorStr = `Up to ${max}th Floor`;
     else if (min) floorStr = `Above ${min}th Floor`;
-    if (floorStr) parts.push(`*Floor:* ${floorStr}`);
+    if (floorStr) parts.push(`🔼 *Floor:* ${floorStr}`);
   }
-  if (deal.facing) parts.push(`*Facing:* ${deal.facing}`);
-  if (deal.possessionStatus) parts.push(`*Possession:* ${deal.possessionStatus === 'ready_to_move' ? 'Ready to Move' : 'Under Construction'}`);
-  if (deal.landUse) parts.push(`*Land Use:* ${deal.landUse}`);
-
-  if (deal.note) {
-    parts.push(`\n_Note: ${deal.note}_`);
-  }
+  if (deal.facing) parts.push(`🧭 *Facing:* ${deal.facing}`);
+  if (deal.possessionStatus) parts.push(`✅ *Possession:* ${deal.possessionStatus === 'ready_to_move' ? 'Ready to Move' : 'Under Construction'}`);
+  if (deal.landUse) parts.push(`📄 *Land Use:* ${deal.landUse}`);
   
   return parts.join('\n');
 }
-
