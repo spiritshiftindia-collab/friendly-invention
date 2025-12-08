@@ -60,7 +60,7 @@ const DesktopView = ({ sortedData, requestSort }: { sortedData: AgentPerformance
             </TableHeader>
             <TableBody>
               {sortedData.length > 0 ? sortedData.map((item) => {
-                const totalCommission = item.earnedCommission + item.pendingCommission;
+                const totalCommission = (item.earnedCommission || 0) + (item.pendingCommission || 0);
                 return (
                     <TableRow key={item.id + item.name}>
                     <TableCell className="font-medium">{item.name}</TableCell>
