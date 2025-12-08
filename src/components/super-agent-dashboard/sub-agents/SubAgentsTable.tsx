@@ -1,6 +1,6 @@
 
 
-'use client';
+"use client";
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
@@ -21,6 +21,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useIsMobile } from "@/hooks/use-is-mobile";
 import { Separator } from "@/components/ui/separator";
 import { formatDate } from "@/lib/utils";
+import { useSortableData } from "@/hooks/use-sortable-data";
 
 interface SubAgentTableProps {
   data: AgentPerformanceData[];
@@ -133,48 +134,11 @@ const MobileView = ({ sortedData }: { sortedData: AgentPerformanceData[] }) => {
 
 export function SubAgentsTable({ data }: SubAgentTableProps) {
   const isMobile = useIsMobile();
-  const [sortConfig, setSortConfig] = useState<{ key: keyof AgentPerformanceData | 'totalCommission'; direction: 'asc' | 'desc' } | null>({ key: "earnedCommission", direction: "desc" });
+  const { sortedData, requestSort } = useSortableData(data, { key: "earnedCommission", direction: "desc" });
   
   if (isMobile === undefined) {
     return null;
   }
-
-  const sortedData = useMemo(() => {
-    return [...data].sort((a, b) => {
-        if (!sortConfig) return 0;
-        const { key, direction } = sortConfig;
-        
-        let aVal, bVal;
-
-        if (key === 'totalCommission') {
-            aVal = a.earnedCommission + a.pendingCommission;
-            bVal = b.earnedCommission + b.pendingCommission;
-        } else {
-            aVal = a[key as keyof AgentPerformanceData];
-            bVal = b[key as keyof AgentPerformanceData];
-        }
-
-        if (aVal === null || aVal === undefined) return 1;
-        if (bVal === null || bVal === undefined) return -1;
-        
-        if (typeof aVal === 'string' && typeof bVal === 'string') {
-            return direction === 'asc' ? aVal.localeCompare(bVal) : bVal.localeCompare(aVal);
-        }
-        
-        if (Number(aVal) < Number(bVal)) return direction === 'asc' ? -1 : 1;
-        if (Number(aVal) > Number(bVal)) return direction === 'asc' ? 1 : -1;
-        return 0;
-    });
-  }, [data, sortConfig]);
-
-  const requestSort = (key: keyof AgentPerformanceData | 'totalCommission') => {
-    let direction: 'asc' | 'desc' = 'asc';
-    if (sortConfig && sortConfig.key === key && sortConfig.direction === 'asc') {
-      direction = 'desc';
-    }
-    setSortConfig({ key, direction });
-  };
-
 
   return (
     <Card>
@@ -191,5 +155,3 @@ export function SubAgentsTable({ data }: SubAgentTableProps) {
     </Card>
   );
 }
-
-    
