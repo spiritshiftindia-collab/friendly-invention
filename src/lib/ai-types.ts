@@ -7,7 +7,7 @@
 
 import { z } from 'zod';
 import type { toTitleCase } from './utils'; // Assuming this utility exists for type-level reference if needed.
-import { PAYMENT_MODES, PropertyCategory } from './types';
+import { PAYMENT_MODES, PropertyCategory, PossessionStatus } from './types';
 
 // === findProjectAddress.ts ===
 export const FindProjectAddressInputSchema = z.object({
@@ -336,6 +336,7 @@ export const ExtractDealInfoFromTextOutputSchema = z.object({
     state: z.string().optional().describe("The state for the property location."),
     propertyCategory: z.enum(['residential', 'commercial', 'industrial']).optional().describe("The broad category of the property."),
     propertyType: z.string().optional().describe("The specific type of property (e.g., 'Apartment', 'Plot', 'Office Space')."),
+    possessionStatus: z.enum(['ready_to_move', 'under_construction']).optional().describe("The possession status of the property."),
     landUse: z.string().optional().describe("For plots, the designated land use (e.g., 'IT', 'Residential', 'Commercial')."),
     bhk: z.number().optional().describe("The number of bedrooms if mentioned (e.g., 3 for 3BHK)."),
     size: z.object({

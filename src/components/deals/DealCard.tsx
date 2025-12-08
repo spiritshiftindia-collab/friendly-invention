@@ -6,7 +6,7 @@ import type { Deal } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import { MoreHorizontal, Edit, Trash2, Archive, DollarSign, Pin, Building, Loader2, Home, Ruler, Compass, ArrowUp, ArrowDown } from 'lucide-react';
+import { MoreHorizontal, Edit, Trash2, Archive, DollarSign, Pin, Building, Loader2, Home, Ruler, Compass, ArrowUp, ArrowDown, Construction } from 'lucide-react';
 import { useBookings } from '@/context/BookingContext';
 import { useToast } from '@/hooks/use-toast';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -115,6 +115,13 @@ export function DealCard({ deal }: DealCardProps) {
         return null;
     }, [deal.floorPreference]);
 
+    const possessionStatus = useMemo(() => {
+        if (!deal.possessionStatus) return null;
+        if (deal.possessionStatus === 'ready_to_move') return { label: 'Ready to Move', icon: <Home size={16}/> };
+        if (deal.possessionStatus === 'under_construction') return { label: 'Under Construction', icon: <Construction size={16}/> };
+        return null;
+    }, [deal.possessionStatus]);
+
     return (
         <>
         <Card className="flex flex-col">
@@ -145,6 +152,7 @@ export function DealCard({ deal }: DealCardProps) {
                     <DetailItem icon={<Ruler size={16}/>} label="Size" value={sizeString} />
                     <DetailItem icon={<Building size={16}/>} label="Floor" value={floorString} />
                     <DetailItem icon={<Home size={16}/>} label="Property" value={deal.bhk ? `${deal.bhk} BHK ${deal.propertyType || ''}` : deal.propertyType} />
+                    {possessionStatus && <DetailItem icon={possessionStatus.icon} label="Status" value={possessionStatus.label} />}
                     <DetailItem icon={<Compass size={16}/>} label="Facing" value={deal.facing} />
                     {deal.propertyType === 'Plot' && deal.landUse && (
                         <DetailItem icon={<FileText size={16}/>} label="Land Use" value={deal.landUse} />

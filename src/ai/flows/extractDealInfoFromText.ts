@@ -36,6 +36,7 @@ const prompt = ai.definePrompt({
 5.  **Extract Property Details:**
     *   **propertyCategory:** Classify as 'residential', 'commercial', 'industrial'.
     *   **propertyType:** Extract specific types like 'Apartment', 'Plot', 'Villa', 'Shop', 'Office Space'.
+    *   **possessionStatus:** Determine if the property is 'ready_to_move' or 'under_construction'.
     *   **landUse:** If the property is a plot, identify its usage (e.g., "for IT purposes", "commercial land use").
     *   **bhk:** If a bedroom configuration is mentioned (e.g., '3BHK', '4-bedroom'), extract the number (e.g., 3, 4).
     *   **size:** If a size is mentioned (e.g., "1550 sqft", "2000 to 2200 square feet"), extract the min/max range.

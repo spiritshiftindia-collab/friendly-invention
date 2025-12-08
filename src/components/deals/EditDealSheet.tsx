@@ -7,7 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useBookings } from '@/context/BookingContext';
 import { useToast } from '@/hooks/use-toast';
-import { Deal } from '@/lib/types';
+import { Deal, PossessionStatus } from '@/lib/types';
 import { findProjectAddress } from '@/services/pdf-parser';
 
 import {
@@ -40,6 +40,7 @@ const formSchema = z.object({
   state: z.string().optional(),
   propertyCategory: z.enum(['residential', 'commercial', 'industrial']).optional(),
   propertyType: z.string().optional(),
+  possessionStatus: z.enum(['ready_to_move', 'under_construction']).optional(),
   bhk: z.coerce.number().optional(),
   size: z.object({
     min: z.coerce.number().optional(),
@@ -84,19 +85,20 @@ export function EditDealSheet({ deal, isOpen, onOpenChange }: EditDealSheetProps
     if (deal && isOpen) {
       form.reset({
         contactName: deal.contactName,
-        note: deal.note,
+        note: deal.note ?? '',
         budget: deal.budget,
-        projectName: deal.projectName,
-        location: deal.location,
-        city: deal.city,
-        state: deal.state,
+        projectName: deal.projectName ?? '',
+        location: deal.location ?? '',
+        city: deal.city ?? '',
+        state: deal.state ?? '',
         propertyCategory: deal.propertyCategory,
-        propertyType: deal.propertyType,
+        propertyType: deal.propertyType ?? '',
+        possessionStatus: deal.possessionStatus,
         bhk: deal.bhk,
         size: deal.size,
         floorPreference: deal.floorPreference,
-        facing: deal.facing,
-        landUse: deal.landUse,
+        facing: deal.facing ?? '',
+        landUse: deal.landUse ?? '',
       });
     }
   }, [deal, isOpen, form]);
@@ -170,10 +172,10 @@ export function EditDealSheet({ deal, isOpen, onOpenChange }: EditDealSheetProps
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
               <FormField control={form.control} name="contactName" render={({ field }) => (
-                <FormItem><FormLabel>Contact Name</FormLabel><FormControl><Input {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
+                <FormItem><FormLabel>Contact Name</FormLabel><FormControl><Input {...field} value={field.value ?? ""} /></FormControl><FormMessage /></FormItem>
               )}/>
               <FormField control={form.control} name="note" render={({ field }) => (
-                <FormItem><FormLabel>Note</FormLabel><FormControl><Textarea {...field} value={field.value ?? ''} /></FormControl><FormMessage /></FormItem>
+                <FormItem><FormLabel>Note</FormLabel><FormControl><Textarea {...field} value={field.value ?? ""} /></FormControl><FormMessage /></FormItem>
               )}/>
 
               <Separator />
@@ -193,7 +195,7 @@ export function EditDealSheet({ deal, isOpen, onOpenChange }: EditDealSheetProps
                   <FormLabel>Project Name</FormLabel>
                    <div className="flex items-center gap-2">
                         <FormControl>
-                            <Input placeholder="e.g. Gaur Siddhartham" {...field} value={field.value ?? ""} />
+                            <Input placeholder="e.g. Gulshan Avante" {...field} value={field.value ?? ""} />
                         </FormControl>
                         <Button type="button" variant="outline" size="icon" onClick={handleFindLocation} disabled={isFindingLocation}>
                             {isFindingLocation ? <Loader2 className="h-4 w-4 animate-spin"/> : <Search className="h-4 w-4" />}
@@ -204,13 +206,13 @@ export function EditDealSheet({ deal, isOpen, onOpenChange }: EditDealSheetProps
               )}/>
 
               <FormField control={form.control} name="location" render={({ field }) => (
-                <FormItem><FormLabel>Location / Area</FormLabel><FormControl><Input placeholder="e.g. Siddharth Vihar, NH-24" {...field} value={field.value ?? ""} /></FormControl><FormMessage /></FormItem>
+                <FormItem><FormLabel>Location / Area</FormLabel><FormControl><Input placeholder="e.g. Plot No. GH-05C, Sector 16B, Noida Extension" {...field} value={field.value ?? ""} /></FormControl><FormMessage /></FormItem>
               )}/>
 
 
               <div className="grid grid-cols-2 gap-4">
                 <FormField control={form.control} name="city" render={({ field }) => (
-                  <FormItem><FormLabel>City</FormLabel><FormControl><Input placeholder="e.g. Ghaziabad" {...field} value={field.value ?? ""} /></FormControl><FormMessage /></FormItem>
+                  <FormItem><FormLabel>City</FormLabel><FormControl><Input placeholder="e.g. Greater Noida" {...field} value={field.value ?? ""} /></FormControl><FormMessage /></FormItem>
                 )}/>
                 <FormField control={form.control} name="state" render={({ field }) => (
                   <FormItem><FormLabel>State</FormLabel><FormControl><Input placeholder="e.g. Uttar Pradesh" {...field} value={field.value ?? ""} /></FormControl><FormMessage /></FormItem>
@@ -229,6 +231,17 @@ export function EditDealSheet({ deal, isOpen, onOpenChange }: EditDealSheetProps
                     <FormItem><FormLabel>Property Type</FormLabel><FormControl><Input placeholder="e.g. Apartment, Plot, Office" {...field} value={field.value ?? ""} /></FormControl><FormMessage /></FormItem>
                 )}/>
               </div>
+
+               <FormField control={form.control} name="possessionStatus" render={({ field }) => (
+                <FormItem><FormLabel>Possession Status</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value ?? ''}><FormControl><SelectTrigger><SelectValue placeholder="Select status"/></SelectTrigger></FormControl>
+                        <SelectContent>
+                            <SelectItem value="ready_to_move">Ready to Move</SelectItem>
+                            <SelectItem value="under_construction">Under Construction</SelectItem>
+                        </SelectContent>
+                    </Select><FormMessage />
+                </FormItem>
+               )}/>
               
               {propertyType === 'Plot' && (
                 <FormField control={form.control} name="landUse" render={({ field }) => (

@@ -528,6 +528,7 @@ export interface Deal {
   state?: string;
   propertyCategory?: 'residential' | 'commercial' | 'industrial';
   propertyType?: string;
+  possessionStatus?: PossessionStatus;
   bhk?: number;
   size?: { min?: number, max?: number };
   floorPreference?: { min?: number, max?: number };
