@@ -6,7 +6,7 @@ import type { Deal } from '@/lib/types';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import { MoreHorizontal, Edit, Trash2, Archive, DollarSign, Pin, Building, Loader2, Home, Ruler, Compass, ArrowUp, ArrowDown, Construction } from 'lucide-react';
+import { MoreHorizontal, Edit, Trash2, Archive, DollarSign, Pin, Building, Loader2, Home, Ruler, Compass, ArrowUp, ArrowDown, Construction, FileText as FileTextIcon } from 'lucide-react';
 import { useBookings } from '@/context/BookingContext';
 import { useToast } from '@/hooks/use-toast';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -63,6 +63,31 @@ export function DealCard({ deal }: DealCardProps) {
             setIsAlertOpen(false);
         }
     }
+
+    const cardTitle = useMemo(() => {
+        if (deal.projectName) return deal.projectName;
+        if (deal.propertyType === 'Plot') {
+            const size = deal.size?.min || deal.size?.max;
+            const location = deal.location || deal.city;
+            if (size && location) {
+                 const gaj = Math.round(size / 9);
+                 return `${gaj} Gaj Plot in ${location}`;
+            }
+            if (size) return `${size} sq.ft. Plot`;
+            if (location) return `Plot in ${location}`;
+        }
+        if (deal.propertyType) return `${deal.bhk || ''} ${deal.bhk ? 'BHK' : ''} ${deal.propertyType}`;
+        return deal.contactName;
+    }, [deal]);
+    
+    const cardDescription = useMemo(() => {
+        const parts = [];
+        if (deal.projectName && deal.contactName) {
+            parts.push(deal.contactName);
+        }
+        parts.push(formatDate(deal.createdAt));
+        return parts.join(' • ');
+    }, [deal.contactName, deal.createdAt, deal.projectName]);
 
     const budgetString = useMemo(() => {
         if (!deal.budget) return null;
@@ -127,7 +152,7 @@ export function DealCard({ deal }: DealCardProps) {
         <Card className="flex flex-col">
             <CardHeader>
                 <div className="flex justify-between items-start">
-                    <CardTitle className="text-base font-bold">{deal.contactName}</CardTitle>
+                    <CardTitle className="text-base font-bold">{cardTitle}</CardTitle>
                      <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                             <Button variant="ghost" size="icon" className="h-8 w-8 -mr-2 -mt-2"><MoreHorizontal className="h-4 w-4" /></Button>
@@ -142,7 +167,7 @@ export function DealCard({ deal }: DealCardProps) {
                     </DropdownMenu>
                 </div>
                  <CardDescription className="text-xs">
-                    {formatDate(deal.createdAt)}
+                    {cardDescription}
                 </CardDescription>
             </CardHeader>
             <CardContent className="flex-grow space-y-4">
@@ -155,14 +180,13 @@ export function DealCard({ deal }: DealCardProps) {
                     {possessionStatus && <DetailItem icon={possessionStatus.icon} label="Status" value={possessionStatus.label} />}
                     <DetailItem icon={<Compass size={16}/>} label="Facing" value={deal.facing} />
                     {deal.propertyType === 'Plot' && deal.landUse && (
-                        <DetailItem icon={<FileText size={16}/>} label="Land Use" value={deal.landUse} />
+                        <DetailItem icon={<FileTextIcon size={16}/>} label="Land Use" value={deal.landUse} />
                     )}
                  </div>
                  {(deal.projectName || deal.location || deal.city || deal.state) ? (
                      <div className="flex items-start gap-2">
                         <Pin className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0"/>
                          <div className="flex flex-wrap gap-1">
-                            {deal.projectName && <Badge variant="default">{deal.projectName}</Badge>}
                             {deal.location && <Badge variant="secondary">{deal.location}</Badge>}
                             {deal.city && <Badge variant="outline">{deal.city}</Badge>}
                             {deal.state && <Badge variant="outline">{deal.state}</Badge>}
