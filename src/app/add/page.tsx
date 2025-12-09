@@ -4,8 +4,11 @@
 import React, { Suspense } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 
-// Lazy load the BookingForm component
-const BookingForm = React.lazy(() => import('@/components/booking/BookingForm'));
+// Lazy load the BookingForm component and correctly handle the named export.
+const BookingForm = React.lazy(() =>
+  import('@/components/booking/BookingForm').then(module => ({ default: module.BookingForm }))
+);
+
 
 function BookingFormLoading() {
   return (
