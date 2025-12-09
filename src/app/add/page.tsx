@@ -5,9 +5,7 @@ import React, { Suspense } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 
 // Lazy load the BookingForm component
-const BookingForm = React.lazy(() => 
-  import('@/components/booking/BookingForm').then(module => ({ default: module.BookingForm }))
-);
+const BookingForm = React.lazy(() => import('@/components/booking/BookingForm'));
 
 function BookingFormLoading() {
   return (
