@@ -14,15 +14,16 @@ import { useToast } from '@/hooks/use-toast';
 import { AddAgentSheet } from './AddAgentSheet';
 import type { Agent, AgentPerformanceData } from "@/lib/types";
 import Link from 'next/link';
+import { useIsMobile } from '@/hooks/use-is-mobile';
 
 export function AgentManagementTab() {
   const { agents, deleteAgent, useAgentPerformanceData } = useBookings();
   const allPerformanceData = useAgentPerformanceData();
-  const subAgentData = allPerformanceData.filter(d => !d.isSuperAgent && !d.isProject);
+  const isMobile = useIsMobile();
   
   const { toast } = useToast();
 
-  const [agentToDelete, setAgentToDelete] = useState<AgentPerformanceData | null>(null);
+  const [agentToDelete, setAgentToDelete] = useState<Agent | null>(null);
   const [agentToEdit, setAgentToEdit] = useState<Agent | null>(null);
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -46,7 +47,96 @@ export function AgentManagementTab() {
       setAgentToDelete(null);
     }
   };
+
+  const renderContent = () => {
+    if (agents.length === 0) {
+      return (
+        <div className="text-center p-10 text-muted-foreground">
+          <UserX className="mx-auto h-8 w-8 mb-2"/>
+          No agents found.
+        </div>
+      );
+    }
+    
+    if (isMobile) {
+      return (
+        <div className="space-y-4">
+            {agents.map(item => (
+                <Card key={item.id}>
+                    <CardHeader className="pb-4">
+                        <CardTitle className="text-base">{item.name}</CardTitle>
+                        <CardDescription>{(allPerformanceData.find(d => d.id === item.id)?.totalBookings || 0)} Booking(s)</CardDescription>
+                    </CardHeader>
+                    <CardFooter className="flex flex-col gap-2 p-2 bg-muted/50">
+                        <Button asChild variant="secondary" size="sm" className="w-full">
+                            <Link href={`/sub-agents/dashboard/${item.id}`}>
+                                Dashboard <ExternalLink className="ml-2 h-3 w-3"/>
+                            </Link>
+                        </Button>
+                        <div className="flex gap-2 w-full">
+                            <Button variant="outline" size="sm" className="flex-1" onClick={() => handleOpenSheet(item)}>
+                                <Edit className="mr-2 h-4 w-4"/> Edit
+                            </Button>
+                            <Button variant="destructive" size="sm" className="flex-1" onClick={() => setAgentToDelete(item)}>
+                                <Trash2 className="mr-2 h-4 w-4"/> Delete
+                            </Button>
+                        </div>
+                    </CardFooter>
+                </Card>
+            ))}
+        </div>
+      );
+    }
+
+    return (
+      <div className="rounded-md border">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Agent Name</TableHead>
+              <TableHead>Total Bookings</TableHead>
+              <TableHead>Agent ID</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {agents.map((agent) => (
+              <TableRow key={agent.id}>
+                <TableCell className="font-medium">{agent.name}</TableCell>
+                <TableCell>{(allPerformanceData.find(d => d.id === agent.id)?.totalBookings || 0)}</TableCell>
+                <TableCell className="font-mono text-xs">{agent.id}</TableCell>
+                <TableCell className="text-right flex items-center justify-end gap-1">
+                   <Button asChild variant="outline" size="sm">
+                       <Link href={`/sub-agents/dashboard/${agent.id}`}>
+                            View Dashboard
+                        </Link>
+                    </Button>
+                   <DropdownMenu>
+                     <DropdownMenuTrigger asChild>
+                       <Button variant="ghost" size="icon" className="h-8 w-8">
+                         <MoreHorizontal className="h-4 w-4" />
+                       </Button>
+                     </DropdownMenuTrigger>
+                     <DropdownMenuContent>
+                       <DropdownMenuItem onClick={() => handleOpenSheet(agent as Agent)}>
+                         <Edit className="mr-2 h-4 w-4" /> Edit
+                       </DropdownMenuItem>
+                       <DropdownMenuItem onClick={() => setAgentToDelete(agent)} className="text-destructive focus:text-destructive">
+                         <Trash2 className="mr-2 h-4 w-4" /> Delete Agent
+                       </DropdownMenuItem>
+                     </DropdownMenuContent>
+                   </DropdownMenu>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+    );
+  };
   
+  if (isMobile === undefined) return null;
+
   return (
     <>
       <Card>
@@ -60,89 +150,7 @@ export function AgentManagementTab() {
             </Button>
         </CardHeader>
         <CardContent>
-            {/* Mobile View: Cards */}
-            <div className="space-y-4 md:hidden">
-                {agents.length > 0 ? agents.map(item => (
-                    <Card key={item.id}>
-                        <CardHeader className="pb-4">
-                            <CardTitle className="text-base">{item.name}</CardTitle>
-                            <CardDescription>{(allPerformanceData.find(d => d.id === item.id)?.totalBookings || 0)} Booking(s)</CardDescription>
-                        </CardHeader>
-                        <CardFooter className="flex flex-col gap-2 p-2 bg-muted/50">
-                            <Button asChild variant="secondary" size="sm" className="w-full">
-                                <Link href={`/sub-agents/dashboard/${item.id}`}>
-                                    Dashboard <ExternalLink className="ml-2 h-3 w-3"/>
-                                </Link>
-                            </Button>
-                            <div className="flex gap-2 w-full">
-                                <Button variant="outline" size="sm" className="flex-1" onClick={() => handleOpenSheet(item)}>
-                                    <Edit className="mr-2 h-4 w-4"/> Edit
-                                </Button>
-                                <Button variant="destructive" size="sm" className="flex-1" onClick={() => setAgentToDelete(item)}>
-                                    <Trash2 className="mr-2 h-4 w-4"/> Delete
-                                </Button>
-                            </div>
-                        </CardFooter>
-                    </Card>
-                )) : (
-                     <div className="text-center p-10 text-muted-foreground">
-                       <UserX className="mx-auto h-8 w-8 mb-2"/>
-                       No agents found.
-                    </div>
-                )}
-            </div>
-
-            {/* Desktop View: Table */}
-            <div className="hidden rounded-md border md:block">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Agent Name</TableHead>
-                      <TableHead>Total Bookings</TableHead>
-                      <TableHead>Agent ID</TableHead>
-                      <TableHead className="text-right">Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {agents.length > 0 ? agents.map((agent) => (
-                      <TableRow key={agent.id}>
-                        <TableCell className="font-medium">{agent.name}</TableCell>
-                        <TableCell>{(allPerformanceData.find(d => d.id === agent.id)?.totalBookings || 0)}</TableCell>
-                        <TableCell className="font-mono text-xs">{agent.id}</TableCell>
-                        <TableCell className="text-right flex items-center justify-end gap-1">
-                           <Button asChild variant="outline" size="sm">
-                               <Link href={`/sub-agents/dashboard/${agent.id}`}>
-                                    View Dashboard
-                                </Link>
-                            </Button>
-                           <DropdownMenu>
-                             <DropdownMenuTrigger asChild>
-                               <Button variant="ghost" size="icon" className="h-8 w-8">
-                                 <MoreHorizontal className="h-4 w-4" />
-                               </Button>
-                             </DropdownMenuTrigger>
-                             <DropdownMenuContent>
-                               <DropdownMenuItem onClick={() => handleOpenSheet(agent as Agent)}>
-                                 <Edit className="mr-2 h-4 w-4" /> Edit
-                               </DropdownMenuItem>
-                               <DropdownMenuItem onClick={() => setAgentToDelete(agent)} className="text-destructive focus:text-destructive">
-                                 <Trash2 className="mr-2 h-4 w-4" /> Delete Agent
-                               </DropdownMenuItem>
-                             </DropdownMenuContent>
-                           </DropdownMenu>
-                        </TableCell>
-                      </TableRow>
-                    )) : (
-                      <TableRow>
-                        <TableCell colSpan={4} className="h-24 text-center text-muted-foreground">
-                           <UserX className="mx-auto h-8 w-8 mb-2"/>
-                           No agents found. Add them via the 'Add Agent' button.
-                        </TableCell>
-                      </TableRow>
-                    )}
-                  </TableBody>
-                </Table>
-            </div>
+            {renderContent()}
         </CardContent>
       </Card>
 
