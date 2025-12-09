@@ -56,11 +56,14 @@ export interface Milestone {
 export const PAYMENT_MODES = ["UPI", "Cheque", "RTGS", "Cash", "Bank Transfer", "Other"] as const;
 export type PaymentMode = (typeof PAYMENT_MODES)[number];
 
+export type PaymentCategory = 'payment_plan' | 'other_charges';
+
 export interface Payment {
   id: string;
   amount: number; // This is the net amount paid
   date: Date;
   mode: PaymentMode;
+  category?: PaymentCategory;
   payerName?: string | null; // Who made the payment (e.g., primary or joint buyer)
   payeeName?: string | null; // Who received the payment (e.g., specific seller in resale)
   notes?: string | null;

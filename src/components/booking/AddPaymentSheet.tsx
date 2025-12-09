@@ -8,7 +8,7 @@ import { z } from "zod";
 import { useBookings } from "@/context/BookingContext";
 import { useToast } from "@/hooks/use-toast";
 import { uploadFile } from "@/lib/storage";
-import { Booking, PaymentMode, PAYMENT_MODES, Buyer } from "@/lib/types";
+import { Booking, PaymentMode, PAYMENT_MODES, Buyer, PaymentCategory } from "@/lib/types";
 import { processPaymentReceipt, processTranscribedText } from "@/services/pdf-parser";
 
 import {
@@ -27,7 +27,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { SearchableDatePicker } from "@/components/ui/searchable-date-picker";
-import { Loader2, WandSparkles, Mic, PlusCircle } from "lucide-react";
+import { Loader2, WandSparkles, Mic, PlusCircle, IndianRupee, FileUp } from "lucide-react";
 import { Separator } from "../ui/separator";
 import { safeParseDate, toTitleCase } from "@/lib/utils";
 import { LedgerScanner } from "./LedgerScanner";
@@ -43,6 +43,7 @@ const formSchema = z.object({
   notes: z.string().optional(),
   linkedMilestoneId: z.string().optional(),
   paidTo: z.enum(['developer', 'seller']).optional(),
+  category: z.enum(['payment_plan', 'other_charges']).default('payment_plan'),
 }).refine(data => (data.amountPaidToDeveloper && data.amountPaidToDeveloper > 0) || (data.tdsDeposited && data.tdsDeposited > 0), {
   message: "Either amount paid or TDS deposited must be greater than zero.",
   path: ["amountPaidToDeveloper"], 
@@ -110,6 +111,7 @@ export function AddPaymentSheet({ booking, isOpen, onOpenChange }: AddPaymentShe
         mode: undefined,
         notes: "",
         linkedMilestoneId: undefined,
+        category: 'payment_plan',
         // Keep some fields for faster entry
         payerName: previousPayer,
         paidTo: previousPaidTo,
@@ -135,6 +137,7 @@ export function AddPaymentSheet({ booking, isOpen, onOpenChange }: AddPaymentShe
                     payeeName: booking.bookingType === 'resale' ? booking.resaleDetails?.previousOwnerName : undefined,
                     notes: "",
                     paidTo: booking.bookingType === 'resale' ? 'seller' : 'developer',
+                    category: 'payment_plan'
                 });
             }
         }
@@ -148,6 +151,13 @@ export function AddPaymentSheet({ booking, isOpen, onOpenChange }: AddPaymentShe
   const watchTds = form.watch("tdsDeposited");
   const totalDebit = useMemo(() => (Number(watchAmountDev) || 0) + (Number(watchTds) || 0), [watchAmountDev, watchTds]);
   const paidTo = form.watch("paidTo");
+  const paymentCategory = form.watch("category");
+
+  useEffect(() => {
+    if (paymentCategory === 'other_charges' && booking.bookingType === 'resale') {
+      form.setValue('paidTo', 'developer');
+    }
+  }, [paymentCategory, booking.bookingType, form]);
   
   const populateFormFromAi = (result: any) => {
     let fieldsExtractedCount = 0;
@@ -338,6 +348,7 @@ export function AddPaymentSheet({ booking, isOpen, onOpenChange }: AddPaymentShe
         tdsAmount: tdsAmount,
         grossAmount: grossAmount,
         paidTo: values.paidTo,
+        category: values.category,
       }],
       autoMatch ? undefined : values.linkedMilestoneId
     );
@@ -419,6 +430,22 @@ export function AddPaymentSheet({ booking, isOpen, onOpenChange }: AddPaymentShe
                     />
                     {receiptFile && <p className="text-sm text-muted-foreground mt-2 truncate">Selected: {receiptFile.name}</p>}
 
+                     <FormField
+                        control={form.control}
+                        name="category"
+                        render={({ field }) => (
+                            <FormItem className="space-y-3">
+                                <FormLabel>Payment For</FormLabel>
+                                <FormControl>
+                                    <RadioGroup onValueChange={field.onChange} value={field.value} className="flex gap-4">
+                                        <FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="payment_plan"/></FormControl><FormLabel>Demand Note / Payment Plan</FormLabel></FormItem>
+                                        <FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="other_charges"/></FormControl><FormLabel>Other Charges</FormLabel></FormItem>
+                                    </RadioGroup>
+                                </FormControl>
+                            </FormItem>
+                        )}
+                    />
+
                     {hasJointBuyer && buyer && (
                         <FormField
                             control={form.control}
@@ -455,7 +482,12 @@ export function AddPaymentSheet({ booking, isOpen, onOpenChange }: AddPaymentShe
                                 <FormItem className="space-y-3">
                                     <FormLabel>Payment Destination</FormLabel>
                                     <FormControl>
-                                        <RadioGroup onValueChange={field.onChange} value={field.value} className="flex gap-4">
+                                        <RadioGroup 
+                                            onValueChange={field.onChange} 
+                                            value={field.value} 
+                                            className="flex gap-4"
+                                            disabled={paymentCategory === 'other_charges'}
+                                        >
                                             <FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="developer"/></FormControl><FormLabel>To Developer</FormLabel></FormItem>
                                             <FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="seller"/></FormControl><FormLabel>To {sellerDisplayName}</FormLabel></FormItem>
                                         </RadioGroup>
@@ -578,39 +610,43 @@ export function AddPaymentSheet({ booking, isOpen, onOpenChange }: AddPaymentShe
                         </FormItem>
                     )}
                     />
-                    <div className="space-y-4 rounded-md border p-4">
-                        <div className="flex items-center justify-between">
-                            <div>
-                                <FormLabel>Auto-match Payment</FormLabel>
-                                <p className="text-sm text-muted-foreground">Automatically apply payment to the earliest due milestone.</p>
+
+                    {paymentCategory === 'payment_plan' && (
+                        <div className="space-y-4 rounded-md border p-4">
+                            <div className="flex items-center justify-between">
+                                <div>
+                                    <FormLabel>Auto-match Payment</FormLabel>
+                                    <p className="text-sm text-muted-foreground">Automatically apply payment to the earliest due milestone.</p>
+                                </div>
+                                <Switch checked={autoMatch} onCheckedChange={setAutoMatch} aria-label="Toggle auto-match payment" />
                             </div>
-                            <Switch checked={autoMatch} onCheckedChange={setAutoMatch} aria-label="Toggle auto-match payment" />
+                            {!autoMatch && (
+                                <FormField
+                                    control={form.control}
+                                    name="linkedMilestoneId"
+                                    render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Link to Milestone</FormLabel>
+                                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                        <FormControl>
+                                            <SelectTrigger>
+                                            <SelectValue placeholder="Select a milestone to pay against" />
+                                            </SelectTrigger>
+                                        </FormControl>
+                                        <SelectContent>
+                                            {pendingMilestones.length > 0 ? pendingMilestones.map(m => (
+                                            <SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>
+                                            )) : <p className="p-4 text-sm text-muted-foreground">No pending payment milestones.</p>}
+                                        </SelectContent>
+                                        </Select>
+                                        <FormMessage />
+                                    </FormItem>
+                                    )}
+                                />
+                            )}
                         </div>
-                        {!autoMatch && (
-                            <FormField
-                                control={form.control}
-                                name="linkedMilestoneId"
-                                render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Link to Milestone</FormLabel>
-                                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                    <FormControl>
-                                        <SelectTrigger>
-                                        <SelectValue placeholder="Select a milestone to pay against" />
-                                        </SelectTrigger>
-                                    </FormControl>
-                                    <SelectContent>
-                                        {pendingMilestones.length > 0 ? pendingMilestones.map(m => (
-                                        <SelectItem key={m.id} value={m.id}>{m.name}</SelectItem>
-                                        )) : <p className="p-4 text-sm text-muted-foreground">No pending payment milestones.</p>}
-                                    </SelectContent>
-                                    </Select>
-                                    <FormMessage />
-                                </FormItem>
-                                )}
-                            />
-                        )}
-                    </div>
+                    )}
+
                     <SheetFooter className="pt-4">
                         <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>Cancel</Button>
                         <div className="flex gap-2">

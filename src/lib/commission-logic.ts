@@ -220,6 +220,7 @@ export const recalculateMilestonesFromPayments = (
 ): Milestone[] => {
     // 1. Filter payments relevant to the current state of the booking
     const relevantPayments = (booking.payments || []).filter(p => {
+        if (p.category === 'other_charges') return false; // Exclude 'other_charges' from milestone calculations
         if (booking.bookingType === 'primary') return true;
         // Resale logic:
         if (p.paidBy === 'previous_owner') return false; // Ignore seller payments
@@ -323,5 +324,3 @@ export const recalculateMilestonesFromPayments = (
 
     return tempMilestones;
 };
-
-
