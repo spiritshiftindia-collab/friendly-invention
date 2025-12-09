@@ -9,7 +9,7 @@ import { z } from "zod";
 import { useBookings } from "@/context/BookingContext";
 import { useToast } from "@/hooks/use-toast";
 import { uploadFile } from "@/lib/storage";
-import { Booking, Payment, PaymentMode, PAYMENT_MODES, Buyer } from "@/lib/types";
+import { Booking, Payment, PaymentMode, PAYMENT_MODES, Buyer, PaymentCategory } from "@/lib/types";
 
 import {
   Sheet,
@@ -37,9 +37,11 @@ const formSchema = z.object({
   payerName: z.string().optional(),
   payeeName: z.string().optional(),
   mode: z.enum(PAYMENT_MODES, { required_error: "Payment mode is required." }),
+  referenceNumber: z.string().optional(),
   notes: z.string().optional(),
   linkedMilestoneId: z.string().optional(),
   paidTo: z.enum(['developer', 'seller']).optional(),
+  category: z.enum(['payment_plan', 'other_charges']).default('payment_plan'),
 }).refine(data => (data.amountPaidToDeveloper && data.amountPaidToDeveloper > 0) || (data.tdsDeposited && data.tdsDeposited > 0), {
   message: "Either amount paid or TDS deposited must be greater than zero.",
   path: ["amountPaidToDeveloper"], 
@@ -70,6 +72,7 @@ export function EditPaymentSheet({ booking, buyer, payment, isOpen, onOpenChange
   });
   
   const paidTo = form.watch("paidTo");
+  const paymentCategory = form.watch("category");
 
   useEffect(() => {
     if (payment && isOpen) {
@@ -80,12 +83,20 @@ export function EditPaymentSheet({ booking, buyer, payment, isOpen, onOpenChange
             payerName: payment.payerName || "",
             payeeName: payment.payeeName || "",
             mode: payment.mode,
+            referenceNumber: payment.referenceNumber || "",
             notes: payment.notes || "",
             linkedMilestoneId: payment.linkedMilestoneId || undefined,
             paidTo: payment.paidTo || (booking.bookingType === 'resale' ? 'seller' : 'developer'),
+            category: payment.category || 'payment_plan',
         });
     }
   }, [payment, isOpen, form, booking.bookingType]);
+
+  useEffect(() => {
+    if (paymentCategory === 'other_charges' && booking.bookingType === 'resale') {
+      form.setValue('paidTo', 'developer');
+    }
+  }, [paymentCategory, booking.bookingType, form]);
 
   const watchAmountDev = form.watch("amountPaidToDeveloper");
   const watchTds = form.watch("tdsDeposited");
@@ -119,6 +130,7 @@ export function EditPaymentSheet({ booking, buyer, payment, isOpen, onOpenChange
         payerName: values.payerName || null,
         payeeName: values.payeeName || null,
         mode: values.mode,
+        referenceNumber: values.referenceNumber || null,
         notes: values.notes || null,
         receipt: receiptDoc,
         linkedMilestoneId: values.linkedMilestoneId || null,
@@ -127,6 +139,7 @@ export function EditPaymentSheet({ booking, buyer, payment, isOpen, onOpenChange
         tdsAmount: tdsAmount,
         grossAmount: grossAmount,
         paidTo: booking.bookingType === 'resale' ? values.paidTo : 'developer',
+        category: values.category,
     };
     
     await updatePayment(booking.id, updatedPaymentData);
@@ -178,6 +191,38 @@ export function EditPaymentSheet({ booking, buyer, payment, isOpen, onOpenChange
                     </FormItem>
                     
                     <Separator/>
+
+                    <FormField
+                        control={form.control}
+                        name="category"
+                        render={({ field }) => (
+                            <FormItem className="space-y-3">
+                                <FormLabel>Payment For</FormLabel>
+                                <FormControl>
+                                    <RadioGroup onValueChange={field.onChange} value={field.value} className="flex gap-4">
+                                        <FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="payment_plan"/></FormControl><FormLabel>Demand Note / Payment Plan</FormLabel></FormItem>
+                                        <FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="other_charges"/></FormControl><FormLabel>Other Charges</FormLabel></FormItem>
+                                    </RadioGroup>
+                                </FormControl>
+                            </FormItem>
+                        )}
+                    />
+                    
+                    {paymentCategory === 'other_charges' && (
+                        <FormField
+                            control={form.control}
+                            name="notes"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>Charge Type</FormLabel>
+                                <FormControl>
+                                    <Input placeholder="e.g. Transfer Charges, NOC Fees" {...field} value={field.value ?? ""} />
+                                </FormControl>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                    )}
                     
                     {hasJointBuyer && buyer && (
                         <FormField
@@ -215,7 +260,12 @@ export function EditPaymentSheet({ booking, buyer, payment, isOpen, onOpenChange
                                     <FormItem className="space-y-3">
                                         <FormLabel>Payment Destination</FormLabel>
                                         <FormControl>
-                                            <RadioGroup onValueChange={field.onChange} value={field.value} className="flex gap-4">
+                                            <RadioGroup 
+                                                onValueChange={field.onChange} 
+                                                value={field.value} 
+                                                className="flex gap-4"
+                                                disabled={paymentCategory === 'other_charges'}
+                                            >
                                                 <FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="developer"/></FormControl><FormLabel>To Developer</FormLabel></FormItem>
                                                 <FormItem className="flex items-center space-x-2"><FormControl><RadioGroupItem value="seller"/></FormControl><FormLabel>To {sellerDisplayName}</FormLabel></FormItem>
                                             </RadioGroup>
@@ -326,18 +376,19 @@ export function EditPaymentSheet({ booking, buyer, payment, isOpen, onOpenChange
                     
                     <FormField
                     control={form.control}
-                    name="notes"
+                    name="referenceNumber"
                     render={({ field }) => (
                         <FormItem>
-                        <FormLabel>Notes (optional)</FormLabel>
+                        <FormLabel>Reference Number (optional)</FormLabel>
                         <FormControl>
-                            <Textarea placeholder="e.g. Cheque no. 12345, cleared on..." {...field} value={field.value ?? ""} />
+                            <Input placeholder="e.g. Cheque no. 12345, UTR..." {...field} value={field.value ?? ""} />
                         </FormControl>
                         <FormMessage />
                         </FormItem>
                     )}
                     />
-                     <FormField
+
+                    <FormField
                         control={form.control}
                         name="linkedMilestoneId"
                         render={({ field }) => (

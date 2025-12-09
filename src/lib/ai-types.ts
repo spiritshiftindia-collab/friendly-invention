@@ -228,7 +228,8 @@ export const ExtractPaymentInfoFromTextOutputSchema = z.object({
   mode: z.enum(PAYMENT_MODES).optional().describe("The mode of payment."),
   payerName: z.string().optional().describe("The name of the person who made the payment."),
   payeeName: z.string().optional().describe("The name of the person who received the payment."),
-  notes: z.string().optional().describe("Any other relevant details like reference numbers or purpose."),
+  referenceNumber: z.string().optional().describe("Any reference number mentioned like UTR or cheque number."),
+  notes: z.string().optional().describe("The reason for the payment if it is for 'Other Charges' (e.g. 'Transfer Fees', 'Maintenance')."),
 });
 export type ExtractPaymentInfoFromTextOutput = z.infer<typeof ExtractPaymentInfoFromTextOutputSchema>;
 

@@ -44,8 +44,10 @@ const prompt = ai.definePrompt({
 4.  **Extract Payee/Payer:**
     - Look for names mentioned with prepositions like "to [payee]" or "from [payer]".
     - Match these names against the provided context names if available.
-5.  **Extract Notes:**
-    - Capture any reference numbers (UTR, cheque number) or reasons for the payment.
+5.  **Extract Reference Number:**
+    - Capture any reference numbers (UTR, cheque number).
+6.  **Extract Notes:**
+    - If the user mentions what the payment is for (e.g., "for transfer charges", "maintenance payment"), extract this description.
 
 **Crucial Output Rules:**
 - Structure your response as a JSON object that strictly adheres to the provided schema.

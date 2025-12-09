@@ -40,7 +40,8 @@ const formSchema = z.object({
   payerName: z.string().optional(),
   payeeName: z.string().optional(),
   mode: z.enum(PAYMENT_MODES, { required_error: "Payment mode is required." }),
-  notes: z.string().optional(),
+  referenceNumber: z.string().optional(),
+  notes: z.string().optional(), // This is now for "Charge Type"
   linkedMilestoneId: z.string().optional(),
   paidTo: z.enum(['developer', 'seller']).optional(),
   category: z.enum(['payment_plan', 'other_charges']).default('payment_plan'),
@@ -109,6 +110,7 @@ export function AddPaymentSheet({ booking, isOpen, onOpenChange }: AddPaymentShe
         tdsDeposited: undefined,
         date: new Date(),
         mode: undefined,
+        referenceNumber: "",
         notes: "",
         linkedMilestoneId: undefined,
         category: 'payment_plan',
@@ -135,6 +137,7 @@ export function AddPaymentSheet({ booking, isOpen, onOpenChange }: AddPaymentShe
                     date: new Date(),
                     payerName: fetchedBuyer?.fullName,
                     payeeName: booking.bookingType === 'resale' ? booking.resaleDetails?.previousOwnerName : undefined,
+                    referenceNumber: "",
                     notes: "",
                     paidTo: booking.bookingType === 'resale' ? 'seller' : 'developer',
                     category: 'payment_plan'
@@ -202,9 +205,8 @@ export function AddPaymentSheet({ booking, isOpen, onOpenChange }: AddPaymentShe
       form.setValue('mode', result.mode, { shouldValidate: true });
       fieldsExtractedCount++;
     }
-    if (result.notes) {
-      const currentNotes = form.getValues('notes');
-      form.setValue('notes', currentNotes ? `${currentNotes}\\n${result.notes}` : result.notes, { shouldValidate: true });
+    if (result.notes) { // In older flows, notes might be reference number
+      form.setValue('referenceNumber', result.notes, { shouldValidate: true });
     }
 
     if (fieldsExtractedCount > 0) {
@@ -239,7 +241,15 @@ export function AddPaymentSheet({ booking, isOpen, onOpenChange }: AddPaymentShe
     try {
       const documentDataUri = await fileToDataUri(file);
       const result = await processPaymentReceipt(documentDataUri);
-      populateFormFromAi(result);
+      
+      // AI returns `notes` for reference number. Let's map it.
+      const mappedResult = {
+          ...result,
+          referenceNumber: result.notes,
+          notes: undefined,
+      };
+      
+      populateFormFromAi(mappedResult);
     } catch (error) {
       console.error("OCR failed:", error);
       toast({ title: "Scan Failed", description: "Could not scan the document. Please fill manually.", variant: "destructive" });
@@ -340,6 +350,7 @@ export function AddPaymentSheet({ booking, isOpen, onOpenChange }: AddPaymentShe
         payerName: values.payerName,
         payeeName: values.paidTo === 'seller' ? values.payeeName : 'Developer',
         mode: values.mode,
+        referenceNumber: values.referenceNumber,
         notes: values.notes,
         receipt: receiptDoc,
         linkedMilestoneId: values.linkedMilestoneId,
@@ -445,6 +456,22 @@ export function AddPaymentSheet({ booking, isOpen, onOpenChange }: AddPaymentShe
                             </FormItem>
                         )}
                     />
+                    
+                    {paymentCategory === 'other_charges' && (
+                        <FormField
+                            control={form.control}
+                            name="notes"
+                            render={({ field }) => (
+                                <FormItem>
+                                <FormLabel>Charge Type</FormLabel>
+                                <FormControl>
+                                    <Input placeholder="e.g. Transfer Charges, NOC Fees" {...field} value={field.value ?? ""} />
+                                </FormControl>
+                                <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                    )}
 
                     {hasJointBuyer && buyer && (
                         <FormField
@@ -599,12 +626,12 @@ export function AddPaymentSheet({ booking, isOpen, onOpenChange }: AddPaymentShe
 
                     <FormField
                     control={form.control}
-                    name="notes"
+                    name="referenceNumber"
                     render={({ field }) => (
                         <FormItem>
-                        <FormLabel>Notes (optional)</FormLabel>
+                        <FormLabel>Reference Number (optional)</FormLabel>
                         <FormControl>
-                            <Textarea placeholder="e.g. Cheque no. 12345, cleared on..." {...field} value={field.value ?? ""} />
+                            <Input placeholder="e.g. Cheque no. 12345, UTR..." {...field} value={field.value ?? ""} />
                         </FormControl>
                         <FormMessage />
                         </FormItem>

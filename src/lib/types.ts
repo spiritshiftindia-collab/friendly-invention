@@ -63,10 +63,11 @@ export interface Payment {
   amount: number; // This is the net amount paid
   date: Date;
   mode: PaymentMode;
-  category?: PaymentCategory;
+  category: PaymentCategory;
+  notes?: string | null; // For describing "Other Charges" like 'Transfer Fees'
+  referenceNumber?: string | null; // For UTR, cheque no., etc.
   payerName?: string | null; // Who made the payment (e.g., primary or joint buyer)
   payeeName?: string | null; // Who received the payment (e.g., specific seller in resale)
-  notes?: string | null;
   receipt?: { url: string; name: string } | null;
   linkedMilestoneId?: string | null;
   linkedMilestoneName?: string | null;
@@ -488,7 +489,7 @@ export interface AgentShare {
   notes?: string;
   viewCounters?: {
       link: number;
-      network: number;
+      network: 0;
   };
   
   accessList?: string[];

@@ -156,8 +156,8 @@ export function PaymentsManager({ booking, buyer, onAddPayment }: PaymentsManage
                 <TableHead>Date</TableHead>
                 <TableHead>Paid By</TableHead>
                 <TableHead>Paid To</TableHead>
+                <TableHead>Details</TableHead>
                 <TableHead>Gross Amount</TableHead>
-                <TableHead>Applied To</TableHead>
                 <TableHead>Receipt</TableHead>
                 <TableHead className="text-right w-[80px]">Actions</TableHead>
               </TableRow>
@@ -185,11 +185,15 @@ export function PaymentsManager({ booking, buyer, onAddPayment }: PaymentsManage
                                 </span>
                             </div>
                         </TableCell>
+                         <TableCell className="text-sm">
+                            {payment.category === 'other_charges' ? (
+                                <Badge variant="outline">{payment.notes || 'Other Charges'}</Badge>
+                            ) : (
+                                <span className="text-muted-foreground">{payment.linkedMilestoneName || 'Auto-matched'}</span>
+                            )}
+                        </TableCell>
                         <TableCell className="font-semibold">
                             <span>₹{(payment.grossAmount ?? payment.amount ?? 0).toLocaleString('en-IN')}</span>
-                        </TableCell>
-                        <TableCell className="text-sm text-muted-foreground">
-                            {payment.linkedMilestoneName || <Badge variant="outline">Auto-matched</Badge>}
                         </TableCell>
                         <TableCell>
                             {payment.receipt ? (

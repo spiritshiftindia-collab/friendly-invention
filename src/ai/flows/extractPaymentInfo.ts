@@ -44,10 +44,10 @@ const prompt = ai.definePrompt({
     *   Look for "Cheque", "UPI", "RTGS", "NEFT", "IMPS".
     *   If no specific mode is found but it's a bank transfer, use "Bank Transfer".
 
-5.  **Extract Key Reference Number (Notes):**
+5.  **Extract Key Reference Number (referenceNumber):**
     *   This is the MOST IMPORTANT reference number on the receipt. Your priority is to find the **UTR number** (Unique Transaction Reference). It is often a long alphanumeric string.
     *   If no UTR is present, look for a "Cheque Number", "Transaction ID", or "Reference No.".
-    *   Extract only this single, most important reference number into the \`notes\` field.
+    *   Extract only this single, most important reference number into the \`referenceNumber\` field.
 
 **Crucial Output Rules:**
 - Structure your response as a single JSON object that strictly adheres to the provided schema.
