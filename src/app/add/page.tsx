@@ -1,11 +1,11 @@
-
 'use client';
 
 import React, { Suspense } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { BookingForm } from '@/components/booking/BookingForm';
 
-// Lazy load the BookingForm component and correctly handle the named export.
-const BookingForm = React.lazy(() =>
+// Lazy load the BookingForm component
+const LazyBookingForm = React.lazy(() =>
   import('@/components/booking/BookingForm').then(module => ({ default: module.BookingForm }))
 );
 
@@ -32,8 +32,7 @@ export default function AddBookingPage() {
           Add New Booking
         </h1>
         <p className="text-sm text-muted-foreground mt-2">
-          Upload a PDF application form to get started, or fill in the details
-          manually.
+          Select a booking type and either fill in the details manually or use the AI scanner to extract information from documents.
         </p>
       </div>
       <Suspense fallback={<BookingFormLoading />}>

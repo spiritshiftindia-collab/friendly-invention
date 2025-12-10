@@ -22,7 +22,6 @@ export function Sidebar() {
     { href: '/home', label: 'Home', icon: Home },
     { href: '/', label: 'Bookings', icon: BookOpen, exact: true },
     { href: '/deals', label: 'Deals', icon: Handshake },
-    { href: '/intelligence-extractor', label: 'Doc Intelligence', icon: WandSparkles },
     { href: '/invoices', label: 'Invoices', icon: FileText },
     { href: '/reports', label: 'Reports', icon: BarChart },
     { href: '/network', label: 'Network', icon: Share2 },
