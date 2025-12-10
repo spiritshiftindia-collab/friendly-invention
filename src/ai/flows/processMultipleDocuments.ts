@@ -55,7 +55,7 @@ Document List:
 {{/each}}
 
 Classify each document based on its content and format. Possible types are: BookingForm, CustomerLedger, CostSheet, PaymentReceipt, ResaleAgreement, AgreementToSell, Other.
-An "Agreement to Sell" is a primary sale document between a developer and a first-time buyer. A "ResaleAgreement" is between a previous owner and a new buyer.`,
+An "Agreement to Sell" is a primary sale document between a developer and a first-time buyer. A "ResaleAgreement" is between a previous owner and a new buyer. A "CustomerLedger" is a statement of account showing payments made.`,
 });
 
 
@@ -79,6 +79,9 @@ const processMultipleDocumentsFlow = ai.defineFlow(
     const classifiedDocs = classificationResult.output?.documents || [];
 
     let consolidatedData: ProcessBookingFormOutput = input.existingData || {};
+    let bookingFormResults: ProcessBookingFormOutput[] = [];
+    let agreementResults: any[] = [];
+    let ledgerResult: any = null;
 
     // Step 2: Run specialized extractors based on classification
     const processingPromises = classifiedDocs.map(async (doc) => {
@@ -89,13 +92,15 @@ const processMultipleDocumentsFlow = ai.defineFlow(
             switch (doc.type) {
                 case 'BookingForm':
                 case 'CostSheet':
-                    return await processBookingForm({ pdfDataUri: docUri });
+                    const bfResult = await processBookingForm({ pdfDataUri: docUri });
+                    bookingFormResults.push(bfResult);
+                    break;
                 
                 case 'AgreementToSell':
                 case 'ResaleAgreement':
                     const agreementResult = await extractAgreementInfo({ pdfDataUri: docUri });
                     // Map agreement output to the main ProcessBookingFormOutput schema
-                    return {
+                    agreementResults.push({
                         buyer_fullName: agreementResult.buyerName,
                         jointBuyer_fullName: agreementResult.jointBuyerName,
                         projectName: agreementResult.projectName,
@@ -104,14 +109,12 @@ const processMultipleDocumentsFlow = ai.defineFlow(
                         resale_sellerName: agreementResult.sellerName,
                         resale_jointSellerName: agreementResult.jointSellerName,
                         financials_totalCostWithTax: agreementResult.totalConsideration,
-                    };
+                    });
+                    break;
                     
                 case 'CustomerLedger':
-                    const ledgerResult = await extractLedgerPayments({ documentDataUri: docUri });
-                    // Explicitly map the totalCostWithTax from the ledger result
-                    return {
-                        financials_totalCostWithTax: ledgerResult.totalCostWithTax
-                    };
+                    ledgerResult = await extractLedgerPayments({ documentDataUri: docUri });
+                    break;
                 default:
                     return null;
             }
@@ -121,25 +124,36 @@ const processMultipleDocumentsFlow = ai.defineFlow(
         }
     });
 
-    const allResults = await Promise.all(processingPromises);
+    await Promise.all(processingPromises);
     
     // Step 3: Merge all results intelligently
-    allResults.forEach(result => {
-        if (result) {
-            consolidatedData = deepmerge(consolidatedData, result);
-        }
-    });
+    // Order of precedence: Booking Forms -> Agreements -> Ledger
     
+    // Merge all booking form results first
+    if (bookingFormResults.length > 0) {
+        consolidatedData = deepmerge(...bookingFormResults);
+    }
+    
+    // Then merge agreement results on top. Agreement data is often more accurate for names/prices.
+    if (agreementResults.length > 0) {
+        consolidatedData = deepmerge(consolidatedData, ...agreementResults);
+    }
+    
+    // Finally, merge ledger data. Ledger is the source of truth for total cost.
+    if (ledgerResult) {
+        consolidatedData = deepmerge(consolidatedData, {
+             financials_totalCostWithTax: ledgerResult.totalCostWithTax
+        });
+    }
+
     // Step 4: Post-processing and cleanup
-    if (consolidatedData.buyer_fullName) {
-        consolidatedData.buyer_fullName = toTitleCase(consolidatedData.buyer_fullName);
-    }
-    if (consolidatedData.jointBuyer_fullName) {
-        consolidatedData.jointBuyer_fullName = toTitleCase(consolidatedData.jointBuyer_fullName);
-    }
-    if (consolidatedData.projectName) {
-        consolidatedData.projectName = toTitleCase(consolidatedData.projectName);
-    }
+    const cleanAndTitleCase = (name: string | undefined) => name ? toTitleCase(name) : undefined;
+    
+    consolidatedData.buyer_fullName = cleanAndTitleCase(consolidatedData.buyer_fullName);
+    consolidatedData.jointBuyer_fullName = cleanAndTitleCase(consolidatedData.jointBuyer_fullName);
+    consolidatedData.resale_sellerName = cleanAndTitleCase(consolidatedData.resale_sellerName);
+    consolidatedData.resale_jointSellerName = cleanAndTitleCase(consolidatedData.resale_jointSellerName);
+    consolidatedData.projectName = cleanAndTitleCase(consolidatedData.projectName);
     
     return consolidatedData;
   }
