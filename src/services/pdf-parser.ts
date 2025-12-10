@@ -11,12 +11,12 @@ import { extractPaymentInfoFromText } from '@/ai/flows/extractPaymentInfoFromTex
 import { findProjectAddress as findProjectAddressFlow } from '@/ai/flows/findProjectAddress';
 import { extractBookingInfoFromText } from '@/ai/flows/extractBookingInfoFromText';
 import { generateMilestones as generateMilestonesFlow } from '@/ai/flows/generateMilestones';
-import { extractAgreementInfo as extractAgreementInfoFlow } from '@/ai/flows/extractAgreementInfo';
 import { extractIdInfo as extractIdInfoFlow } from '@/ai/flows/extractIdInfo';
 import { format, isAfter } from 'date-fns';
 import { safeParseDate, toTitleCase, sanitizeForFirestore } from '@/lib/utils';
 import type { ProcessBookingFormOutput, ExtractPaymentInfoOutput, ExtractLedgerPaymentsOutput, ExtractPaymentInfoFromTextOutput, FindProjectAddressOutput, GenerateMilestonesOutput, ExtractAgreementInfoOutput, ExtractAgreementInfoInput, ExtractIdInfoOutput, ExtractIdInfoInput } from '@/lib/ai-types';
 import { processMultipleDocuments } from '@/ai/flows/processMultipleDocuments';
+import { extractAgreementInfo } from '@/ai/flows/extractAgreementInfo';
 
 
 /**
@@ -162,24 +162,6 @@ export async function scanPaymentPlan(pdfDataUri: string): Promise<GenerateMiles
     const errorMessage = error instanceof Error ? error.message : "An unknown error occurred during AI processing.";
     throw new Error(`Failed to scan payment plan: ${errorMessage}`);
   }
-}
-
-/**
- * Extracts key information from a property sale agreement.
- * @param input The PDF file of a sale agreement as a data URI and its content type.
- * @returns The extracted sale information.
- */
-export async function extractAgreementInfo(input: ExtractAgreementInfoInput): Promise<ExtractAgreementInfoOutput> {
-    try {
-        console.log("Calling extractAgreementInfo flow...");
-        const result = await extractAgreementInfoFlow(input);
-        console.log("extractAgreementInfo successful.");
-        return result;
-    } catch (error) {
-        console.error("Error in agreement info extraction service:", error);
-        const errorMessage = error instanceof Error ? error.message : "An unknown error occurred during AI processing.";
-        throw new Error(`Failed to extract agreement info: ${errorMessage}`);
-    }
 }
 
 /**

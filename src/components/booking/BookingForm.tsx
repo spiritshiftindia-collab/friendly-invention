@@ -58,7 +58,6 @@ import { ProcessBookingFormOutputSchema, ProcessBookingFormOutput, ExtractAgreem
 import { addDays } from "date-fns";
 
 import { findProjectAddress } from "@/services/pdf-parser";
-import { extractAgreementInfo } from "@/ai/flows/extractAgreementInfo";
 import { extractIdInfo } from "@/ai/flows/extractIdInfo";
 import { processMultipleDocuments } from "@/ai/flows/processMultipleDocuments";
 import { SearchComboBox } from "./SearchComboBox";
@@ -204,6 +203,8 @@ const fileToDataUri = (file: File): Promise<string> => {
 
 type ScanTarget = 'primary-buyer' | 'joint-buyer' | 'seller' | 'joint-seller';
 
+type ScanStep = 'idle' | 'primary' | 'secondary' | 'complete';
+
 export function BookingForm() {
   const { addBooking, projects, buyers, addDocumentToBooking } = useBookings();
   const { user } = useAuth();
@@ -212,17 +213,17 @@ export function BookingForm() {
   const [isProcessing, setIsProcessing] = useState(false);
   
   const applicationFormInputRef = useRef<HTMLInputElement>(null);
-  const resaleAgreementInputRef = useRef<HTMLInputElement>(null);
   const idScanInputRef = useRef<HTMLInputElement>(null);
   const recognitionRef = useRef<any>(null);
   
-  const [applicationFormFile, setApplicationFormFile] = useState<File | null>(null);
   const [scannedDocuments, setScannedDocuments] = useState<DocType[]>([]);
   const [showFinancialWarning, setShowFinancialWarning] = useState(false);
   const [buyerToFill, setBuyerToFill] = useState<{data: Buyer, type: 'primary' | 'joint'} | null>(null);
   const [isFindingAddress, setIsFindingAddress] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [scanTarget, setScanTarget] = useState<ScanTarget | null>(null);
+  const [scanStep, setScanStep] = useState<ScanStep>('idle');
+  const [uploadedDocURIs, setUploadedDocURIs] = useState<string[]>([]);
   
   const isBusy = isProcessing || isFindingAddress || isListening;
 
@@ -251,6 +252,13 @@ export function BookingForm() {
   
   const bookingType = form.watch("bookingType");
   const hasJointBuyer = !!form.watch("buyer.jointBuyer.fullName");
+  
+  useEffect(() => {
+    // Reset scan state when booking type changes
+    setScanStep('idle');
+    setUploadedDocURIs([]);
+    setShowFinancialWarning(false);
+  }, [bookingType]);
 
   const processAndSetFormData = useCallback((data: ProcessBookingFormOutput) => {
     const parsedData = ProcessBookingFormOutputSchema.partial().safeParse(data);
@@ -310,7 +318,7 @@ export function BookingForm() {
     
     dataMapping.forEach(item => {
         if (item.value !== undefined && item.value !== null && item.value !== '') {
-            form.setValue(item.path as any, item.value, { shouldValidate: true });
+            form.setValue(item.path as any, item.value, { shouldValidate: true, shouldDirty: true });
         }
     });
 
@@ -357,20 +365,29 @@ export function BookingForm() {
     }
   }, [form, toast]);
   
-  const runPrimaryAIExtraction = useCallback(async (file: File) => {
+  const handleFileScan = useCallback(async (file: File) => {
     setIsProcessing(true);
-    setApplicationFormFile(file);
-    toast({ title: "Scanning Application Form...", description: "This may take a moment." });
+    toast({ title: "Scanning Documents...", description: "This may take a moment." });
     try {
         const pdfDataUri = await fileToDataUri(file);
-        
-        const result = await processMultipleDocuments({ documentDataUris: [pdfDataUri] });
+        const currentURIs = [...uploadedDocURIs, pdfDataUri];
+        setUploadedDocURIs(currentURIs);
+
+        const result = await processMultipleDocuments({ documentDataUris: currentURIs, existingData: form.getValues() });
         
         processAndSetFormData(result);
         
-        const financials = result;
-        if (!financials.financials_netBasicCost || !financials.financials_totalCostWithTax) {
-            setShowFinancialWarning(true);
+        if (bookingType === 'resale') {
+            if (!result.financials_totalCostWithTax && !result.milestones) {
+                setScanStep('secondary'); // Prompt for the next doc
+            } else {
+                setScanStep('complete');
+            }
+        } else { // Primary sale
+             if (!result.financials_netBasicCost || !result.financials_totalCostWithTax) {
+                setShowFinancialWarning(true);
+             }
+             setScanStep('complete');
         }
         
         toast({ title: "Scan Complete!", description: "AI has pre-filled the form. Please review all details." });
@@ -378,76 +395,12 @@ export function BookingForm() {
     } catch (error) {
         const errorMessage = error instanceof Error ? error.message : "An unknown error occurred.";
         toast({ title: "AI Processing Error", description: errorMessage, variant: "destructive" });
+        setScanStep('idle');
     } finally {
         setIsProcessing(false);
     }
-  }, [toast, processAndSetFormData]);
+  }, [toast, processAndSetFormData, uploadedDocURIs, form, bookingType]);
 
-  const runResaleAIExtraction = useCallback(async (file: File) => {
-    setIsProcessing(true);
-    toast({ title: "Scanning Resale Agreement...", description: "Extracting key details." });
-    try {
-      const pdfDataUri = await fileToDataUri(file);
-      const result: ExtractAgreementInfoOutput = await extractAgreementInfo({ pdfDataUri });
-      
-      if (result.buyerName) form.setValue('buyer.fullName', toTitleCase(result.buyerName));
-      if (result.jointBuyerName) form.setValue('buyer.jointBuyer.fullName', toTitleCase(result.jointBuyerName));
-      if (result.projectName) form.setValue('booking.projectInfo.name', toTitleCase(result.projectName));
-      if (result.unitNumber) form.setValue('booking.unitInfo.number', result.unitNumber);
-      if (result.agreementDate) form.setValue('booking.bookingDate', safeParseDate(result.agreementDate));
-      if (result.sellerName) form.setValue('resale.sellerName', toTitleCase(result.sellerName));
-      if (result.jointSellerName) form.setValue('resale.jointSellerName', toTitleCase(result.jointSellerName));
-      if (result.totalConsideration) form.setValue('resale.amountPaidToSeller', result.totalConsideration);
-      
-      toast({ title: "Scan Complete!", description: "AI has filled in the resale details." });
-    } catch (error) {
-        console.error("AI Resale Processing Error:", error);
-        const errorMessage = error instanceof Error ? error.message : "An unknown error occurred.";
-        toast({ title: "Scan Failed", description: errorMessage, variant: "destructive" });
-    } finally {
-        setIsProcessing(false);
-    }
-  }, [toast, form]);
-
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('prefill') === 'true') {
-        const prefilledData = localStorage.getItem('prefilledBookingData');
-        if (prefilledData) {
-            try {
-                const parsedData = JSON.parse(prefilledData);
-                processAndSetFormData(parsedData);
-            } catch (e) {
-                toast({ title: 'Error pre-filling data', variant: 'destructive' });
-            } finally {
-                localStorage.removeItem('prefilledBookingData');
-                router.replace('/add');
-            }
-        }
-    }
-    
-    // Cleanup on unmount
-    return () => {
-        if (params.get('prefill')) {
-            localStorage.removeItem('prefilledBookingData');
-        }
-    }
-  }, [router, processAndSetFormData, toast]);
-
-  const handleFileSelect = useCallback(async (file: File | null | undefined, type: 'primary' | 'resaleAgreement') => {
-    setShowFinancialWarning(false);
-    if (!file || !["application/pdf", "image/jpeg", "image/png"].includes(file.type)) { 
-        toast({ title: "Invalid File Type", description: "Please upload a PDF, JPG, or PNG.", variant: "destructive" });
-        return; 
-    }
-    
-    if (type === 'primary') {
-      await runPrimaryAIExtraction(file);
-    } else if (type === 'resaleAgreement') {
-      await runResaleAIExtraction(file);
-    }
-  }, [toast, runPrimaryAIExtraction, runResaleAIExtraction]);
-  
   const handleIdScan = useCallback(async (file: File | null, target: ScanTarget) => {
     if (!file || !["application/pdf", "image/jpeg", "image/png"].includes(file.type)) {
       toast({ title: "Invalid File Type", description: "Please upload a PDF, JPG, or PNG.", variant: "destructive" });
@@ -461,17 +414,17 @@ export function BookingForm() {
 
         let prefix = 'buyer';
         if (target === 'joint-buyer') prefix = 'buyer.jointBuyer';
-        if (target === 'seller') prefix = 'resale'; // The fields are sellerName, jointSellerName
+        if (target === 'seller') prefix = 'resale';
         if (target === 'joint-seller') prefix = 'resale';
 
-        if(result.fullName) form.setValue(target === 'joint-seller' ? 'resale.jointSellerName' : `${prefix}.fullName` as any, result.fullName);
-        if(result.guardianName) form.setValue(`${prefix}.guardianName` as any, result.guardianName);
-        if(result.dob) form.setValue(`${prefix}.dob` as any, result.dob);
-        if(result.pan) form.setValue(`${prefix}.pan` as any, result.pan);
-        if(result.aadhaar) form.setValue(`${prefix}.aadhaar` as any, result.aadhaar);
+        if(result.fullName) form.setValue(target === 'joint-seller' ? 'resale.jointSellerName' : `${prefix}.fullName` as any, result.fullName, { shouldDirty: true });
+        if(result.guardianName) form.setValue(`${prefix}.guardianName` as any, result.guardianName, { shouldDirty: true });
+        if(result.dob) form.setValue(`${prefix}.dob` as any, result.dob, { shouldDirty: true });
+        if(result.pan) form.setValue(`${prefix}.pan` as any, result.pan, { shouldDirty: true });
+        if(result.aadhaar) form.setValue(`${prefix}.aadhaar` as any, result.aadhaar, { shouldDirty: true });
         
         if (result.address && (result.fullName || Object.keys(result).length === 1)) {
-            form.setValue(`${prefix}.address` as any, result.address);
+            form.setValue(`${prefix}.address` as any, result.address, { shouldDirty: true });
         }
 
         if(user) {
@@ -514,12 +467,6 @@ export function BookingForm() {
     try {
         let applicationForm: { url: string; name: string } | null = null;
         
-        if (values.bookingType === 'primary' && applicationFormFile) {
-            const filePath = `application-forms/${user.uid}/${Date.now()}_${applicationFormFile.name}`;
-            const url = await uploadFile(filePath, applicationFormFile);
-            applicationForm = { url, name: applicationFormFile.name };
-        }
-
         const bookingData = { ...values.booking, applicationForm };
         
         const newBookingData = {
@@ -645,8 +592,7 @@ export function BookingForm() {
       toast({ title: "Processing your request...", description: "AI is extracting details from your speech." });
 
       try {
-        const result: any = {}; // Define your expected result type
-        // const result = await processBookingText({ text: transcript });
+        const result: any = {};
         processAndSetFormData(result);
         toast({ title: "Details Extracted!", description: "AI has filled in the form from your voice command. Please verify." });
       } catch (e) {
@@ -692,7 +638,7 @@ export function BookingForm() {
             <CardHeader>
               <CardTitle>Create New Booking</CardTitle>
               <CardDescription>
-                  Select a booking type and fill in the details manually or use AI to extract info from a PDF.
+                  Select a booking type and fill in the details manually or use AI to extract info from documents.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -728,36 +674,44 @@ export function BookingForm() {
 
               <FormItem>
                 <FormLabel>AI Actions</FormLabel>
-                <div className="flex flex-col sm:flex-row gap-2">
-                    <Button 
-                        type="button" 
-                        variant="outline" 
-                        className={cn(
-                            "flex-grow relative overflow-hidden transition-all duration-300",
-                            isProcessing && "bg-primary/10"
-                        )} 
-                        onClick={() => (bookingType === 'primary' ? applicationFormInputRef.current?.click() : resaleAgreementInputRef.current?.click())} 
-                        disabled={isBusy}
-                    >
-                        {isProcessing ? (
-                            <>
-                                <div className="absolute top-0 left-0 h-full bg-primary/20 animate-pulse w-full" />
-                                <Loader2 className="mr-2 h-4 w-4 animate-spin"/>
-                                Scanning...
-                            </>
-                        ) : (
-                            <>
-                                <FileUp className="mr-2 h-4 w-4" />
-                                Scan {bookingType === 'primary' ? 'Application Form' : 'Resale Agreement'}
-                            </>
-                        )}
-                    </Button>
-                    <Button type="button" variant="outline" className="flex-grow" onClick={handleDictateClick} disabled={isBusy && !isListening}>
-                        {isListening ? <><Mic className="mr-2 h-4 w-4 animate-pulse text-red-500"/>Listening...</> : <><Mic className="mr-2 h-4 w-4" />Dictate Details</>}
-                    </Button>
-                </div>
-                <input type="file" ref={applicationFormInputRef} onChange={(e) => handleFileSelect(e.target.files?.[0], 'primary')} className="hidden" accept="application/pdf" disabled={isBusy} />
-                <input type="file" ref={resaleAgreementInputRef} onChange={(e) => handleFileSelect(e.target.files?.[0], 'resaleAgreement')} className="hidden" accept="application/pdf,image/png,image/jpeg" disabled={isBusy} />
+                {scanStep === 'idle' && (
+                    <div className="flex flex-col sm:flex-row gap-2">
+                        <Button type="button" variant="outline" className="flex-grow" onClick={() => applicationFormInputRef.current?.click()} disabled={isBusy}>
+                            <WandSparkles className="mr-2 h-4 w-4" />
+                            Scan Documents & Auto-fill
+                        </Button>
+                        <Button type="button" variant="outline" className="flex-grow" onClick={handleDictateClick} disabled={isBusy && !isListening}>
+                            {isListening ? <><Mic className="mr-2 h-4 w-4 animate-pulse text-red-500"/>Listening...</> : <><Mic className="mr-2 h-4 w-4" />Dictate Details</>}
+                        </Button>
+                    </div>
+                )}
+                 {scanStep === 'secondary' && (
+                    <Alert>
+                        <AlertTriangle className="h-4 w-4" />
+                        <AlertTitle>Additional Info Needed for Resale</AlertTitle>
+                        <AlertDescription>
+                            To calculate developer liability, please upload the original Allotment Letter or Builder-Buyer Agreement.
+                        </AlertDescription>
+                        <div className="mt-4 flex gap-2">
+                             <Button type="button" variant="default" onClick={() => applicationFormInputRef.current?.click()} disabled={isBusy}>
+                                <FileUp className="mr-2 h-4 w-4" /> Upload Original Document
+                            </Button>
+                             <Button type="button" variant="secondary" onClick={() => setScanStep('complete')}>
+                                Skip & Enter Manually
+                            </Button>
+                        </div>
+                    </Alert>
+                )}
+                {scanStep === 'complete' && (
+                     <Alert variant="default" className="bg-green-50 border-green-200 text-green-800">
+                        <Check className="h-4 w-4 !text-green-600" />
+                        <AlertTitle>Scan Complete!</AlertTitle>
+                        <AlertDescription>
+                            AI has filled the form. Please review all details below before creating the booking.
+                        </AlertDescription>
+                    </Alert>
+                )}
+                <input type="file" ref={applicationFormInputRef} onChange={(e) => handleFileScan(e.target.files?.[0]!)} className="hidden" accept="application/pdf,image/png,image/jpeg" multiple />
                 <input type="file" ref={idScanInputRef} onChange={(e) => handleIdScan(e.target.files?.[0] || null, scanTarget!)} className="hidden" accept="application/pdf,image/png,image/jpeg" />
               </FormItem>
               
@@ -945,5 +899,3 @@ export function BookingForm() {
     </>
   );
 }
-
-    
