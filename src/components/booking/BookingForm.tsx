@@ -44,7 +44,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useRouter, useSearchParams } from "next/navigation";
 import React, { useRef, useState, useCallback, useEffect, useMemo } from "react";
 import { Loader2, WandSparkles, FileUp, AlertTriangle, X, Search, Mic, User } from "lucide-react";
-import { Booking, Buyer, Project, PropertyCategory } from "@/lib/types";
+import { Booking, Buyer, Project, PropertyCategory, Document as DocType } from "@/lib/types";
 import { Separator } from "../ui/separator";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -217,6 +217,7 @@ export function BookingForm() {
   const recognitionRef = useRef<any>(null);
   
   const [applicationFormFile, setApplicationFormFile] = useState<File | null>(null);
+  const [scannedDocuments, setScannedDocuments] = useState<DocType[]>([]);
   const [showFinancialWarning, setShowFinancialWarning] = useState(false);
   const [buyerToFill, setBuyerToFill] = useState<{data: Buyer, type: 'primary' | 'joint'} | null>(null);
   const [isFindingAddress, setIsFindingAddress] = useState(false);
@@ -469,17 +470,30 @@ export function BookingForm() {
         if(result.pan) form.setValue(`${prefix}.pan` as any, result.pan);
         if(result.aadhaar) form.setValue(`${prefix}.aadhaar` as any, result.aadhaar);
         
-        // Only fill address if a name was found, or if it's the only thing found
         if (result.address && (result.fullName || Object.keys(result).length === 1)) {
             form.setValue(`${prefix}.address` as any, result.address);
         }
 
-        // Upload the document as well
         if(user) {
-            const tempBookingId = `temp_id_${Date.now()}`; // Temporary ID for storage path
+            const tempBookingId = `temp_id_${Date.now()}`;
             const filePath = `id-proofs/${tempBookingId}/${Date.now()}_${file.name}`;
             const url = await uploadFile(filePath, file);
-            // In a real app, you might want to temporarily store this URL and associate it with the booking on final save
+
+            const docNameMap = {
+                'primary-buyer': 'Primary Buyer ID Proof',
+                'joint-buyer': 'Joint Buyer ID Proof',
+                'seller': 'Seller ID Proof',
+                'joint-seller': 'Joint Seller ID Proof',
+            }
+
+            const newDoc: DocType = {
+                id: `doc_${Date.now()}`,
+                name: docNameMap[target],
+                url: url,
+                status: 'Fully Executed',
+                uploadedAt: new Date(),
+            };
+            setScannedDocuments(prev => [...prev, newDoc]);
             toast({ title: 'ID Scanned & Stored', description: 'Details filled and document saved.'});
         } else {
              toast({ title: 'ID Scanned', description: 'Details filled. Document will be stored on save.'});
@@ -510,6 +524,7 @@ export function BookingForm() {
         
         const newBookingData = {
             ...bookingData,
+            documents: [...(bookingData.documents || []), ...scannedDocuments], // Add scanned IDs
             bookingType: values.bookingType,
             status: 'active' as const,
             resaleDetails: values.bookingType === 'resale' ? values.resale : undefined,
@@ -743,7 +758,7 @@ export function BookingForm() {
                 </div>
                 <input type="file" ref={applicationFormInputRef} onChange={(e) => handleFileSelect(e.target.files?.[0], 'primary')} className="hidden" accept="application/pdf" disabled={isBusy} />
                 <input type="file" ref={resaleAgreementInputRef} onChange={(e) => handleFileSelect(e.target.files?.[0], 'resaleAgreement')} className="hidden" accept="application/pdf,image/png,image/jpeg" disabled={isBusy} />
-                <input type="file" ref={idScanInputRef} onChange={(e) => handleIdScan(e.target.files?.[0] || null, scanTarget!)} className="hidden" accept="application/pdf,image/png,image/jpeg" disabled={isBusy} />
+                <input type="file" ref={idScanInputRef} onChange={(e) => handleIdScan(e.target.files?.[0] || null, scanTarget!)} className="hidden" accept="application/pdf,image/png,image/jpeg" />
               </FormItem>
               
               {showFinancialWarning && (
@@ -780,7 +795,7 @@ export function BookingForm() {
                                       </div>
                                       <FormField control={form.control} name="buyer.guardianName" render={({ field }) => ( <FormItem> <FormLabel>Guardian's Name</FormLabel> <FormControl><Input {...field} value={field.value ?? ""} /></FormControl> <FormMessage /> </FormItem> )} />
                                   </div>
-                                   {bookingType === 'resale' && <Button type="button" variant="outline" size="sm" onClick={() => { setScanTarget('primary-buyer'); idScanInputRef.current?.click(); }}><User className="h-4 w-4 mr-1"/> Scan Buyer's ID</Button>}
+                                   <Button type="button" variant="outline" size="sm" onClick={() => { setScanTarget('primary-buyer'); idScanInputRef.current?.click(); }}><User className="h-4 w-4 mr-1"/> Scan Buyer's ID</Button>
                                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                       <FormField control={form.control} name="buyer.dob" render={({ field }) => ( <FormItem> <FormLabel>Date of Birth</FormLabel> <FormControl><Input placeholder="YYYY-MM-DD" {...field} value={field.value ?? ""} /></FormControl> <FormMessage /> </FormItem> )}/>
                                       <FormField control={form.control} name="buyer.anniversaryDate" render={({ field }) => ( <FormItem> <FormLabel>Anniversary</FormLabel> <FormControl><Input placeholder="YYYY-MM-DD" {...field} value={field.value ?? ""} /></FormControl> <FormMessage /> </FormItem> )}/>
@@ -813,7 +828,7 @@ export function BookingForm() {
                                       </div>
                                       <FormField control={form.control} name="buyer.jointBuyer.guardianName" render={({ field }) => ( <FormItem> <FormLabel>Guardian's Name</FormLabel> <FormControl><Input {...field} value={field.value ?? ""} /></FormControl> <FormMessage /> </FormItem> )} />
                                   </div>
-                                  {hasJointBuyer && bookingType === 'resale' && <Button type="button" variant="outline" size="sm" onClick={() => { setScanTarget('joint-buyer'); idScanInputRef.current?.click(); }}><User className="h-4 w-4 mr-1"/> Scan Joint Buyer's ID</Button>}
+                                  {hasJointBuyer && <Button type="button" variant="outline" size="sm" onClick={() => { setScanTarget('joint-buyer'); idScanInputRef.current?.click(); }}><User className="h-4 w-4 mr-1"/> Scan Joint Buyer's ID</Button>}
                                   {hasJointBuyer && <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                      <FormField control={form.control} name="buyer.sharePercentage" render={({ field }) => ( <FormItem> <FormLabel>Primary Buyer Share (%)</FormLabel> <FormControl><Input type="number" {...field} value={field.value ?? ""} onChange={e => field.onChange(e.target.value === '' ? null : e.target.valueAsNumber)} /></FormControl> <FormMessage /> </FormItem> )}/>
                                      <FormField control={form.control} name="buyer.jointBuyer.sharePercentage" render={({ field }) => ( <FormItem> <FormLabel>Joint Buyer Share (%)</FormLabel> <FormControl><Input type="number" {...field} value={field.value ?? ""} onChange={e => field.onChange(e.target.value === '' ? null : e.target.valueAsNumber)} /></FormControl> <FormMessage /> </FormItem> )}/>
@@ -930,3 +945,5 @@ export function BookingForm() {
     </>
   );
 }
+
+    
