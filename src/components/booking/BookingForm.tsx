@@ -368,17 +368,21 @@ export function BookingForm() {
   const handleFileScan = useCallback(async (file: File) => {
     setIsProcessing(true);
     toast({ title: "Scanning Documents...", description: "This may take a moment." });
+    setScanStep('primary');
+    
     try {
         const pdfDataUri = await fileToDataUri(file);
-        const currentURIs = [...uploadedDocURIs, pdfDataUri];
-        setUploadedDocURIs(currentURIs);
-
-        const result = await processMultipleDocuments({ documentDataUris: currentURIs, existingData: form.getValues() });
+        
+        // This is a sequential process. We always start fresh with the new document.
+        const currentURIs = [pdfDataUri];
+        
+        const result = await processMultipleDocuments({ documentDataUris: currentURIs, existingData: {} });
         
         processAndSetFormData(result);
         
+        // After processing, decide the next step
         if (bookingType === 'resale') {
-            if (!result.financials_totalCostWithTax && !result.milestones) {
+            if (!result.financials_totalCostWithTax && (!result.milestones || result.milestones.length === 0)) {
                 setScanStep('secondary'); // Prompt for the next doc
             } else {
                 setScanStep('complete');
@@ -399,7 +403,7 @@ export function BookingForm() {
     } finally {
         setIsProcessing(false);
     }
-  }, [toast, processAndSetFormData, uploadedDocURIs, form, bookingType]);
+  }, [toast, processAndSetFormData, bookingType]);
 
   const handleIdScan = useCallback(async (file: File | null, target: ScanTarget) => {
     if (!file || !["application/pdf", "image/jpeg", "image/png"].includes(file.type)) {
@@ -690,7 +694,7 @@ export function BookingForm() {
                         <AlertTriangle className="h-4 w-4" />
                         <AlertTitle>Additional Info Needed for Resale</AlertTitle>
                         <AlertDescription>
-                            To calculate developer liability, please upload the original Allotment Letter or Builder-Buyer Agreement.
+                            To accurately calculate the remaining developer liability, please upload the **Original Allotment Letter** or **Builder-Buyer Agreement (BBA)**.
                         </AlertDescription>
                         <div className="mt-4 flex gap-2">
                              <Button type="button" variant="default" onClick={() => applicationFormInputRef.current?.click()} disabled={isBusy}>
@@ -754,7 +758,7 @@ export function BookingForm() {
                                       <FormField control={form.control} name="buyer.dob" render={({ field }) => ( <FormItem> <FormLabel>Date of Birth</FormLabel> <FormControl><Input placeholder="YYYY-MM-DD" {...field} value={field.value ?? ""} /></FormControl> <FormMessage /> </FormItem> )}/>
                                       <FormField control={form.control} name="buyer.anniversaryDate" render={({ field }) => ( <FormItem> <FormLabel>Anniversary</FormLabel> <FormControl><Input placeholder="YYYY-MM-DD" {...field} value={field.value ?? ""} /></FormControl> <FormMessage /> </FormItem> )}/>
                                       <FormField control={form.control} name="buyer.pan" render={({ field }) => ( <FormItem> <FormLabel>PAN</FormLabel> <FormControl><Input {...field} value={field.value ?? ""} /></FormControl> <FormMessage /> </FormItem> )}/>
-                                      <FormField control={form.control} name="buyer.aadhaar" render={({ field }) => ( <FormItem> <FormLabel>Aadhaar</FormLabel> <FormControl><Input {...field} value={field.value ?? ""} /></FormControl> <FormMessage /> </FormItem> )} />
+                                      <FormField control={form.control} name="buyer.aadhaar" render={({ field }) => ( <FormItem> <FormLabel>Aadhaar</FormLabel> <FormControl><Input {...field} value={field.value ?? ""} /></FormControl> <FormMessage /> </FormItem> )}/>
                                   </div>
                                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                       <FormField control={form.control} name="buyer.mobile" render={({ field }) => ( <FormItem> <FormLabel>Mobile</FormLabel> <FormControl><Input {...field} value={field.value ?? ""} /></FormControl> <FormMessage /> </FormItem> )}/>
@@ -899,5 +903,3 @@ export function BookingForm() {
     </>
   );
 }
-
-    

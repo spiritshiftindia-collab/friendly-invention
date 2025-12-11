@@ -25,7 +25,8 @@ const DocumentTypeSchema = z.enum([
     "CostSheet",
     "PaymentReceipt",
     "ResaleAgreement",
-    "AgreementToSell", // Added for more specific classification
+    "AgreementToSell",
+    "AllotmentLetter",
     "Other"
 ]);
 
@@ -54,8 +55,8 @@ Document List:
 - Document Index {{@index}}: {{media url=this}}
 {{/each}}
 
-Classify each document based on its content and format. Possible types are: BookingForm, CustomerLedger, CostSheet, PaymentReceipt, ResaleAgreement, AgreementToSell, Other.
-An "Agreement to Sell" is a primary sale document between a developer and a first-time buyer. A "ResaleAgreement" is between a previous owner and a new buyer. A "CustomerLedger" is a statement of account showing payments made.`,
+Classify each document based on its content and format. Possible types are: BookingForm, CustomerLedger, CostSheet, PaymentReceipt, ResaleAgreement, AgreementToSell, AllotmentLetter, Other.
+An "Agreement to Sell" or "AllotmentLetter" is a primary sale document between a developer and a first-time buyer. A "ResaleAgreement" is between a previous owner and a new buyer. A "CustomerLedger" is a statement of account showing payments made.`,
 });
 
 
@@ -78,7 +79,6 @@ const processMultipleDocumentsFlow = ai.defineFlow(
     const classificationResult = await classificationPrompt({ documentDataUris: input.documentDataUris });
     const classifiedDocs = classificationResult.output?.documents || [];
 
-    let consolidatedData: ProcessBookingFormOutput = input.existingData || {};
     let bookingFormResults: ProcessBookingFormOutput[] = [];
     let agreementResults: any[] = [];
     let ledgerResult: any = null;
@@ -92,6 +92,7 @@ const processMultipleDocumentsFlow = ai.defineFlow(
             switch (doc.type) {
                 case 'BookingForm':
                 case 'CostSheet':
+                case 'AllotmentLetter': // Treat AllotmentLetter like a booking form for extraction
                     const bfResult = await processBookingForm({ pdfDataUri: docUri });
                     bookingFormResults.push(bfResult);
                     break;
@@ -150,7 +151,7 @@ const processMultipleDocumentsFlow = ai.defineFlow(
     }
 
     // Final merge with any existing data passed in
-    consolidatedData = deepmerge(input.existingData || {}, mergedData);
+    let consolidatedData = deepmerge(input.existingData || {}, mergedData);
 
     // Step 4: Post-processing and cleanup
     const cleanAndTitleCase = (name: string | undefined) => name ? toTitleCase(name) : undefined;
@@ -161,6 +162,19 @@ const processMultipleDocumentsFlow = ai.defineFlow(
     consolidatedData.resale_jointSellerName = cleanAndTitleCase(consolidatedData.resale_jointSellerName);
     consolidatedData.projectName = cleanAndTitleCase(consolidatedData.projectName);
     
+    // Filter out empty milestones
+    if (consolidatedData.milestones) {
+        consolidatedData.milestones = consolidatedData.milestones.filter(m => m.name);
+    }
+    
+    // If we have ledger payments, we can add them to the structure, although the form might not use them directly
+    // This is useful for potential future enhancements.
+    if (ledgerResult?.payments) {
+        // This part is for data consolidation, not direct form filling
+        (consolidatedData as any).extractedPayments = ledgerResult.payments;
+    }
+
+
     return consolidatedData;
   }
 );
