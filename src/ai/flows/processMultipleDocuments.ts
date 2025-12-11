@@ -127,24 +127,30 @@ const processMultipleDocumentsFlow = ai.defineFlow(
     await Promise.all(processingPromises);
     
     // Step 3: Merge all results intelligently
-    // Order of precedence: Booking Forms -> Agreements -> Ledger
-    
-    // Merge all booking form results first
+    // Order of precedence: Ledger -> Agreements -> Booking Forms
+    // This order ensures the most accurate financial data (from ledger) is prioritized.
+
+    let mergedData: ProcessBookingFormOutput = {};
+
+    // Start with booking form data as the base
     if (bookingFormResults.length > 0) {
-        consolidatedData = deepmerge(...bookingFormResults);
+        mergedData = deepmerge(...bookingFormResults);
     }
-    
-    // Then merge agreement results on top. Agreement data is often more accurate for names/prices.
+
+    // Merge agreement data on top. It often has more accurate names/prices.
     if (agreementResults.length > 0) {
-        consolidatedData = deepmerge(consolidatedData, ...agreementResults);
+        mergedData = deepmerge(mergedData, ...agreementResults);
     }
     
     // Finally, merge ledger data. Ledger is the source of truth for total cost.
-    if (ledgerResult) {
-        consolidatedData = deepmerge(consolidatedData, {
+    if (ledgerResult?.totalCostWithTax) {
+        mergedData = deepmerge(mergedData, {
              financials_totalCostWithTax: ledgerResult.totalCostWithTax
         });
     }
+
+    // Final merge with any existing data passed in
+    consolidatedData = deepmerge(input.existingData || {}, mergedData);
 
     // Step 4: Post-processing and cleanup
     const cleanAndTitleCase = (name: string | undefined) => name ? toTitleCase(name) : undefined;
