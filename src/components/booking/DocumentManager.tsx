@@ -85,7 +85,7 @@ export function DocumentManager({ booking }: { booking: Booking }) {
         toast({ title: "Scanning original document...", description: "AI is extracting the payment plan."});
         try {
             // This would call a new service function
-            const { scanPaymentPlan, addMilestone } = await import('@/services/pdf-parser');
+            const { scanPaymentPlan } = await import('@/services/pdf-parser');
             
             const pdfDataUri = await new Promise<string>((resolve, reject) => {
                 const reader = new FileReader();
