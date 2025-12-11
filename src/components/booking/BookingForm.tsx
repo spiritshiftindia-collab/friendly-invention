@@ -43,7 +43,7 @@ import { useBookings } from "@/context/BookingContext";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter, useSearchParams } from "next/navigation";
 import React, { useRef, useState, useCallback, useEffect, useMemo } from "react";
-import { Loader2, WandSparkles, FileUp, AlertTriangle, X, Search, Mic, User } from "lucide-react";
+import { Loader2, WandSparkles, FileUp, AlertTriangle, X, Search, Mic, User, Check } from "lucide-react";
 import { Booking, Buyer, Project, PropertyCategory, Document as DocType } from "@/lib/types";
 import { Separator } from "../ui/separator";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -899,3 +899,5 @@ export function BookingForm() {
     </>
   );
 }
+
+    
