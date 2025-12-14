@@ -6,12 +6,11 @@
  * - extractDealInfoFromText - A function that handles the info extraction.
  */
 import { ai } from '@/ai/genkit';
-import { z } from 'zod';
 import { 
     ExtractDealInfoFromTextInputSchema,
     ExtractDealInfoFromTextOutputSchema,
-    ExtractDealInfoFromTextInput,
-    ExtractDealInfoFromTextOutput,
+    type ExtractDealInfoFromTextInput,
+    type ExtractDealInfoFromTextOutput,
 } from '@/lib/ai-types';
 
 
@@ -70,5 +69,3 @@ const extractDealInfoFromTextFlow = ai.defineFlow(
     }
   }
 );
-
-    

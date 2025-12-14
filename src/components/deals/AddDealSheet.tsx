@@ -23,6 +23,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Loader2, Mic } from 'lucide-react';
 import { extractDealInfoFromText } from '@/ai/flows/extractDealInfoFromText';
+import type { ExtractDealInfoFromTextOutput } from '@/lib/ai-types';
 
 const formSchema = z.object({
     contactName: z.string().min(2, "Contact name is required."),
@@ -53,7 +54,7 @@ export function AddDealSheet({ isOpen, onOpenChange }: AddDealSheetProps) {
 
     const isBusy = isSubmitting || isListening;
 
-    const populateFormFromAi = useCallback((data: z.infer<typeof import('@/lib/ai-types').ExtractDealInfoFromTextOutputSchema>) => {
+    const populateFormFromAi = useCallback((data: ExtractDealInfoFromTextOutput) => {
         if (data.contactName) form.setValue('contactName', data.contactName, { shouldValidate: true });
         if (data.dealType) form.setValue('dealType', data.dealType, { shouldValidate: true });
         if (data.note) form.setValue('note', data.note, { shouldValidate: true });
