@@ -89,17 +89,14 @@ export function DealCard({ deal }: DealCardProps) {
             if (location) return `Plot in ${location}`;
         }
         if (deal.propertyType) return `${deal.bhk || ''} ${deal.bhk ? 'BHK' : ''} ${deal.propertyType}`;
-        return deal.contactName;
+        // Fallback if no other info is available, which is unlikely for a deal.
+        return deal.dealType === 'buy' ? 'Property Requirement' : 'Property for Sale';
     }, [deal]);
     
     const cardDescription = useMemo(() => {
-        const parts = [];
-        if (deal.projectName && deal.contactName) {
-            parts.push(deal.contactName);
-        }
-        parts.push(formatDate(deal.createdAt));
+        const parts = [deal.contactName, formatDate(deal.createdAt)];
         return parts.join(' • ');
-    }, [deal.contactName, deal.createdAt, deal.projectName]);
+    }, [deal.contactName, deal.createdAt]);
 
     const budgetString = useMemo(() => {
         if (!deal.budget) return null;
